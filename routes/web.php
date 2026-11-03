@@ -8,9 +8,21 @@ use App\Http\Controllers\Admin\ElectionPhaseController;
 use App\Http\Controllers\Admin\RegionalDataController;
 use App\Http\Controllers\Admin\VoterTabulationController;
 use App\Http\Controllers\LandingPageController;
+use App\Http\Controllers\VotingBoothController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingPageController::class, 'index'])->name('landing');
+
+// Digital Voting Booth (Bilik Suara Elektronik)
+Route::prefix('bilik-suara')->name('voting-booth.')->group(function () {
+    Route::get('/', [VotingBoothController::class, 'index'])->name('index');
+    Route::post('/verify-nik', [VotingBoothController::class, 'verifyNik'])
+        ->middleware('throttle:30,1')
+        ->name('verify-nik');
+    Route::post('/submit-vote', [VotingBoothController::class, 'submitVote'])
+        ->middleware('throttle:20,1')
+        ->name('submit-vote');
+});
 
 // Framework fallback alias for standard auth redirects
 Route::get('/login', fn () => redirect()->route('admin.login'))->name('login');

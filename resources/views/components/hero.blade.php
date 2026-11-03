@@ -29,19 +29,44 @@
                 Satu NIK, satu suara. Masukkan NIK Anda untuk memastikan status pada Daftar Pemilih Tetap Kabupaten Bogor, tanpa perlu daftar akun.
             </p>
 
-            <div class="mt-8 flex flex-wrap items-center gap-3">
-                <a href="#kandidat"
-                   class="inline-flex items-center justify-center h-11 px-5 rounded bg-primary text-on-primary font-semibold text-[14px] hover:bg-primary/90 transition-colors shadow-sm">
-                    Lihat Pasangan Calon
-                </a>
-                <a href="#cek-status"
-                   class="inline-flex items-center justify-center h-11 px-5 rounded bg-primary-container text-on-primary font-semibold text-[14px] hover:bg-primary transition-colors">
-                    Cek Status Suara
-                </a>
-                <a href="#cara-memilih"
-                   class="inline-flex items-center justify-center h-11 px-5 rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-semibold text-[14px] hover:bg-surface-container transition-colors">
-                    Lihat Cara Memilih
-                </a>
+            <div class="mt-8 flex flex-col gap-3.5">
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{{ route('voting-booth.index') }}"
+                       class="btn-charge-vote group inline-flex items-center justify-center h-12 px-6 rounded-xl relative overflow-hidden select-none active:scale-[0.98]"
+                       aria-label="Masuk ke Bilik Suara">
+                        <!-- Base text (Dark red on white background) -->
+                        <span class="btn-charge-text-base" aria-hidden="true">
+                            Masuk ke Bilik Suara
+                        </span>
+
+                        <!-- Charging overlay layer (Solid red background with white text) -->
+                        <div class="btn-charge-fill" aria-hidden="true">
+                            <span class="btn-charge-text-overlay">
+                                Masuk ke Bilik Suara
+                            </span>
+                        </div>
+
+                        <!-- Glowing charge front / spark line -->
+                        <span class="btn-charge-edge" aria-hidden="true"></span>
+
+                        <span class="sr-only">Masuk ke Bilik Suara</span>
+                    </a>
+                    <a href="#kandidat"
+                       class="inline-flex items-center justify-center h-12 px-5 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface font-semibold text-[14px] hover:bg-surface-container transition-colors shadow-sm">
+                        Lihat Pasangan Calon
+                    </a>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-on-surface-variant pt-1">
+                    <span class="text-outline">Panduan Cepat:</span>
+                    <a href="#cek-status" class="bg-primary-container/0 hover:text-primary underline underline-offset-4 decoration-outline-variant transition-colors">
+                        Cek Status Suara
+                    </a>
+                    <span class="text-outline" aria-hidden="true">•</span>
+                    <a href="#cara-memilih" class="border-b border-transparent hover:text-primary underline underline-offset-4 decoration-outline-variant transition-colors">
+                        Lihat Cara Memilih
+                    </a>
+                </div>
             </div>
         </div>
 
