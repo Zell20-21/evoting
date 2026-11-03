@@ -201,7 +201,7 @@ const kecamatanData = [
     { nama: 'Tenjolaya', dapil: 'Dapil 4', total_tps: 180, suara_masuk: 35600, persentase: 62.8, status: 'Sedang Berlangsung', lat: -6.5320, lng: 106.6120 },
     { nama: 'Tajurhalang', dapil: 'Dapil 6', total_tps: 320, suara_masuk: 72800, persentase: 77.2, status: 'Selesai', lat: -6.4650, lng: 106.7620 },
     { nama: 'Ciseeng', dapil: 'Dapil 6', total_tps: 280, suara_masuk: 59100, persentase: 66.8, status: 'Sedang Berlangsung', lat: -6.4420, lng: 106.7020 },
-    { nama: 'Ranca Bungur', dapil: 'Dapil 6', total_tps: 170, suara_masuk: 37400, persentase: 70.4, status: 'Sedang Berlangsung', lat: -6.5280, lng: 106.7210 },
+    { nama: 'Rancabungur', dapil: 'Dapil 6', total_tps: 170, suara_masuk: 37400, persentase: 70.4, status: 'Sedang Berlangsung', lat: -6.5280, lng: 106.7210 },
     { nama: 'Leuwisadeng', dapil: 'Dapil 4', total_tps: 210, suara_masuk: 43200, persentase: 65.1, status: 'Sedang Berlangsung', lat: -6.5890, lng: 106.5980 }
 ];
 
@@ -358,13 +358,26 @@ assert(typeof window.filterTableKecamatan === 'function', 'filterTableKecamatan 
 assert(typeof window.resetTableFilters === 'function', 'resetTableFilters must be registered on window');
 assert(typeof window.selectKecamatanRow === 'function', 'selectKecamatanRow must be registered on window');
 assert(typeof window.sortTableByColumn === 'function', 'sortTableByColumn must be registered on window');
+assert(typeof window.goToTablePage === 'function', 'goToTablePage must be registered on window');
 
-assert(getVisibleRows().length === 40, 'Initially all 40 kecamatan rows must be visible');
+assert(getVisibleRows().length === 10, 'Initially page 1 must show 10 kecamatan rows');
 assert(countSpan.textContent === '40', 'Visible count indicator must read 40');
 assert(noMatchRow.classList.contains('hidden'), 'noMatchRow must be hidden initially');
 assert(filterBadge.classList.contains('hidden'), 'filterBadge must be hidden initially');
 assert(resetBtn.classList.contains('hidden'), 'resetBtn must be hidden initially');
 assert(clearBtn.classList.contains('hidden'), 'clearBtn must be hidden initially');
+
+// Pagination: 40 rows, 10 per page
+window.goToTablePage(2);
+assert(getVisibleRows().length === 10, 'Page 2 must show 10 rows');
+assert(getVisibleRows()[0].dataset.nama === 'Tanjungsari', 'Page 2 must start at Tanjungsari');
+
+window.goToTablePage(4);
+assert(getVisibleRows().length === 10, 'Page 4 must show 10 rows');
+assert(getVisibleRows()[0].dataset.nama === 'Nanggung', 'Page 4 must start at Nanggung');
+
+window.goToTablePage(1);
+assert(getVisibleRows()[0].dataset.nama === 'Cibinong', 'Page 1 must start at Cibinong');
 
 // -----------------------------------------------------------------------------
 // Test Suite 2: Search Input & Multi-Keyword Filtering
@@ -405,7 +418,7 @@ window.applyTableFilters();
 assert(getVisibleRows().length === 3, 'Search "suk" must match Sukaraja, Sukamakmur, Sukajaya');
 
 // Test 2.6: Multi-word kecamatan names in Kabupaten Bogor
-const multiWordKecamatans = ['Gunung Putri', 'Babakan Madang', 'Parung Panjang', 'Ranca Bungur', 'Gunung Sindur'];
+const multiWordKecamatans = ['Gunung Putri', 'Babakan Madang', 'Parung Panjang', 'Rancabungur', 'Gunung Sindur'];
 multiWordKecamatans.forEach(multiWord => {
     searchInput.value = multiWord;
     window.applyTableFilters();
@@ -429,7 +442,7 @@ clearBtn.click();
 // Simulating clear click listener behavior:
 searchInput.value = '';
 window.applyTableFilters();
-assert(getVisibleRows().length === 40, 'Clearing search must restore all 40 rows');
+assert(getVisibleRows().length === 10, 'Clearing search must restore page 1 of 10 rows');
 assert(noMatchRow.classList.contains('hidden'), '#noMatchRow must be hidden after reset');
 assert(clearBtn.classList.contains('hidden'), 'clearBtn must hide when search is empty');
 
@@ -440,7 +453,7 @@ assert(!noMatchRow.classList.contains('hidden'), '#noMatchRow must be unhidden')
 
 // Reset via global resetTableFilters
 window.resetTableFilters();
-assert(getVisibleRows().length === 40, 'window.resetTableFilters() must restore all 40 rows');
+assert(getVisibleRows().length === 10, 'window.resetTableFilters() must restore page 1 of 10 rows');
 assert(searchInput.value === '', 'Search input value must be cleared');
 assert(dapilSelect.value === 'all', 'Dapil select must be reset to "all"');
 assert(kecSelect.value === 'all', 'Kecamatan select must be reset to "all"');
@@ -456,7 +469,7 @@ const dapilExpectations = {
     'Dapil 3': 8,  // Ciawi, Cisarua, Megamendung, Caringin, Cijeruk, Ciomas, Tamansari, Cigombong
     'Dapil 4': 7,  // Leuwiliang, Ciampea, Cibungbulang, Pamijahan, Dramaga, Tenjolaya, Leuwisadeng
     'Dapil 5': 7,  // Rumpin, Jasinga, Nanggung, Cigudeg, Tenjo, Parung Panjang, Sukajaya
-    'Dapil 6': 7   // Bojonggede, Parung, Gunung Sindur, Kemang, Tajurhalang, Ciseeng, Ranca Bungur
+    'Dapil 6': 7   // Bojonggede, Parung, Gunung Sindur, Kemang, Tajurhalang, Ciseeng, Rancabungur
 };
 
 let totalDapilSum = 0;
@@ -478,7 +491,7 @@ assert(totalDapilSum === 40, 'Sum of all Dapil kecamatan must equal 40');
 // Reset Dapil to all
 dapilSelect.value = 'all';
 window.applyTableFilters();
-assert(getVisibleRows().length === 40, 'Resetting Dapil to "all" restores 40 rows');
+assert(getVisibleRows().length === 10, 'Resetting Dapil to "all" restores page 1 of 10 rows');
 
 // -----------------------------------------------------------------------------
 // Test Suite 5: Cross-Criteria Filtering (Search + Dapil + Kecamatan)
@@ -647,7 +660,11 @@ window.dispatchEvent(new CustomEvent('minimap-marker-clicked', {
 // Listener should reset table filters and highlight Cibinong
 assert(cibinongRow.style.display === '', 'Minimap click must unhide target row by resetting filters');
 assert(cibinongRow.classList.contains('bg-primary-fixed/30'), 'Minimap click must highlight target row');
-assert(cibinongRow.scrolledIntoView === true, 'Minimap click must scroll row into view');
+assert(cibinongRow.scrolledIntoView !== true, 'Minimap click must not scroll the page away from the map');
+
+// Explicit table sync action is the only one allowed to scroll
+window.focusTableRow('Cibinong');
+assert(cibinongRow.scrolledIntoView === true, 'Explicit table sync must scroll row into view');
 
 window.resetTableFilters();
 
@@ -673,8 +690,9 @@ for (let i = 0; i < 500; i++) {
 
     const visibleCount = getVisibleRows().length;
     const countText = parseInt(countSpan.textContent, 10);
-    if (visibleCount !== countText) {
-        assert(false, `Cycle ${i}: mismatch visibleCount (${visibleCount}) vs countSpan (${countText})`);
+    const expectedVisible = countText === 0 ? 0 : Math.min(10, countText);
+    if (visibleCount !== expectedVisible) {
+        assert(false, `Cycle ${i}: mismatch visibleCount (${visibleCount}) vs expected page size (${expectedVisible}) for total ${countText}`);
         break;
     }
     if (visibleCount === 0 && noMatchRow.classList.contains('hidden')) {

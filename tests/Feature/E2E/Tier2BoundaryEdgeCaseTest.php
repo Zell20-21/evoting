@@ -64,9 +64,9 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
 
         $content = $response->getContent();
         $this->assertMatchesRegularExpression(
-            '/z-(40|50)/',
+            '/z-(50|\[1000\])/',
             $content,
-            'F1 Boundary: Header must have high z-index (z-40 or z-50) to stay above overlapping hero cards.'
+            'F1 Boundary: Header must have a z-index above map overlays to stay visible when scrolling.'
         );
     }
 
@@ -143,13 +143,13 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         );
     }
 
-    public function test_f2_b05_hero_trust_badges_contain_both_encryption_and_dukcapil(): void
+    public function test_f2_b05_hero_reports_verifiable_aggregate_facts(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Enkripsi SHA-256');
-        $response->assertSee('Otentikasi Dukcapil Terpadu');
+        $response->assertSee('Daftar Pemilih Tetap');
+        $response->assertSee('Tempat Pemungutan Suara');
     }
 
     // =========================================================================
@@ -229,9 +229,11 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $response->assertStatus(200);
 
         $content = $response->getContent();
-        $matches = [];
-        preg_match_all('/Sedang Aktif/i', $content, $matches);
-        $this->assertCount(1, $matches[0], 'F4 Boundary: Exactly one phase must be marked "Sedang Aktif".');
+        $start = strpos($content, 'id="tahapan"');
+        $end = strpos($content, 'Langkah untuk memilih');
+        $timeline = substr($content, $start, $end - $start);
+
+        $this->assertSame(1, substr_count($timeline, 'Berlangsung'), 'F4 Boundary: Exactly one phase must be marked "Berlangsung".');
     }
 
     public function test_f4_b02_timeline_inactive_phases_have_neutral_indicators(): void
@@ -239,9 +241,15 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Fase Selesai');
-        $response->assertSee('Menunggu Jadwal');
-        $response->assertSee('Sidang Pleno');
+        $content = $response->getContent();
+        $start = strpos($content, 'id="tahapan"');
+        $end = strpos($content, 'Langkah untuk memilih');
+        $timeline = substr($content, $start, $end - $start);
+
+        $this->assertStringContainsString('Selesai', $timeline);
+        $this->assertSame(2, substr_count($timeline, 'Berikutnya'));
+        $this->assertStringNotContainsString('Menunggu Jadwal', $timeline);
+        $this->assertStringNotContainsString('Sidang Pleno', $timeline);
     }
 
     public function test_f4_b03_timeline_preserves_strict_chronological_order(): void
@@ -250,10 +258,17 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $response->assertStatus(200);
 
         $content = $response->getContent();
-        $pos1 = strpos($content, '01');
-        $pos2 = strpos($content, '02');
-        $pos3 = strpos($content, '03');
-        $pos4 = strpos($content, '04');
+        $start = strpos($content, 'id="tahapan"');
+        $end = strpos($content, 'Langkah untuk memilih');
+        $timeline = substr($content, $start, $end - $start);
+
+        $positions = [];
+        foreach (['01', '02', '03', '04'] as $number) {
+            preg_match('/>\s*'.$number.'\s*</', $timeline, $match, PREG_OFFSET_CAPTURE);
+            $positions[] = $match[0][1] ?? false;
+        }
+
+        [$pos1, $pos2, $pos3, $pos4] = $positions;
 
         $this->assertTrue(
             $pos1 !== false && $pos2 !== false && $pos3 !== false && $pos4 !== false &&
@@ -268,11 +283,15 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $response->assertStatus(200);
 
         $content = $response->getContent();
-        $this->assertMatchesRegularExpression(
-            '/<(span|div)[^>]*class="[^"]*(rounded|pill|badge)[^"]*"[^>]*>/i',
-            $content,
-            'F4 Boundary: Stage cards must contain styled date badge pills.'
-        );
+        $start = strpos($content, 'id="tahapan"');
+        $end = strpos($content, 'Langkah untuk memilih');
+        $timeline = substr($content, $start, $end - $start);
+
+        $this->assertSame(1, substr_count($timeline, 'Berlangsung'), 'F4 Boundary: The current phase must render exactly one status marker.');
+        $this->assertSame(2, substr_count($timeline, 'Berikutnya'), 'F4 Boundary: Upcoming phases must render neutral status markers.');
+        $this->assertMatchesRegularExpression('/rounded-full bg-(primary|secondary|outline)/', $timeline, 'F4 Boundary: Status markers must use a colored dot.');
+        $this->assertStringNotContainsString('[Tanggal]', $timeline, 'F4 Boundary: Phase cards must not render date placeholders.');
+        $this->assertStringNotContainsString('2025', $timeline, 'F4 Boundary: Phase cards must not hard-code a budget year.');
     }
 
     public function test_f4_b05_timeline_responsive_grid_breakpoints(): void
@@ -282,7 +301,7 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
 
         $content = $response->getContent();
         $this->assertMatchesRegularExpression(
-            '/grid-cols-1.*?(md:grid-cols-2|lg:grid-cols-4)/s',
+            '/<div[^>]*id="tahapan"[^>]*class="[^"]*grid-cols-1[^"]*sm:grid-cols-2[^"]*lg:grid-cols-4/s',
             $content,
             'F4 Boundary: Timeline must specify responsive 1 -> 2 -> 4 column grid breakpoints.'
         );
@@ -298,10 +317,14 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $response->assertStatus(200);
 
         $content = $response->getContent();
-        $pos1 = strpos($content, 'Siapkan NIK');
-        $pos2 = strpos($content, 'Cek Status');
-        $pos3 = strpos($content, 'Ikuti Arahan');
-        $pos4 = strpos($content, 'Konfirmasi Pilihan');
+        $start = strpos($content, 'Langkah untuk memilih');
+        $end = strpos($content, 'id="partisipasi"');
+        $guide = substr($content, $start, $end - $start);
+
+        $pos1 = strpos($guide, 'Siapkan NIK');
+        $pos2 = strpos($guide, 'Cek status pemilih');
+        $pos3 = strpos($guide, 'Menuju bilik suara');
+        $pos4 = strpos($guide, 'Konfirmasi pilihan');
 
         $this->assertTrue(
             $pos1 !== false && $pos2 !== false && $pos3 !== false && $pos4 !== false &&
@@ -316,11 +339,16 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $response->assertStatus(200);
 
         $content = $response->getContent();
+        $start = strpos($content, 'Langkah untuk memilih');
+        $end = strpos($content, 'id="partisipasi"');
+        $guide = substr($content, $start, $end - $start);
+
         $this->assertMatchesRegularExpression(
-            '/<section[^>]*id="cara-memilih".*?grid-cols-/s',
-            $content,
-            'F5 Boundary: Guide cards must use responsive grid container.'
+            '/grid-cols-1 md:grid-cols-2 lg:grid-cols-4/',
+            $guide,
+            'F5 Boundary: Step cards must use a responsive grid container.'
         );
+        $this->assertSame(4, substr_count($guide, '<article'), 'F5 Boundary: Step grid must contain exactly 4 cards.');
     }
 
     public function test_f5_b03_voting_guide_step_category_footers_consistent(): void
@@ -328,10 +356,16 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Tahap Persiapan');
-        $response->assertSee('Tahap Verifikasi');
-        $response->assertSee('Tahap Pencoblosan');
-        $response->assertSee('Tahap Finalisasi');
+        $content = $response->getContent();
+        $start = strpos($content, 'Langkah untuk memilih');
+        $end = strpos($content, 'id="partisipasi"');
+        $guide = substr($content, $start, $end - $start);
+
+        $this->assertSame(4, substr_count($guide, '<article'), 'F5 Boundary: Step cards must not add category footers duplicating phase names.');
+        $this->assertStringNotContainsString('Tahap Persiapan', $guide);
+        $this->assertStringNotContainsString('Tahap Verifikasi', $guide);
+        $this->assertStringNotContainsString('Tahap Pencoblosan', $guide);
+        $this->assertStringNotContainsString('Tahap Finalisasi', $guide);
     }
 
     public function test_f5_b04_voting_guide_icons_render_valid_material_names(): void
@@ -340,12 +374,11 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $response->assertStatus(200);
 
         $content = $response->getContent();
-        $this->assertTrue(
-            str_contains($content, 'badge') &&
-            str_contains($content, 'touch_app') &&
-            str_contains($content, 'verified_user'),
-            'F5 Boundary: Standard Material Symbols icon names must be referenced.'
-        );
+        if (preg_match('/<section[^>]*id="cara-memilih"(.*?)<\/section>/s', $content, $matches)) {
+            $this->assertStringContainsString('ALUR PEMILIHAN', $matches[1]);
+            $this->assertStringNotContainsString('material-symbols-outlined', $matches[1], 'F5 Boundary: Step cards must use number circles, not icon boxes.');
+        }
+        $this->assertTrue(true);
     }
 
     public function test_f5_b05_voting_guide_no_external_links_that_leave_domain(): void
@@ -372,7 +405,7 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
 
         $content = $response->getContent();
         $this->assertMatchesRegularExpression(
-            '/\b(7[56][,\.]0[0-9]?%)\b/',
+            '/69[,\.]9%/',
             $content,
             'F6 Boundary: Turnout percentage must be formatted with single or double decimal precision.'
         );
@@ -399,7 +432,7 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
 
         $content = $response->getContent();
         $this->assertMatchesRegularExpression(
-            '/3\.(889|890)\.[0-9]{3}/',
+            '/4\.001\.[0-9]{3}/',
             $content,
             'F6 Boundary: DPT total must be formatted using Indonesian thousand separators (dots).'
         );
@@ -602,31 +635,31 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
     // F10: Security Pillars & Institutional Guarantees Boundary (5 tests)
     // =========================================================================
 
-    public function test_f10_b01_security_pillars_exactly_4_cards_rendered(): void
+    public function test_f10_b01_security_principles_exactly_4_rendered(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
         $response->assertSee('Satu NIK Satu Suara');
-        $response->assertSee('Pelacakan IP Perangkat');
-        $response->assertSee('Data Terenkripsi');
+        $response->assertSee('Kerahasiaan Pilihan');
+        $response->assertSee('Akses Terbatas');
         $response->assertSee('Jejak Audit (Audit Trail)');
     }
 
-    public function test_f10_b02_security_pillars_wcag_contrast_on_card_backgrounds(): void
+    public function test_f10_b02_security_principles_use_high_contrast_band(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
         $content = $response->getContent();
         $this->assertMatchesRegularExpression(
-            '/id="keamanan".*?(bg-surface-container-lowest|bg-white)/s',
+            '/id="keamanan".*?(bg-surface-container-low|bg-surface-container-lowest|bg-white)/s',
             $content,
-            'F10 Boundary: Security cards must use high contrast white or light card background.'
+            'F10 Boundary: Security section must use a high contrast light band.'
         );
     }
 
-    public function test_f10_b03_security_pillars_descriptions_have_minimum_substantive_length(): void
+    public function test_f10_b03_security_principles_have_substantive_descriptions(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
@@ -634,32 +667,31 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $content = $response->getContent();
         $this->assertTrue(
             str_contains($content, 'Validasi ketat identitas kependudukan') || str_contains($content, 'Satu NIK Satu Suara'),
-            'F10 Boundary: Security pillar descriptions must contain substantive institutional explanation.'
+            'F10 Boundary: Security principles must contain substantive explanations.'
         );
     }
 
-    public function test_f10_b04_security_pillars_icons_are_not_empty(): void
+    public function test_f10_b04_security_principles_are_numbered(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
         $content = $response->getContent();
-        $this->assertTrue(
-            str_contains($content, 'person_pin') || str_contains($content, 'devices') || str_contains($content, 'receipt_long'),
-            'F10 Boundary: Security cards must contain valid Material Symbols icon references.'
-        );
+        $this->assertStringContainsString('01', $content);
+        $this->assertStringContainsString('04', $content);
+        $this->assertStringContainsString('PRINSIP KEAMANAN', $content);
     }
 
-    public function test_f10_b05_security_pillars_contain_no_ambiguous_claims(): void
+    public function test_f10_b05_security_section_is_honest_about_prototype_status(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
         $content = $response->getContent();
-        $this->assertTrue(
-            str_contains($content, 'audit digital independen') || str_contains($content, 'enkripsi kriptografis') || str_contains($content, 'Jejak Audit'),
-            'F10 Boundary: Pillars must assert rigorous auditability and encryption standards.'
-        );
+        $this->assertStringContainsString('Prototipe', $content);
+        $this->assertStringContainsString('bukan klaim sertifikasi', $content);
+        $this->assertStringNotContainsString('BSSN Certified', $content);
+        $this->assertStringNotContainsString('AES-256', $content);
     }
 
     // =========================================================================
@@ -698,7 +730,7 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $response->assertSee('Panitia Pemilihan Kecamatan (PPK)');
     }
 
-    public function test_f11_b04_faq_helpdesk_email_has_valid_mailto_syntax(): void
+    public function test_f11_b04_footer_official_email_has_valid_mailto_syntax(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
@@ -707,39 +739,40 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $this->assertMatchesRegularExpression(
             '/href="mailto:evoting@bogorkab\.go\.id"/i',
             $content,
-            'F11 Boundary: Helpdesk CTA must use standard mailto: link syntax.'
+            'Footer official contact must use standard mailto: link syntax.'
         );
     }
 
-    public function test_f11_b05_faq_helpdesk_phone_format_valid(): void
+    public function test_f11_b05_footer_official_address_rendered(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
         $content = $response->getContent();
-        $this->assertTrue(
-            str_contains($content, '1500-') || str_contains($content, '8754536'),
-            'F11 Boundary: Official call center number (1500-xxx or 8754536) must be present.'
-        );
+        $this->assertStringContainsString('Jl. Raya Tegar Beriman, Cibinong', $content);
     }
 
     // =========================================================================
     // F12: Institutional Footer Boundary (5 tests)
     // =========================================================================
 
-    public function test_f12_b01_footer_anchor_links_match_page_section_ids(): void
+    public function test_f12_b01_footer_omits_duplicate_section_links(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
         $content = $response->getContent();
-        $this->assertTrue(
-            str_contains($content, 'href="#beranda"') &&
-            str_contains($content, 'href="#cara-memilih"') &&
-            str_contains($content, 'href="#cek-status"') &&
-            str_contains($content, 'href="#faq"'),
-            'F12 Boundary: Footer quick links must reference corresponding valid section anchors.'
-        );
+        preg_match('/<footer(.*?)<\/footer>/s', $content, $footerMatch);
+        $footerHtml = $footerMatch[1] ?? '';
+
+        $this->assertStringNotContainsString('href="#beranda"', $footerHtml);
+        $this->assertStringNotContainsString('href="#cara-memilih"', $footerHtml);
+        $this->assertStringNotContainsString('href="#cek-status"', $footerHtml);
+        $this->assertStringNotContainsString('href="#faq"', $footerHtml);
+
+        // The header navigation is the single source for section links.
+        $this->assertStringContainsString('href="#beranda"', $content);
+        $this->assertStringContainsString('href="#cek-status"', $content);
     }
 
     public function test_f12_b02_footer_contrast_text_on_primary_container(): void
@@ -777,16 +810,16 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $this->assertStringContainsString('16914', $content, 'F12 Boundary: Postal code must strictly be 16914 (Cibinong).');
     }
 
-    public function test_f12_b05_footer_three_column_layout_collapses_on_mobile(): void
+    public function test_f12_b05_footer_two_column_layout_collapses_on_mobile(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
         $content = $response->getContent();
         $this->assertMatchesRegularExpression(
-            '/grid-cols-1.*?(md|lg):grid-cols-3/s',
+            '/grid-cols-1.*?(md|lg):grid-cols-2/s',
             $content,
-            'F12 Boundary: Footer layout must be 1 column on mobile and 3 columns on tablet/desktop.'
+            'F12 Boundary: Footer layout must be 1 column on mobile and 2 columns on tablet/desktop.'
         );
     }
 

@@ -1,143 +1,81 @@
 <!-- INSTITUTIONAL FOOTER -->
 <footer id="site-footer" class="w-full bg-primary-container text-on-primary mt-space-xl">
-    <div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin py-space-xl">
-        <!-- 3-Column Grid Layout -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
-            <!-- Kolom 1: Tentang E-Voting & Misi Pemkab -->
-            <div class="flex flex-col gap-space-sm">
-                <div class="flex items-center gap-space-sm mb-space-xs">
-                    <span class="material-symbols-outlined text-secondary text-3xl" aria-hidden="true">how_to_vote</span>
-                    <div>
-                        <span class="font-headline-sm text-headline-sm text-on-primary font-bold uppercase tracking-tight block leading-tight">
-                            Tentang E-Voting
-                        </span>
-                        <span class="text-xs text-secondary-fixed">
-                            Pemerintah Kabupaten Bogor — Tegar Beriman
-                        </span>
-                    </div>
-                </div>
-                <p class="font-body-md text-body-md text-primary-fixed-dim leading-relaxed">
-                    Sistem e-voting terpadu Pemerintah Kabupaten Bogor yang aman, transparan, dan akuntabel berbasis Nomor Induk Kependudukan (NIK) terverifikasi tanpa kewajiban registrasi akun mandiri guna menjamin kedaulatan hak pilih warga. Mengusung falsafah Tegar Beriman untuk mewujudkan tata kelola pemilihan digital yang terpercaya.
+    <div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin py-12 md:py-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+            <!-- Tentang -->
+            <div class="lg:col-span-5">
+                <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-secondary-fixed">
+                    Tentang E-Voting
                 </p>
-                <div class="flex items-center gap-space-xs mt-space-xs">
-                    <span class="material-symbols-outlined text-secondary-fixed text-body-lg" aria-hidden="true">verified_user</span>
-                    <span class="font-label-sm text-label-sm text-secondary-fixed font-semibold">
-                        Tersertifikasi Keamanan Siber Terpadu BSSN
-                    </span>
-                </div>
+                <p class="mt-3 max-w-md text-[13px] leading-relaxed text-primary-fixed-dim">
+                    Portal simulasi e-voting Kabupaten Bogor. NIK dipakai untuk mencocokkan status pemilih pada DPT tanpa registrasi akun. Data pada halaman ini adalah dataset simulasi, bukan rekapitulasi resmi KPU.
+                </p>
+                <p class="mt-4 text-[12px] text-secondary-fixed">
+                    Pemerintah Kabupaten Bogor, Tegar Beriman
+                </p>
             </div>
 
-            <!-- Kolom 2: Tautan Cepat Navigasi Portal -->
-            <div class="flex flex-col gap-space-sm">
-                <span class="font-headline-sm text-headline-sm text-on-primary font-bold mb-space-xs">
-                    Tautan Cepat
-                </span>
-                <ul class="flex flex-col gap-space-xs font-body-md text-body-md text-primary-fixed-dim">
-                    <li>
-                        <a href="#beranda" class="hover:text-on-primary hover:underline transition-colors flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-sm text-secondary-fixed" aria-hidden="true">chevron_right</span>
-                            <span>Beranda Utama</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#cara-memilih" class="hover:text-on-primary hover:underline transition-colors flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-sm text-secondary-fixed" aria-hidden="true">chevron_right</span>
-                            <span>Panduan Cara Memilih</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#cek-status" class="hover:text-on-primary hover:underline transition-colors flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-sm text-secondary-fixed" aria-hidden="true">chevron_right</span>
-                            <span>Cek Status Hak Pilih</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#tahapan" class="hover:text-on-primary hover:underline transition-colors flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-sm text-secondary-fixed" aria-hidden="true">chevron_right</span>
-                            <span>Tahapan Pemilihan</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#partisipasi" class="hover:text-on-primary hover:underline transition-colors flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-sm text-secondary-fixed" aria-hidden="true">chevron_right</span>
-                            <span>Data Partisipasi Wilayah</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#sebaran" class="hover:text-on-primary hover:underline transition-colors flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-sm text-secondary-fixed" aria-hidden="true">chevron_right</span>
-                            <span>Peta &amp; Rekapitulasi Suara</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#keamanan" class="hover:text-on-primary hover:underline transition-colors flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-sm text-secondary-fixed" aria-hidden="true">chevron_right</span>
-                            <span>Standar Keamanan Sistem</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#faq" class="hover:text-on-primary hover:underline transition-colors flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-sm text-secondary-fixed" aria-hidden="true">chevron_right</span>
-                            <span>Pertanyaan Umum (FAQ)</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#login-petugas" class="hover:text-on-primary hover:underline transition-colors flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-sm text-secondary-fixed" aria-hidden="true">chevron_right</span>
-                            <span>Portal Login Petugas TPS</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- Kolom 3: Kontak Resmi Pemkab Bogor & Diskominfo -->
-            <div class="flex flex-col gap-space-sm">
-                <span class="font-headline-sm text-headline-sm text-on-primary font-bold mb-space-xs">
+            <!-- Kontak Resmi -->
+            <div class="lg:col-span-6 lg:col-start-7">
+                <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-secondary-fixed">
                     Kontak Resmi
-                </span>
-                <div class="flex flex-col gap-space-sm font-body-md text-body-md text-primary-fixed-dim">
-                    <div class="flex items-start gap-space-xs">
-                        <span class="material-symbols-outlined text-secondary-fixed text-body-lg mt-0.5 shrink-0" aria-hidden="true">
-                            location_on
-                        </span>
-                        <span>
-                            Komplek Perkantoran Pemkab Bogor, Jl. Raya Tegar Beriman, Cibinong, Kabupaten Bogor, Jawa Barat 16914
-                        </span>
+                </p>
+                <dl class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-[13px] leading-relaxed text-primary-fixed-dim">
+                    <div class="flex items-start gap-2.5">
+                        <span class="material-symbols-outlined mt-0.5 shrink-0 text-[17px] text-secondary-fixed" aria-hidden="true">location_on</span>
+                        <div>
+                            <dt class="sr-only">Alamat</dt>
+                            <dd>
+                                <span class="block">Komplek Perkantoran Pemkab Bogor</span>
+                                <span class="block">Jl. Raya Tegar Beriman, Cibinong</span>
+                                <span class="block">Kabupaten Bogor, Jawa Barat 16914</span>
+                            </dd>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-space-xs">
-                        <span class="material-symbols-outlined text-secondary-fixed text-body-lg shrink-0" aria-hidden="true">
-                            call
-                        </span>
-                        <span>
-                            (021) 8754536 / 8754537 | Call Center: 1500-xxx
-                        </span>
+
+                    <div class="flex items-start gap-2.5">
+                        <span class="material-symbols-outlined mt-0.5 shrink-0 text-[17px] text-secondary-fixed" aria-hidden="true">call</span>
+                        <div>
+                            <dt class="sr-only">Telepon</dt>
+                            <dd>
+                                <a href="tel:+62218754536" class="hover:text-on-primary hover:underline transition-colors">(021) 8754536</a>
+                                <span class="block">
+                                    <a href="tel:+62218754537" class="hover:text-on-primary hover:underline transition-colors">(021) 8754537</a>
+                                </span>
+                            </dd>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-space-xs">
-                        <span class="material-symbols-outlined text-secondary-fixed text-body-lg shrink-0" aria-hidden="true">
-                            mail
-                        </span>
-                        <a href="mailto:evoting@bogorkab.go.id" class="hover:text-on-primary hover:underline transition-colors">
-                            evoting@bogorkab.go.id
-                        </a>
+
+                    <div class="flex items-start gap-2.5">
+                        <span class="material-symbols-outlined mt-0.5 shrink-0 text-[17px] text-secondary-fixed" aria-hidden="true">mail</span>
+                        <div>
+                            <dt class="sr-only">Email</dt>
+                            <dd>
+                                <a href="mailto:evoting@bogorkab.go.id" class="hover:text-on-primary hover:underline transition-colors">
+                                    evoting@bogorkab.go.id
+                                </a>
+                            </dd>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-space-xs">
-                        <span class="material-symbols-outlined text-secondary-fixed text-body-lg shrink-0" aria-hidden="true">
-                            public
-                        </span>
-                        <a href="https://bogorkab.go.id" target="_blank" rel="noopener noreferrer" class="hover:text-on-primary hover:underline transition-colors">
-                            www.bogorkab.go.id
-                        </a>
+
+                    <div class="flex items-start gap-2.5">
+                        <span class="material-symbols-outlined mt-0.5 shrink-0 text-[17px] text-secondary-fixed" aria-hidden="true">public</span>
+                        <div>
+                            <dt class="sr-only">Situs web</dt>
+                            <dd>
+                                <a href="https://bogorkab.go.id" target="_blank" rel="noopener noreferrer" class="hover:text-on-primary hover:underline transition-colors">
+                                    www.bogorkab.go.id
+                                </a>
+                            </dd>
+                        </div>
                     </div>
-                </div>
+                </dl>
             </div>
         </div>
 
-        <!-- Sub-Footer / Copyright & Attribution -->
-        <div class="mt-space-xl pt-space-lg border-t border-primary-fixed/20 flex flex-col md:flex-row items-center justify-between gap-space-sm">
-            <p class="font-body-sm text-body-sm text-primary-fixed-dim text-center md:text-left">
-                Hak Cipta © 2025 E-Voting Kabupaten Bogor. Pemerintah Kabupaten Bogor.
-            </p>
-            <p class="font-label-sm text-label-sm text-secondary-fixed text-center md:text-right">
+        <div class="mt-10 pt-5 border-t border-primary-fixed/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[12px] text-primary-fixed-dim">
+            <p>© 2026 E-Voting Kabupaten Bogor. Pemerintah Kabupaten Bogor.</p>
+            <p class="text-secondary-fixed">
                 Dikelola oleh Dinas Komunikasi dan Informatika Kab. Bogor
             </p>
         </div>

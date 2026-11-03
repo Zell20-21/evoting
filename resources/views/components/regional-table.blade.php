@@ -11,16 +11,24 @@
     'kecamatanList' => $kecamatanList ?? [],
 ])
 
-<div id="regional-table-wrapper" class="flex flex-col gap-space-md w-full" data-testid="regional-table">
+@php
+    $pageSize = 10;
+    $totalRows = count($kecamatanList);
+    $totalPages = max(1, (int) ceil($totalRows / $pageSize));
+    $totalTps = (int) array_sum(array_column($kecamatanList, 'total_tps'));
+    $initialRange = $totalRows > 0 ? '1-' . min($pageSize, $totalRows) : '0';
+@endphp
+
+<div id="regional-table-wrapper" class="flex flex-col gap-space-md w-full scroll-mt-20" data-testid="regional-table">
     
     {{-- Interactive Controls & Filter Bar --}}
-    <div class="bg-surface-container-lowest p-4 sm:p-5 rounded-xl shadow-sm border border-outline-variant flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+    <div class="bg-surface-container-lowest p-4 sm:p-5 rounded-xl shadow-sm border border-outline-variant">
         
-        {{-- Filter Group: Kecamatan, Dapil, Status & Search Input --}}
-        <div class="flex flex-wrap items-center gap-space-sm w-full lg:w-auto">
+        {{-- Filter Group: Kecamatan, Dapil & Search Input --}}
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
             
             {{-- 1. Kecamatan Dropdown Filter --}}
-            <div class="relative min-w-[200px] flex-1 sm:flex-initial">
+            <div class="relative">
                 <label for="kecamatanFilter" class="sr-only">Filter Berdasarkan Kecamatan</label>
                 <div class="relative">
                     <select id="kecamatanFilter" 
@@ -38,7 +46,7 @@
             </div>
 
             {{-- 2. Dapil Dropdown Filter (Semua Dapil, Dapil 1 to Dapil 6) --}}
-            <div class="relative min-w-[150px] flex-1 sm:flex-initial">
+            <div class="relative">
                 <label for="dapilFilter" class="sr-only">Filter Berdasarkan Dapil</label>
                 <div class="relative">
                     <select id="dapilFilter" 
@@ -59,7 +67,7 @@
             </div>
 
             {{-- 3. Live Search Input --}}
-            <div class="relative flex-1 min-w-[220px]">
+            <div class="relative">
                 <label for="searchKecamatan" class="sr-only">Cari Nama Kecamatan</label>
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-body-lg pointer-events-none">
                     search
@@ -78,9 +86,19 @@
                 </button>
             </div>
         </div>
+    </div>
+
+    {{-- Live Result Counter Bar --}}
+    <div class="flex flex-wrap items-center justify-between gap-2 text-body-sm text-on-surface-variant px-1 -mt-1">
+        <div>
+            Menampilkan <span id="tablePageRange" class="font-bold text-on-surface">{{ $initialRange }}</span> dari <span id="visibleKecamatanCount" class="font-bold text-on-surface">{{ $totalRows }}</span> kecamatan
+            <span id="activeFilterBadge" class="hidden ml-2 px-2 py-0.5 rounded bg-primary-fixed text-primary font-label-badge text-label-badge uppercase font-bold">
+                Filter Aktif
+            </span>
+        </div>
 
         {{-- Legenda Indikator Partisipasi (Tinggi, Sedang, Rendah) --}}
-        <div class="flex items-center gap-space-md text-label-sm font-label-sm text-on-surface-variant flex-wrap shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-outline-variant/50">
+        <div class="flex items-center gap-space-md text-label-sm font-label-sm text-on-surface-variant flex-wrap w-full lg:w-auto justify-start lg:justify-end">
             <span class="font-bold text-on-surface mr-1">Partisipasi:</span>
             <div class="flex items-center gap-1.5" title="Partisipasi di atas 75%">
                 <span class="w-3 h-3 rounded-full bg-primary-container shrink-0"></span>
@@ -98,16 +116,7 @@
                 <span class="text-xs text-outline">(&lt;60%)</span>
             </div>
         </div>
-    </div>
 
-    {{-- Live Result Counter Bar --}}
-    <div class="flex items-center justify-between text-body-sm text-on-surface-variant px-1 -mt-1">
-        <div>
-            Menampilkan <span id="visibleKecamatanCount" class="font-bold text-on-surface">{{ count($kecamatanList) }}</span> dari {{ count($kecamatanList) ?: 40 }} Kecamatan
-            <span id="activeFilterBadge" class="hidden ml-2 px-2 py-0.5 rounded bg-primary-fixed text-primary font-label-badge text-label-badge uppercase font-bold">
-                Filter Aktif
-            </span>
-        </div>
         <button type="button" 
                 id="btnResetTableFilter" 
                 class="hidden text-primary hover:text-primary-container font-label-sm font-semibold flex items-center gap-1 transition-colors focus:outline-none">
@@ -115,6 +124,10 @@
             <span>Reset Semua Filter</span>
         </button>
     </div>
+
+    <p class="sm:hidden text-[11px] text-on-surface-variant px-1">
+        Geser tabel ke samping untuk melihat kolom lainnya.
+    </p>
 
     {{-- Striped Responsive Data Table Container --}}
     <div class="w-full overflow-hidden rounded-xl shadow-sm bg-surface-container-lowest border border-outline-variant">
@@ -222,44 +235,39 @@
                             aria-label="Kecamatan {{ $kecamatan['nama'] }}, Dapil {{ $kecamatan['dapil'] ?? '' }}, Partisipasi {{ $persen }}%, Status {{ $status }}. Klik untuk memfokuskan peta.">
                             
                             {{-- 1. No --}}
-                            <td class="py-4 px-4 text-center font-semibold text-on-surface-variant kec-no">
+                            <td class="py-3 px-4 text-center font-semibold text-on-surface-variant kec-no">
                                 {{ $index + 1 }}
                             </td>
 
                             {{-- 2. Nama Kecamatan --}}
-                            <td class="py-4 px-5 font-bold text-on-surface kec-name kecamatan-name flex-1">
-                                <div class="flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-[18px] text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                                        location_on
-                                    </span>
-                                    <span>{{ $kecamatan['nama'] }}</span>
-                                </div>
+                            <td class="py-3 px-5 font-bold text-on-surface kec-name kecamatan-name">
+                                {{ $kecamatan['nama'] }}
                             </td>
 
                             {{-- 3. Dapil --}}
-                            <td class="py-4 px-4 text-on-surface-variant font-medium kec-dapil">
+                            <td class="py-3 px-4 text-on-surface-variant font-medium kec-dapil">
                                 <span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
                                     {{ $kecamatan['dapil'] ?? '-' }}
                                 </span>
                             </td>
 
                             {{-- 4. Pemilih Terdaftar (DPT) --}}
-                            <td class="py-4 px-4 text-right text-on-surface font-semibold kec-dpt">
+                            <td class="py-3 px-4 text-right text-on-surface font-semibold kec-dpt">
                                 {{ number_format($dpt, 0, ',', '.') }}
                             </td>
 
                             {{-- 5. Total TPS --}}
-                            <td class="py-4 px-4 text-right text-on-surface-variant kec-tps">
+                            <td class="py-3 px-4 text-right text-on-surface-variant kec-tps">
                                 {{ number_format($tps, 0, ',', '.') }}
                             </td>
 
                             {{-- 6. Suara Masuk --}}
-                            <td class="py-4 px-4 text-right font-bold text-primary kec-suara">
+                            <td class="py-3 px-4 text-right font-bold text-primary kec-suara">
                                 {{ number_format($suara, 0, ',', '.') }}
                             </td>
 
                             {{-- 7. Partisipasi (%) & Progress Bar --}}
-                            <td class="py-4 px-5 kec-persen">
+                            <td class="py-3 px-5 kec-persen">
                                 <div class="flex items-center gap-space-xs">
                                     <span class="font-bold w-12 text-right">{{ number_format($persen, 1, ',', '.') }}%</span>
                                     <div class="w-32 bg-surface-container-high h-2.5 rounded-full overflow-hidden shrink-0">
@@ -271,20 +279,19 @@
                             </td>
 
                             {{-- 8. Status Rekapitulasi Badges --}}
-                            <td class="py-4 px-4 text-center kec-status">
+                            <td class="py-3 px-4 text-center kec-status">
                                 @if($status === 'Selesai')
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-badge text-label-badge font-bold uppercase shadow-xs">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-badge text-label-badge font-bold uppercase shadow-xs whitespace-nowrap">
                                         <span class="w-2 h-2 rounded-full bg-secondary"></span>
                                         <span>Selesai</span>
                                     </span>
                                 @elseif($status === 'Sedang Berlangsung' || $status === 'Berlangsung')
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-primary font-label-badge text-label-badge font-bold uppercase shadow-xs">
-                                        <span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
-                                        <span class="w-2 h-2 rounded-full bg-primary-container -ml-3.5"></span>
-                                        <span>Sedang Berlangsung</span>
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-primary font-label-badge text-label-badge font-bold uppercase shadow-xs whitespace-nowrap">
+                                        <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+                                        <span>Berlangsung</span>
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-highest text-on-surface-variant font-label-badge text-label-badge font-bold uppercase">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-highest text-on-surface-variant font-label-badge text-label-badge font-bold uppercase whitespace-nowrap">
                                         <span class="w-2 h-2 rounded-full bg-outline"></span>
                                         <span>Belum Dimulai</span>
                                     </span>
@@ -326,12 +333,46 @@
         </div>
     </div>
 
-    {{-- Table Footnote & Diskominfo Audit Sync Status --}}
+    {{-- Pagination --}}
+    @if ($totalRows > 0)
+        <div id="tablePaginationBar" class="flex flex-col sm:flex-row items-center justify-between gap-3 px-1">
+            <p class="text-[12px] text-on-surface-variant" aria-live="polite">
+                Halaman <span id="tableCurrentPage" class="font-semibold text-on-surface">1</span>
+                dari <span id="tableTotalPages" class="font-semibold text-on-surface">{{ $totalPages }}</span>
+            </p>
+            <nav aria-label="Navigasi halaman tabel" class="flex items-center gap-1">
+                <button type="button"
+                        id="tablePrevPage"
+                        class="inline-flex items-center justify-center h-8 px-3 rounded border border-outline-variant bg-surface-container-lowest text-[12px] font-semibold text-on-surface-variant hover:bg-surface-container disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        disabled>
+                    Sebelumnya
+                </button>
+                <div id="tablePageButtons" class="flex items-center gap-1">
+                    @for ($page = 1; $page <= $totalPages; $page++)
+                        <button type="button"
+                                data-page="{{ $page }}"
+                                aria-label="Halaman {{ $page }}"
+                                @if ($page === 1) aria-current="page" @endif
+                                class="inline-flex items-center justify-center h-8 min-w-8 px-2 rounded text-[12px] font-semibold transition-colors {{ $page === 1 ? 'bg-primary-container text-on-primary' : 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container' }}">
+                            {{ $page }}
+                        </button>
+                    @endfor
+                </div>
+                <button type="button"
+                        id="tableNextPage"
+                        class="inline-flex items-center justify-center h-8 px-3 rounded border border-outline-variant bg-surface-container-lowest text-[12px] font-semibold text-on-surface-variant hover:bg-surface-container disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                    Berikutnya
+                </button>
+            </nav>
+        </div>
+    @endif
+
+    {{-- Table Footnote --}}
     <div class="flex items-center justify-between flex-wrap gap-2 text-on-surface-variant font-body-sm text-body-sm px-1">
-        <p>*Seluruh angka dalam tabel merupakan Data Rekapitulasi Resmi KPU &amp; Pusat Komando Pemkab Bogor.</p>
+        <p>*Data simulasi untuk prototipe, bukan rekapitulasi resmi KPU.</p>
         <p class="flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-secondary"></span>
-            <span>Sinkronisasi terakhir: Hari Ini, 14:00 WIB (Pusat Data Diskominfo Tegar Beriman)</span>
+            <span class="w-2 h-2 rounded-full bg-outline" aria-hidden="true"></span>
+            <span>40 kecamatan &middot; {{ number_format($totalTps, 0, ',', '.') }} TPS</span>
         </p>
     </div>
 

@@ -36,20 +36,20 @@ class Tier4RealWorldScenarioTest extends TestCase
         $this->assertStringContainsString('E-VOTING KABUPATEN BOGOR', $content);
         $this->assertStringContainsString('Portal Resmi Pemilihan Elektronik Terpadu', $content);
 
-        // 2. Read hero overview and trust message
-        $this->assertStringContainsString('Aman, Mudah, dan Transparan', $content);
+        // 2. Read hero overview
+        $this->assertStringContainsString('Cek status pemilih', $content);
         $this->assertStringContainsString('Lihat Cara Memilih', $content);
 
         // 3. Follow voting instructions sequentially
         $this->assertStringContainsString('Siapkan NIK KTP-el', $content);
-        $this->assertStringContainsString('Cek Status Suara', $content);
-        $this->assertStringContainsString('Ikuti Arahan Bilik', $content);
-        $this->assertStringContainsString('Konfirmasi Pilihan', $content);
+        $this->assertStringContainsString('Cek status pemilih', $content);
+        $this->assertStringContainsString('Menuju bilik suara', $content);
+        $this->assertStringContainsString('Konfirmasi pilihan', $content);
 
         // 4. Review election schedule and active phase
-        $this->assertStringContainsString('Tahapan Pemilihan', $content);
-        $this->assertStringContainsString('Masa Pemilihan (Voting Day)', $content);
-        $this->assertStringContainsString('Sedang Aktif', $content);
+        $this->assertStringContainsString('Dari cek status sampai bilik suara', $content);
+        $this->assertStringContainsString('Pemungutan suara', $content);
+        $this->assertStringContainsString('Berlangsung', $content);
     }
 
     /**
@@ -92,7 +92,7 @@ class Tier4RealWorldScenarioTest extends TestCase
         $content = $response->getContent();
 
         // 1. Voter accesses NIK tracking widget
-        $this->assertStringContainsString('PELACAKAN HAK SUARA', $content);
+        $this->assertStringContainsString('Cek status pemilih', $content);
 
         // 2. Voter sees active unvoted status state
         $this->assertStringContainsString('Terdaftar – Hak Suara Aktif', $content);
@@ -124,7 +124,7 @@ class Tier4RealWorldScenarioTest extends TestCase
 
         // 3. Corroborates with security pillars
         $this->assertStringContainsString('Jejak Audit (Audit Trail)', $content);
-        $this->assertStringContainsString('Data Terenkripsi', $content);
+        $this->assertStringContainsString('Akses Terbatas', $content);
     }
 
     /**
@@ -140,10 +140,10 @@ class Tier4RealWorldScenarioTest extends TestCase
 
         // 1. Observer inspects participation section
         $this->assertMatchesRegularExpression('/<(section|div)[^>]*id="partisipasi"/i', $content);
-        $this->assertStringContainsString('MONITORING REAL-TIME', $content);
+        $this->assertStringContainsString('MONITORING PARTISIPASI', $content);
 
         // 2. Observes quorum target and surplus
-        $this->assertMatchesRegularExpression('/7[56][,\.]0[0-9]?%/', $content);
+        $this->assertMatchesRegularExpression('/69[,\.]9%/', $content);
         $this->assertStringContainsString('40 Kecamatan', $content);
 
         // 3. Observer inspects rekapitulasi data table
@@ -191,13 +191,13 @@ class Tier4RealWorldScenarioTest extends TestCase
 
         // 1. Verify all 4 security pillars
         $this->assertStringContainsString('Satu NIK Satu Suara', $content);
-        $this->assertStringContainsString('Pelacakan IP Perangkat', $content);
-        $this->assertStringContainsString('Data Terenkripsi', $content);
+        $this->assertStringContainsString('Kerahasiaan Pilihan', $content);
+        $this->assertStringContainsString('Akses Terbatas', $content);
         $this->assertStringContainsString('Jejak Audit (Audit Trail)', $content);
 
-        // 2. Verify trust badges in hero
-        $this->assertStringContainsString('Enkripsi SHA-256', $content);
-        $this->assertStringContainsString('Otentikasi Dukcapil Terpadu', $content);
+        // 2. Verify aggregate facts in hero
+        $this->assertStringContainsString('Daftar Pemilih Tetap', $content);
+        $this->assertStringContainsString('Tempat Pemungutan Suara', $content);
 
         // 3. Validate Leaflet map integration & configuration
         $mapConfig = config('map');

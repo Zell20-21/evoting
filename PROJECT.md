@@ -31,6 +31,10 @@
 | F12 | Institutional Footer | 3-column layout: Pemkab Bogor brand & motto, quick portal navigation, official address & Diskominfo copyright | M2 | Stitch Screen / survey |
 | F13 | Responsive UX & Accessibility | Mobile-first responsiveness across all breakpoints, WCAG AAA contrast, keyboard accessible interactive elements | M1, M2, M3 | ORIGINAL_REQUEST R1 / survey |
 | F14 | Automated Testing & Verification Suite (R3) | Dual-track comprehensive tests: HTTP 200, Blade rendering, component existence, minimap configuration, negative cases | E2E Testing Track & M4 | ORIGINAL_REQUEST R3 / survey |
+| F15 | Bogor Regency & 40 Kecamatan GeoJSON Dataset | Official local GeoJSON boundaries dataset for Kabupaten Bogor & 40 kecamatan without 404/network errors | M5 | ORIGINAL_REQUEST R1 / survey |
+| F16 | Geospatial Boundary & Blue Polygon Highlighting | Blue stroke, light blue translucent fill on Leaflet map when a district is selected, with clean clear/reset state | M5 | ORIGINAL_REQUEST R2 / survey |
+| F17 | Dark Floating Badge Tooltip | Floating dark badge tooltip with "KECAMATAN [NAMA]" in uppercase high-contrast text above active district | M5 | ORIGINAL_REQUEST R3 / survey |
+| F18 | Bi-directional Map & Table/Filter Sync | Click polygon -> updates filter & highlights table row; click table/dropdown -> highlights polygon on map | M5 | ORIGINAL_REQUEST R4 / survey |
 
 ---
 
@@ -42,6 +46,7 @@
 | M2 | Core Landing Page UI & NIK Widget | Header, Hero, Interactive NIK Verification widget, Schedule Timeline, Voting Instructions, Security Pillars, FAQ Accordion, Call Center, Footer | M1 | DONE |
 | M3 | Minimap Component & Regional Statistics | `config/map.php` configuration, Leaflet.js minimap with Bogor bounds/markers, 40-kecamatan regional table with search/filter, 4 KPI stats cards | M1 | DONE |
 | M4 | Final Milestone: 100% E2E Pass & Hardening | Phase 1: Pass 100% E2E tests (Tiers 1-4). Phase 2: Tier 5 Adversarial Coverage Hardening with Challenger loop | M2, M3, E2E | DONE |
+| M5 | Geospatial Polygon Boundary & Bi-directional Sync | R1 GeoJSON dataset integration, R2 blue polygon highlighting, R3 dark badge tooltip, R4 bi-directional sync with table & filter | M3, M4 | DONE |
 
 ---
 

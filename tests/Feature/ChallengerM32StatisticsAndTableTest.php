@@ -34,31 +34,27 @@ class ChallengerM32StatisticsAndTableTest extends TestCase
         $suaraMasuk = $stats['suara_masuk'];
         $persenPartisipasi = $stats['persentase_partisipasi'];
 
-        $this->assertEquals(3889441, $totalDpt, 'Total DPT should be 3,889,441');
-        $this->assertEquals('3.889.441', $stats['total_dpt_formatted']);
-        $this->assertEquals(2917081, $suaraMasuk, 'Suara Masuk should be 2,917,081');
-        $this->assertEquals('2.917.081', $stats['suara_masuk_formatted']);
+        $this->assertEquals(4001659, $totalDpt, 'Total DPT must equal the sum of the 40 table rows');
+        $this->assertEquals('4.001.659', $stats['total_dpt_formatted']);
+        $this->assertEquals(2797400, $suaraMasuk, 'Suara Masuk must equal the sum of the 40 table rows');
+        $this->assertEquals('2.797.400', $stats['suara_masuk_formatted']);
 
-        // Verify mathematically: 2,917,081 / 3,889,441 * 100 = 75.0000064% -> rounded to 1 decimal is 75.0
+        // Statistics must be derived from the table data, not hardcoded.
         $calculatedTurnout = round(($suaraMasuk / $totalDpt) * 100, 1);
-        $this->assertEquals(75.0, $calculatedTurnout, 'Turnout calculation must match 75.0%');
-        $this->assertEquals(75.0, $persenPartisipasi);
+        $this->assertEquals(69.9, $calculatedTurnout, 'Turnout calculation must match 69.9%');
+        $this->assertEquals(69.9, $persenPartisipasi);
 
         // 2. TPS Count Consistency
         $totalTps = $stats['total_tps'];
         $tpsSelesai = $stats['tps_selesai'];
         $persenTps = $stats['persentase_tps'];
 
-        $this->assertEquals(15288, $totalTps, 'Total TPS should be 15,288');
-        $this->assertEquals(11466, $tpsSelesai, 'TPS Selesai should be 11,466');
+        $this->assertEquals(12902, $totalTps, 'Total TPS must equal the sum of the 40 table rows');
+        $this->assertEquals(3912, $tpsSelesai, 'TPS Selesai must equal the sum of rows with status Selesai');
 
-        // Verify mathematically: 11,466 / 15,288 = 0.75 exactly (3/4) -> 75.0%
         $calculatedTpsPct = round(($tpsSelesai / $totalTps) * 100, 1);
-        $this->assertEquals(75.0, $calculatedTpsPct, 'TPS completed percentage must equal 75.0%');
-        $this->assertEquals(75.0, $persenTps);
-
-        // Both percentages must align
-        $this->assertEquals($persenPartisipasi, $persenTps, 'Participation percentage and TPS percentage must both equal 75.0%');
+        $this->assertEquals(30.3, $calculatedTpsPct, 'TPS completed percentage must match 30.3%');
+        $this->assertEquals(30.3, $persenTps);
     }
 
     /**
@@ -80,32 +76,44 @@ class ChallengerM32StatisticsAndTableTest extends TestCase
         );
 
         // 2. DPT Formatted Strings
-        $this->assertStringContainsString('3.889.441', $content, 'Formatted DPT (3.889.441) must appear in HTML');
+        $this->assertStringContainsString('4.001.659', $content, 'Formatted DPT (4.001.659) must appear in HTML');
         $this->assertStringContainsString('Total Pemilih Terdaftar (DPT)', $content);
-        $this->assertStringContainsString('100% Terverifikasi', $content);
+        $this->assertStringContainsString('Simulasi internal', $content);
 
         // 3. Suara Masuk Formatted Strings
-        $this->assertStringContainsString('2.917.081', $content, 'Formatted Suara Masuk (2.917.081) must appear in HTML');
+        $this->assertStringContainsString('2.797.400', $content, 'Formatted Suara Masuk (2.797.400) must appear in HTML');
         $this->assertStringContainsString('Sudah Memilih', $content);
 
-        // 4. Percentage Partisipasi Formatted String (Indonesian comma: 75,0%)
-        $this->assertStringContainsString('75,0%', $content, 'Turnout must be formatted as 75,0% in Indonesian locale');
+        // 4. Percentage Partisipasi Formatted String (Indonesian comma: 69,9%)
+        $this->assertStringContainsString('69,9%', $content, 'Turnout must be formatted as 69,9% in Indonesian locale');
 
         // 5. Cakupan Wilayah & TPS Counts
         $this->assertStringContainsString('40 Kecamatan', $content);
-        $this->assertStringContainsString('11.466 / 15.288', $content, 'TPS ratio formatted with dot thousand separator');
-        $this->assertStringContainsString('435 Desa/Kelurahan terpantau aktif', $content);
+        $this->assertStringContainsString('3.912 / 12.902', $content, 'TPS ratio formatted with dot thousand separator');
+        $this->assertStringContainsString('435 desa/kelurahan di 40 kecamatan', $content);
 
         // 6. Progress bar attributes
         $this->assertMatchesRegularExpression(
-            '/role="progressbar"[^>]*aria-valuenow="75"/i',
+            '/role="progressbar"[^>]*aria-valuenow="69.9"/i',
             $content,
-            'Progress bars must have aria-valuenow="75"'
+            'Participation progress bars must have aria-valuenow="69.9"'
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/style="width:\s*69.9%;"/i',
+            $content,
+            'Participation progress bars must have style="width: 69.9%;"'
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/role="progressbar"[^>]*aria-valuenow="30.3"/i',
+            $content,
+            'TPS progress bar must have aria-valuenow="30.3"'
         );
         $this->assertMatchesRegularExpression(
-            '/style="width:\s*75%;"/i',
+            '/style="width:\s*30.3%;"/i',
             $content,
-            'Progress bars must have style="width: 75%;"'
+            'TPS progress bar must have style="width: 30.3%;"'
         );
     }
 
@@ -116,9 +124,9 @@ class ChallengerM32StatisticsAndTableTest extends TestCase
     {
         // 1. Null/Empty stats payload fallback
         $emptyHtml = Blade::render('<x-statistics :stats="[]" />');
-        $this->assertStringContainsString('3.889.441', $emptyHtml);
-        $this->assertStringContainsString('75,0%', $emptyHtml);
-        $this->assertStringContainsString('11.466 / 15.288', $emptyHtml);
+        $this->assertStringContainsString('4.001.659', $emptyHtml);
+        $this->assertStringContainsString('69,9%', $emptyHtml);
+        $this->assertStringContainsString('3.912 / 12.902', $emptyHtml);
 
         // 2. Zero stats (zero division protection)
         $zeroHtml = Blade::render('<x-statistics :stats="[\'total_dpt\' => 0, \'suara_masuk\' => 0, \'total_tps\' => 0, \'tps_selesai\' => 0]" />');
@@ -228,6 +236,20 @@ class ChallengerM32StatisticsAndTableTest extends TestCase
         $this->assertStringContainsString('id="btnResetTableFilter"', $content);
         $this->assertStringContainsString('id="visibleKecamatanCount"', $content);
         $this->assertStringContainsString('id="noMatchRow"', $content);
+        $this->assertStringContainsString('id="tablePageRange"', $content);
+        $this->assertStringContainsString('id="tablePaginationBar"', $content);
+        $this->assertStringContainsString('id="tablePageButtons"', $content);
+        $this->assertStringContainsString('id="tablePrevPage"', $content);
+        $this->assertStringContainsString('id="tableNextPage"', $content);
+
+        // Page tabs: 40 rows at 10 per page = 4 page buttons, first page active
+        preg_match_all('/data-page="(\d+)"/i', $content, $pageMatches);
+        $this->assertCount(4, $pageMatches[1], 'Pagination must render 4 page tabs for 40 rows');
+        $this->assertMatchesRegularExpression(
+            '/data-page="1"[^>]*aria-current="page"/i',
+            $content,
+            'First page tab must be active by default'
+        );
 
         // 3. Exactly 40 data rows rendered
         preg_match_all('/<tr[^>]*class="[^"]*kecamatan-row[^"]*data-row[^"]*"[^>]*>/i', $content, $rowMatches);

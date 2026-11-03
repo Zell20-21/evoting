@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="400" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <linearGradient id="crimson2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="50%" stop-color="#E11D48"/>
+      <stop offset="100%" stop-color="#9F1239"/>
+    </linearGradient>
+    <linearGradient id="suit2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7B0E1E"/>
+      <stop offset="100%" stop-color="#4A0712"/>
+    </linearGradient>
+    <linearGradient id="suit2b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="480" fill="url(#bg2)"/>
+  
+  <!-- Subtle architectural grid & radial glow -->
+  <circle cx="200" cy="180" r="160" fill="#E11D48" fill-opacity="0.12"/>
+  <path d="M0 380 L400 380" stroke="#F43F5E" stroke-opacity="0.2" stroke-width="1"/>
+  <rect x="16" y="16" width="368" height="448" rx="16" stroke="#F43F5E" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <!-- Top Ballot Number Crest -->
+  <rect x="32" y="32" width="68" height="36" rx="8" fill="url(#crimson2)"/>
+  <text x="66" y="56" font-family="Plus Jakarta Sans, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="middle">02</text>
+
+  <text x="364" y="54" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#FDA4AF" letter-spacing="2" text-anchor="end">PILKADA BOGOR</text>
+
+  <!-- Vice Bupati Silhouette (Right-Back) -->
+  <g transform="translate(205, 130)">
+    <!-- Peci / Songkok -->
+    <path d="M36 32 C36 20, 94 20, 94 32 L98 48 L32 48 Z" fill="#090D16" stroke="#F43F5E" stroke-opacity="0.4" stroke-width="1.2"/>
+    <!-- Head -->
+    <circle cx="65" cy="68" r="28" fill="#E2C2A2"/>
+    <!-- Shoulders / Jas -->
+    <path d="M8 175 C8 126, 36 108, 65 108 C94 108, 122 126, 122 175 Z" fill="url(#suit2b)" stroke="#64748B" stroke-width="1"/>
+    <!-- White Shirt & Tie -->
+    <path d="M53 108 L65 148 L77 108 Z" fill="#F8FAFC"/>
+    <path d="M62 114 L68 114 L70 145 L65 152 L60 145 Z" fill="#9F1239"/>
+  </g>
+
+  <!-- Calon Bupati Silhouette (Left-Front) -->
+  <g transform="translate(55, 112)">
+    <!-- Peci / Songkok -->
+    <path d="M44 30 C44 16, 112 16, 112 30 L116 48 L40 48 Z" fill="#090D16" stroke="#F43F5E" stroke-width="1.5"/>
+    <!-- Head -->
+    <circle cx="78" cy="72" r="33" fill="#EACCAE"/>
+    <!-- Shoulders / Official Jas -->
+    <path d="M8 195 C8 138, 40 116, 78 116 C116 116, 148 138, 148 195 Z" fill="url(#suit2)" stroke="#FDA4AF" stroke-opacity="0.45" stroke-width="1.5"/>
+    <!-- White Shirt & Tie -->
+    <path d="M63 116 L78 164 L93 116 Z" fill="#FFFFFF"/>
+    <path d="M74 122 L82 122 L85 158 L78 166 L71 158 Z" fill="#0F172A"/>
+    <!-- Official Pin -->
+    <circle cx="108" cy="146" r="6" fill="#F59E0B"/>
+  </g>
+
+  <!-- Bottom Nameplate Banner -->
+  <rect x="24" y="306" width="352" height="142" rx="12" fill="#0F1420" fill-opacity="0.94" stroke="#F43F5E" stroke-opacity="0.45" stroke-width="1.2"/>
+  <rect x="24" y="306" width="352" height="4" fill="url(#crimson2)"/>
+
+  <text x="200" y="336" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#FDA4AF" letter-spacing="2.5" text-anchor="middle">PASANGAN CALON NOMOR URUT 02</text>
+  <text x="200" y="368" font-family="Plus Jakarta Sans, sans-serif" font-size="19" font-weight="800" fill="#FFFFFF" text-anchor="middle">H. R. Bayu Syahjohan</text>
+  <text x="200" y="394" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600" fill="#CBD5E1" text-anchor="middle">&amp; Musyafaur Rahman (Kang Mus)</text>
+  
+  <rect x="110" y="410" width="180" height="22" rx="11" fill="#1E293B" stroke="#F43F5E" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="200" y="425" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" fill="#FDA4AF" letter-spacing="1" text-anchor="middle">BOGOR BANGKIT BERINTEGRITAS</text>
+</svg>
+

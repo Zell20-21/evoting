@@ -147,108 +147,104 @@ class ChallengerM2ResponsivenessAndRenderingTest extends TestCase
      */
     public function test_header_responsive_breakpoints(): void
     {
-        // Desktop nav: hidden on small viewports, flex on xl
+        // Desktop nav: hidden on small viewports, flex on lg
         $desktopNav = $this->xpath->query("//header//*[@aria-label='Navigasi Utama']");
         $this->assertEquals(1, $desktopNav->count());
         $navClass = $desktopNav->item(0)->getAttribute('class');
         $this->assertStringContainsString('hidden', $navClass);
-        $this->assertStringContainsString('xl:flex', $navClass);
+        $this->assertStringContainsString('lg:flex', $navClass);
 
-        // Mobile toggle button: hidden on xl, inline-flex on mobile
+        // Mobile toggle button: hidden on lg, inline-flex on mobile
         $mobileBtn = $this->xpath->query("//header//button[@id='mobileMenuBtn']");
         $this->assertEquals(1, $mobileBtn->count());
         $btnClass = $mobileBtn->item(0)->getAttribute('class');
-        $this->assertStringContainsString('xl:hidden', $btnClass);
+        $this->assertStringContainsString('lg:hidden', $btnClass);
         $this->assertEquals('false', $mobileBtn->item(0)->getAttribute('aria-expanded'));
 
-        // Mobile drawer menu: hidden xl:hidden
+        // Mobile drawer menu: hidden lg:hidden
         $mobileMenu = $this->xpath->query("//header//*[@id='mobileMenu']");
         $this->assertEquals(1, $mobileMenu->count());
         $menuClass = $mobileMenu->item(0)->getAttribute('class');
         $this->assertStringContainsString('hidden', $menuClass);
-        $this->assertStringContainsString('xl:hidden', $menuClass);
+        $this->assertStringContainsString('lg:hidden', $menuClass);
 
-        // Officer login button: hidden on mobile, inline-flex on md
-        $officerBtn = $this->xpath->query("//header//a[contains(@class, 'md:inline-flex')]");
+        // Officer login link: hidden on mobile, inline-flex on xl
+        $officerBtn = $this->xpath->query("//header//a[contains(@class, 'xl:inline-flex')]");
         $this->assertGreaterThanOrEqual(1, $officerBtn->count());
         $officerClass = $officerBtn->item(0)->getAttribute('class');
         $this->assertStringContainsString('hidden', $officerClass);
-        $this->assertStringContainsString('md:inline-flex', $officerClass);
+        $this->assertStringContainsString('xl:inline-flex', $officerClass);
     }
 
     /**
-     * Test 6: Responsive Grid Configurations for Timeline, Voting Guide, Security Pillars
+     * Test 6: Responsive Grid Configurations for Election Flow, Security Pillars
      */
     public function test_responsive_grid_multi_column_breakdown(): void
     {
-        // Timeline Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-4
-        $timelineGrid = $this->xpath->query("//section[@id='tahapan']//*[contains(@class, 'grid-cols-1') and contains(@class, 'lg:grid-cols-4')]");
-        $this->assertEquals(1, $timelineGrid->count(), 'Timeline must employ 1 -> 2 -> 4 column responsive grid.');
+        // Phase Grid: grid-cols-1 sm:grid-cols-2 lg:grid-cols-4
+        $timelineGrid = $this->xpath->query("//*[@id='tahapan']");
+        $this->assertEquals(1, $timelineGrid->count(), 'Election flow must render the #tahapan grid.');
+        $timelineGridClass = $timelineGrid->item(0)->getAttribute('class');
+        $this->assertStringContainsString('grid-cols-1', $timelineGridClass);
+        $this->assertStringContainsString('sm:grid-cols-2', $timelineGridClass);
+        $this->assertStringContainsString('lg:grid-cols-4', $timelineGridClass);
 
-        // Voting Guide Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-4
-        $guideGrid = $this->xpath->query("//section[@id='cara-memilih']//*[contains(@class, 'grid-cols-1') and contains(@class, 'lg:grid-cols-4')]");
-        $this->assertEquals(1, $guideGrid->count(), 'Voting Guide must employ 1 -> 2 -> 4 column responsive grid.');
+        // Step Cards Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-4
+        $guideGrid = $this->xpath->query("//section[@id='cara-memilih']//div[contains(@class, 'md:grid-cols-2') and contains(@class, 'lg:grid-cols-4')]");
+        $this->assertEquals(1, $guideGrid->count(), 'Step cards must employ 1 -> 2 -> 4 column responsive grid.');
 
-        // Security Pillars Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-4
-        $securityGrid = $this->xpath->query("//section[@id='keamanan']//*[contains(@class, 'grid-cols-1') and contains(@class, 'lg:grid-cols-4')]");
-        $this->assertEquals(1, $securityGrid->count(), 'Security Pillars must employ 1 -> 2 -> 4 column responsive grid.');
+        // Security Principles: 1 -> 12 column editorial layout
+        $securityGrid = $this->xpath->query("//section[@id='keamanan']//*[contains(@class, 'grid-cols-1') and contains(@class, 'lg:grid-cols-12')]");
+        $this->assertEquals(1, $securityGrid->count(), 'Security section must employ a 1 -> 12 column editorial layout.');
 
-        // Footer Grid: grid-cols-1 md:grid-cols-3
-        $footerGrid = $this->xpath->query("//footer[@id='site-footer']//*[contains(@class, 'grid-cols-1') and contains(@class, 'md:grid-cols-3')]");
-        $this->assertEquals(1, $footerGrid->count(), 'Footer must employ 1 -> 3 column responsive grid.');
+        // Footer Grid: grid-cols-1 md:grid-cols-2
+        $footerGrid = $this->xpath->query("//footer[@id='site-footer']//*[contains(@class, 'grid-cols-1') and contains(@class, 'md:grid-cols-2')]");
+        $this->assertEquals(1, $footerGrid->count(), 'Footer must employ 1 -> 2 column responsive grid.');
     }
 
     /**
-     * Test 7: Timeline Component Rendering Integrity (4 phases, icons, numbering, active phase)
+     * Test 7: Election Flow Phases Rendering Integrity (4 phases, numbering, statuses)
      */
     public function test_timeline_phases_rendering_integrity(): void
     {
-        $phases = $this->xpath->query("//section[@id='tahapan']//article");
-        $this->assertEquals(4, $phases->count(), 'Timeline must render exactly 4 milestone articles.');
+        $phases = $this->xpath->query("//*[@id='tahapan']/article");
+        $this->assertEquals(4, $phases->count(), 'Election flow must render exactly 4 phase articles.');
 
         $expectedNumbers = ['01', '02', '03', '04'];
-        $expectedIcons = ['fact_check', 'sync', 'schedule', 'gavel'];
         $expectedTitles = [
-            'Pengecekan DPT & Sosialisasi',
-            'Masa Pemilihan (Voting Day)',
-            'Penghitungan Suara Real-Time',
-            'Pengumuman Hasil Resmi',
+            'Pendataan DPT',
+            'Pemungutan suara',
+            'Penghitungan suara',
+            'Pengumuman hasil',
         ];
+        $expectedStatuses = ['Selesai', 'Berlangsung', 'Berikutnya', 'Berikutnya'];
 
         for ($i = 0; $i < 4; $i++) {
             $phaseNode = $phases->item($i);
-            $phaseHtml = $this->dom->saveHTML($phaseNode);
+            $phaseText = $phaseNode->textContent;
 
-            $this->assertStringContainsString($expectedNumbers[$i], $phaseHtml, "Phase {$i} missing number {$expectedNumbers[$i]}");
-            $this->assertStringContainsString($expectedIcons[$i], $phaseHtml, "Phase {$i} missing icon {$expectedIcons[$i]}");
-            $this->assertStringContainsString($expectedTitles[$i], $phaseNode->textContent, "Phase {$i} missing title {$expectedTitles[$i]}");
+            $this->assertStringContainsString($expectedNumbers[$i], $phaseText, "Phase {$i} missing number {$expectedNumbers[$i]}");
+            $this->assertStringContainsString($expectedTitles[$i], $phaseText, "Phase {$i} missing title {$expectedTitles[$i]}");
+            $this->assertStringContainsString($expectedStatuses[$i], $phaseText, "Phase {$i} missing status {$expectedStatuses[$i]}");
         }
 
-        // Active phase (Phase 2) must have active indicator "Sedang Aktif"
-        $activePhase = $this->xpath->query("//section[@id='tahapan']//*[contains(text(), 'Sedang Aktif')]");
-        $this->assertEquals(1, $activePhase->count(), 'Exactly 1 timeline phase must have "Sedang Aktif" badge.');
+        $activePhases = $this->xpath->query("//*[@id='tahapan']//span[contains(normalize-space(.), 'Berlangsung')]");
+        $this->assertEquals(1, $activePhases->count(), 'Exactly 1 phase must be marked "Berlangsung".');
     }
 
     /**
-     * Test 8: Voting Guide Component Rendering Integrity (4 steps, badges, icons, categories)
+     * Test 8: Step Cards Rendering Integrity (4 steps, number circles, no icons or categories)
      */
     public function test_voting_guide_steps_rendering_integrity(): void
     {
-        $steps = $this->xpath->query("//section[@id='cara-memilih']//*[contains(@class, 'bg-surface-container-lowest') and contains(@class, 'rounded-xl')]");
-        $this->assertEquals(4, $steps->count(), 'Voting Guide must render exactly 4 step cards.');
+        $steps = $this->xpath->query("//section[@id='cara-memilih']//article[contains(@class, 'bg-surface-container-lowest') and contains(@class, 'rounded-lg')]");
+        $this->assertEquals(4, $steps->count(), 'Election flow must render exactly 4 step cards.');
 
-        $expectedIcons = ['badge', 'manage_search', 'touch_app', 'verified_user'];
         $expectedTitles = [
             'Siapkan NIK KTP-el',
-            'Cek Status Suara',
-            'Ikuti Arahan Bilik',
-            'Konfirmasi Pilihan',
-        ];
-        $expectedCategories = [
-            'Tahap Persiapan',
-            'Tahap Verifikasi',
-            'Tahap Pencoblosan',
-            'Tahap Finalisasi',
+            'Cek status pemilih',
+            'Menuju bilik suara',
+            'Konfirmasi pilihan',
         ];
 
         for ($i = 0; $i < 4; $i++) {
@@ -256,38 +252,38 @@ class ChallengerM2ResponsivenessAndRenderingTest extends TestCase
             $stepHtml = $this->dom->saveHTML($stepNode);
             $stepNum = $i + 1;
 
-            $this->assertStringContainsString((string) $stepNum, $stepHtml, "Step {$stepNum} missing circular badge number.");
-            $this->assertStringContainsString($expectedIcons[$i], $stepHtml, "Step {$stepNum} missing icon {$expectedIcons[$i]}");
-            $this->assertStringContainsString($expectedTitles[$i], $stepHtml, "Step {$stepNum} missing title {$expectedTitles[$i]}");
-            $this->assertStringContainsString($expectedCategories[$i], $stepHtml, "Step {$stepNum} missing category {$expectedCategories[$i]}");
+            $this->assertStringContainsString((string) $stepNum, $stepNode->textContent, "Step {$stepNum} missing circular badge number.");
+            $this->assertStringContainsString($expectedTitles[$i], $stepNode->textContent, "Step {$stepNum} missing title {$expectedTitles[$i]}");
+            $this->assertStringNotContainsString('material-symbols-outlined', $stepHtml, "Step {$stepNum} must not use an icon box.");
+            $this->assertStringNotContainsString('Tahap Persiapan', $stepHtml, "Step {$stepNum} must not use a category footer.");
         }
+
+        $statusLink = $this->xpath->query("//section[@id='cara-memilih']//a[@href='#cek-status' and contains(normalize-space(text()), 'Cek status sekarang')]");
+        $this->assertEquals(1, $statusLink->count(), 'Step 2 must link to #cek-status.');
     }
 
     /**
-     * Test 9: Security Pillars Component Rendering Integrity (4 pillars, icons, standard badges)
+     * Test 9: Security principles rendering integrity (4 principles, numbering, honest copy)
      */
     public function test_security_pillars_rendering_integrity(): void
     {
         $pillars = $this->xpath->query("//section[@id='keamanan']//article");
-        $this->assertEquals(4, $pillars->count(), 'Security Pillars must render exactly 4 pillar articles.');
+        $this->assertEquals(4, $pillars->count(), 'Security section must render exactly 4 principles.');
 
         $expectedTitles = [
             'Satu NIK Satu Suara',
-            'Pelacakan IP Perangkat',
-            'Data Terenkripsi',
+            'Kerahasiaan Pilihan',
+            'Akses Terbatas',
             'Jejak Audit (Audit Trail)',
         ];
-        $expectedIcons = ['person_pin', 'devices', 'key', 'receipt_long'];
-        $expectedBadges = ['Luber Jurdil', 'BSSN Certified', 'AES-256 & RSA', 'Imutabel'];
 
         for ($i = 0; $i < 4; $i++) {
-            $pillarNode = $pillars->item($i);
-            $pillarHtml = $this->dom->saveHTML($pillarNode);
-
-            $this->assertStringContainsString($expectedTitles[$i], $pillarHtml, "Pillar {$i} missing title {$expectedTitles[$i]}");
-            $this->assertStringContainsString($expectedIcons[$i], $pillarHtml, "Pillar {$i} missing icon {$expectedIcons[$i]}");
-            $this->assertStringContainsString(htmlentities($expectedBadges[$i]), $pillarHtml, "Pillar {$i} missing badge {$expectedBadges[$i]}");
+            $pillarHtml = $this->dom->saveHTML($pillars->item($i));
+            $this->assertStringContainsString($expectedTitles[$i], $pillarHtml, "Principle {$i} missing title {$expectedTitles[$i]}");
+            $this->assertStringContainsString(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT), $pillarHtml, "Principle {$i} missing its number.");
         }
+
+        $this->assertStringContainsString('Prototipe', $this->dom->saveHTML($this->xpath->query("//section[@id='keamanan']")->item(0)));
     }
 
     /**
@@ -330,32 +326,24 @@ class ChallengerM2ResponsivenessAndRenderingTest extends TestCase
             $this->assertStringContainsString('hidden', $content->item(0)->getAttribute('class'));
         }
 
-        // Helpdesk banner verification
-        $helpdesk = $this->xpath->query("//section[@id='faq']//a[contains(@href, 'mailto:evoting@bogorkab.go.id')]");
-        $this->assertGreaterThanOrEqual(1, $helpdesk->count(), 'Missing helpdesk email contact link.');
-        $wa = $this->xpath->query("//section[@id='faq']//a[contains(@href, 'wa.me')]");
-        $this->assertGreaterThanOrEqual(1, $wa->count(), 'Missing WhatsApp contact link.');
     }
 
     /**
-     * Test 12: Hero Live Gateway and Territorial Silhouette SVG
+     * Test 12: Hero facts strip replaces the decorative gateway card
      */
-    public function test_hero_live_gateway_and_silhouette(): void
+    public function test_hero_renders_real_aggregate_facts_without_fake_gateway(): void
     {
-        $liveGateway = $this->xpath->query("//section[@id='beranda']//*[contains(text(), 'Live Gateway')]");
-        $this->assertGreaterThanOrEqual(1, $liveGateway->count(), 'Hero must render Live Gateway card.');
-
-        $cibinongServer = $this->xpath->query("//section[@id='beranda']//*[contains(text(), 'Server Cibinong 01')]");
-        $this->assertGreaterThanOrEqual(1, $cibinongServer->count(), 'Hero must render Server Cibinong 01 indicator.');
-
-        $svgMap = $this->xpath->query("//section[@id='beranda']//svg[@aria-label='Peta Siluet Teritorial Kabupaten Bogor']");
-        $this->assertEquals(1, $svgMap->count(), 'Hero must render Peta Siluet Teritorial Kabupaten Bogor SVG.');
-
-        $hubs = ['Cibinong', 'Gunung Putri', 'Leuwiliang', 'Cisarua / Puncak', 'Cariu'];
-        foreach ($hubs as $hub) {
-            $textNode = $this->xpath->query("//section[@id='beranda']//text[contains(text(), '{$hub}')]");
-            $this->assertGreaterThanOrEqual(1, $textNode->count(), "Missing territorial coordinate hub text: {$hub}");
+        $facts = ['Daftar Pemilih Tetap', 'Tempat Pemungutan Suara', 'Kecamatan'];
+        foreach ($facts as $fact) {
+            $node = $this->xpath->query("//section[@id='beranda']//dt[contains(text(), '{$fact}')]");
+            $this->assertEquals(1, $node->count(), "Hero must render aggregate fact: {$fact}");
         }
+
+        $liveGateway = $this->xpath->query("//section[@id='beranda']//*[contains(text(), 'Live Gateway')]");
+        $this->assertEquals(0, $liveGateway->count(), 'Hero must not render a fake Live Gateway card.');
+
+        $silhouette = $this->xpath->query("//section[@id='beranda']//*[@aria-label='Peta Siluet Teritorial Kabupaten Bogor']");
+        $this->assertEquals(0, $silhouette->count(), 'Hero must not render an invented territorial silhouette.');
     }
 
     /**

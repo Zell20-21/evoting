@@ -192,4 +192,71 @@ class MinimapTest extends TestCase
         $this->assertStringContainsString('<noscript>', $content);
         $this->assertStringContainsString('<svg', $content);
     }
+
+    /**
+     * Milestone M5: Test GeoJSON boundary dataset asset file exists and is a valid FeatureCollection with 40 districts.
+     */
+    public function test_geojson_boundary_asset_file_exists_and_valid(): void
+    {
+        $path = public_path('geojson/bogor-kecamatan.geojson');
+        $this->assertFileExists($path, 'public/geojson/bogor-kecamatan.geojson asset file must exist on disk.');
+
+        $raw = file_get_contents($path);
+        $this->assertNotEmpty($raw, 'GeoJSON file must not be empty.');
+
+        $data = json_decode($raw, true);
+        $this->assertIsArray($data, 'GeoJSON file must be valid JSON.');
+        $this->assertEquals('FeatureCollection', $data['type'] ?? null, 'GeoJSON root must be a FeatureCollection.');
+        $this->assertArrayHasKey('features', $data, 'GeoJSON must contain features array.');
+        $this->assertCount(40, $data['features'], 'GeoJSON must contain exactly 40 kecamatan features.');
+
+        foreach ($data['features'] as $feature) {
+            $this->assertEquals('Feature', $feature['type'] ?? null);
+            $this->assertArrayHasKey('geometry', $feature);
+            $this->assertArrayHasKey('properties', $feature);
+            $this->assertNotEmpty($feature['properties']['name'] ?? null);
+        }
+    }
+
+    /**
+     * Milestone M5: Test minimap mount container includes data-geojson-url attribute.
+     */
+    public function test_minimap_container_has_geojson_url_attribute(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $content = $response->getContent();
+
+        $this->assertStringContainsString('data-geojson-url=', $content, 'Minimap mount container must define data-geojson-url attribute.');
+        $this->assertStringContainsString('bogor-kecamatan.geojson', $content, 'data-geojson-url must point to bogor-kecamatan.geojson asset.');
+    }
+
+    /**
+     * Milestone M5: Test all 40 kecamatan from the controller exist in the GeoJSON boundary dataset.
+     */
+    public function test_geojson_contains_all_40_kecamatan_names(): void
+    {
+        $response = $this->get('/');
+        $response->assertStatus(200);
+        $kecamatanList = $response->viewData('kecamatanList');
+
+        $path = public_path('geojson/bogor-kecamatan.geojson');
+        $data = json_decode(file_get_contents($path), true);
+
+        $normalize = fn (string $str): string => preg_replace('/[^a-z0-9]/', '', strtolower(trim($str)));
+
+        $geojsonNames = array_map(function ($feature) use ($normalize) {
+            return $normalize($feature['properties']['name'] ?? '');
+        }, $data['features']);
+
+        foreach ($kecamatanList as $k) {
+            $name = $normalize($k['nama']);
+            $this->assertContains(
+                $name,
+                $geojsonNames,
+                "Kecamatan '{$k['nama']}' from controller must match a feature in the GeoJSON dataset."
+            );
+        }
+    }
 }

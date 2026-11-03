@@ -637,10 +637,16 @@ const cibinongMarker = activeController.markers.get('cibinong');
 assert(cibinongMarker !== undefined, 'Cibinong marker exists on controller');
 cibinongMarker.trigger('click');
 
-// Assert row is highlighted
+// Assert row is highlighted without yanking the page to the table
 assert(cibinongRow.classList.contains('bg-primary-fixed/40'), 'Cibinong table row has highlight background class');
 assert(cibinongRow.classList.contains('ring-2'), 'Cibinong table row has ring-2 border class');
-assert(cibinongRow.scrolledIntoView === true, 'Cibinong table row was scrolled into view');
+assert(cibinongRow.scrolledIntoView !== true, 'Map pin click must not scroll the page away from the map');
+
+// Explicit "Sorot di Tabel" action may scroll to the row
+if (typeof window.focusTableRow === 'function') {
+    window.focusTableRow('Cibinong');
+    assert(cibinongRow.scrolledIntoView === true, 'Explicit table sync action scrolls to the row');
+}
 
 // Assert other rows are not highlighted
 const cariuRow = getEl('row-Cariu');

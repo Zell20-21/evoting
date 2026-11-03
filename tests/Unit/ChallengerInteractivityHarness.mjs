@@ -168,6 +168,7 @@ statusTabs.appendChild(tabTidak);
 statusTabs.appendChild(tabProses);
 
 const statusBoxContainer = createElement('statusBoxContainer', 'div');
+const statusLoading = createElement('statusLoading', 'div', ['hidden']);
 const statusContent = createElement('statusContent', 'div');
 const panelBelum = createElement('status-panel-belum', 'div', ['status-state-panel']);
 const panelSudah = createElement('status-panel-sudah', 'div', ['status-state-panel', 'hidden']);
@@ -177,12 +178,20 @@ statusContent.appendChild(panelBelum);
 statusContent.appendChild(panelSudah);
 statusContent.appendChild(panelTidak);
 statusContent.appendChild(panelProses);
+statusBoxContainer.appendChild(statusLoading);
 statusBoxContainer.appendChild(statusContent);
+
+const nikSubmitBtn = createElement('nikSubmitBtn', 'button');
+const nikSubmitLabel = createElement('nikSubmitLabel', 'span');
+const nikSubmitSpinner = createElement('nikSubmitSpinner', 'span', ['hidden']);
 
 root.appendChild(inputNik);
 root.appendChild(nikFeedback);
 root.appendChild(statusTabs);
 root.appendChild(statusBoxContainer);
+root.appendChild(nikSubmitBtn);
+root.appendChild(nikSubmitLabel);
+root.appendChild(nikSubmitSpinner);
 
 // 2. Build FAQ DOM structure
 const faqContainer = createElement('accordionFaq', 'div');
@@ -242,6 +251,7 @@ const globalWindow = {
 globalThis.window = globalWindow;
 globalThis.document = globalWindow.document;
 globalThis.CustomEvent = globalWindow.CustomEvent;
+globalWindow.NIK_CHECK_DELAY_MS = 0;
 
 // Execute nik-verifier.js script
 const nikJsPath = path.join(projectRoot, 'resources/js/components/nik-verifier.js');
@@ -348,8 +358,36 @@ inputNik.value = '320101010101000'; // 15 digits
 window.simulasiCekNik();
 assert(!nikFeedback.classList.contains('hidden'), 'Feedback must be shown on 15-digit NIK');
 
-// Test 4: Deterministic simulation routing for all suffixes
-console.log('3. Testing deterministic simulation state router...');
+// Test 4: Loading state during a valid submit
+console.log('3. Testing loading state during valid submit...');
+inputNik.value = '3201010101010001';
+dispatchedEvents.length = 0;
+window.simulasiCekNik();
+
+assert(!statusLoading.classList.contains('hidden'), 'Loading panel must be visible immediately after a valid submit');
+assert(inputNik.disabled === true, 'NIK input must be disabled while checking');
+assert(nikSubmitBtn.disabled === true, 'Submit button must be disabled while checking');
+assert(inputNik.getAttribute('aria-busy') === 'true', 'NIK input must have aria-busy=true while checking');
+assert(nikSubmitBtn.getAttribute('aria-busy') === 'true', 'Submit button must have aria-busy=true while checking');
+assert(statusBoxContainer.getAttribute('aria-busy') === 'true', 'Result container must have aria-busy=true while checking');
+assert(nikSubmitLabel.classList.contains('hidden'), 'Submit label must be hidden while checking');
+assert(!nikSubmitSpinner.classList.contains('hidden'), 'Submit spinner must be visible while checking');
+
+await new Promise(r => setTimeout(r, 10));
+
+assert(statusLoading.classList.contains('hidden'), 'Loading panel must be hidden after the check resolves');
+assert(inputNik.disabled === false, 'NIK input must be re-enabled after the check resolves');
+assert(nikSubmitBtn.disabled === false, 'Submit button must be re-enabled after the check resolves');
+assert(inputNik.getAttribute('aria-busy') === 'false', 'NIK input aria-busy must reset to false');
+assert(nikSubmitBtn.getAttribute('aria-busy') === 'false', 'Submit button aria-busy must reset to false');
+assert(statusBoxContainer.getAttribute('aria-busy') === 'false', 'Result container aria-busy must reset to false');
+assert(!nikSubmitLabel.classList.contains('hidden'), 'Submit label must be restored after the check resolves');
+assert(nikSubmitSpinner.classList.contains('hidden'), 'Submit spinner must be hidden after the check resolves');
+assert(!panelBelum.classList.contains('hidden'), 'Resolved panel must be visible after the check resolves');
+assert(dispatchedEvents.length === 1, 'Exactly 1 nik-status-changed event must be dispatched after the check resolves');
+
+// Test 5: Deterministic simulation routing for all suffixes
+console.log('4. Testing deterministic simulation state router...');
 const stateTestCases = [
     { nik: '3201010101010000', expectedState: 'tidak', panel: panelTidak, desc: "Suffix '00' -> tidak" },
     { nik: '3201010101010099', expectedState: 'tidak', panel: panelTidak, desc: "Suffix '99' -> tidak" },
@@ -368,6 +406,8 @@ for (const tc of stateTestCases) {
     dispatchedEvents.length = 0;
     window.simulasiCekNik();
 
+    await new Promise(r => setTimeout(r, 10));
+
     // Verify correct panel is visible and others hidden
     assert(!tc.panel.classList.contains('hidden'), `${tc.desc}: Target panel must NOT be hidden`);
     for (const p of [panelBelum, panelSudah, panelTidak, panelProses]) {
@@ -382,14 +422,14 @@ for (const tc of stateTestCases) {
 }
 
 // Test 5: window.tampilkanStatus fallback handling
-console.log('4. Testing window.tampilkanStatus invalid input resilience...');
+console.log('5. Testing window.tampilkanStatus invalid input resilience...');
 window.tampilkanStatus('invalid_state_injection');
 assert(!panelBelum.classList.contains('hidden'), 'Invalid state must fall back to belum panel');
 assert(tabBelum.getAttribute('aria-selected') === 'true', 'Tab belum must have aria-selected=true');
 assert(tabSudah.getAttribute('aria-selected') === 'false', 'Tab sudah must have aria-selected=false');
 
 // Test 6: FAQ Accordion Mutual Exclusion & Toggle
-console.log('5. Testing FAQ Accordion mutual exclusion and toggle...');
+console.log('6. Testing FAQ Accordion mutual exclusion and toggle...');
 // Initial state: all closed
 for (let i = 0; i < 4; i++) {
     assert(faqItems[i].content.classList.contains('hidden'), `FAQ ${i+1} must be closed initially`);
@@ -421,7 +461,7 @@ for (let i = 0; i < 4; i++) {
 }
 
 // Test 7: Mobile Menu Toggle
-console.log('6. Testing Mobile Menu toggle interactivity...');
+console.log('7. Testing Mobile Menu toggle interactivity...');
 assert(mobileMenu.classList.contains('hidden'), 'Mobile menu must be hidden initially');
 assert(mobileMenuBtn.getAttribute('aria-expanded') === 'false', 'Mobile button aria-expanded must be false initially');
 

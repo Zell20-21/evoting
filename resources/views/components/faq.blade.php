@@ -93,38 +93,6 @@
             </div>
         </div>
 
-        <!-- Banner Bantuan 24/7 Call Center & Helpdesk -->
-        <div class="mt-space-xl p-6 rounded-xl bg-primary-container text-on-primary flex flex-col sm:flex-row items-center justify-between gap-space-md shadow-md">
-            <div class="flex items-center gap-space-sm text-center sm:text-left">
-                <span class="w-12 h-12 rounded-full bg-primary flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-headline-sm text-secondary-fixed" aria-hidden="true">
-                        support_agent
-                    </span>
-                </span>
-                <div class="flex flex-col">
-                    <span class="font-title-md text-title-md font-bold text-on-primary">
-                        Butuh Bantuan Teknis?
-                    </span>
-                    <p class="font-body-sm text-body-sm text-primary-fixed-dim leading-snug">
-                        Hubungi Call Center E-Voting Kabupaten Bogor di <strong class="text-on-primary font-bold">1500-xxx</strong> atau <strong class="text-on-primary font-bold">(021) 8754536</strong>, atau posko Diskominfo di Tegar Beriman.
-                    </p>
-                </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <a href="mailto:evoting@bogorkab.go.id" 
-                   class="px-5 py-2.5 rounded bg-surface-container-lowest text-primary font-label-md text-label-md hover:bg-surface-container transition-colors shadow-sm font-semibold inline-flex items-center gap-2">
-                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">mail</span>
-                    <span>Hubungi Helpdesk</span>
-                </a>
-                <a href="https://wa.me/628118754536" 
-                   target="_blank" 
-                   rel="noopener noreferrer" 
-                   class="px-4 py-2.5 rounded border border-primary-fixed/40 text-on-primary font-label-md text-label-md hover:bg-primary transition-colors shadow-sm font-medium inline-flex items-center gap-2">
-                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">chat</span>
-                    <span>WhatsApp</span>
-                </a>
-            </div>
-        </div>
     </div>
 </section>
 

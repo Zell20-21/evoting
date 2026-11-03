@@ -1,214 +1,182 @@
 <!-- NIK Verification Widget: Interactive NIK Verification (F3) -->
 <!-- Target File: resources/views/components/nik-verifier.blade.php -->
-<section id="cek-status" class="w-full bg-surface py-space-xl relative z-20">
-    <div class="max-w-5xl mx-auto px-margin-mobile lg:px-margin -mt-20">
-        <div class="bg-surface-container-lowest rounded-xl shadow-xl p-6 sm:p-10 flex flex-col gap-space-lg">
-            <!-- Widget Header -->
-            <div class="flex flex-col items-start gap-space-xs">
-                <span class="px-2.5 py-1 rounded bg-error-container text-on-error-container font-label-badge text-label-badge uppercase tracking-wider">
-                    PELACAKAN HAK SUARA
-                </span>
-                <h2 class="font-headline-md text-headline-md text-on-surface font-bold">
-                    Cek Status Pemilih Berdasarkan NIK
+<section id="cek-status" class="w-full bg-surface-container-low border-b border-outline-variant/40">
+    <div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin py-14 md:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+            <!-- Context Column -->
+            <div class="lg:col-span-5">
+                <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+                    Daftar Pemilih Tetap
+                </p>
+                <h2 class="mt-3 text-2xl md:text-3xl font-bold tracking-tight text-on-surface">
+                    Cek status pemilih
                 </h2>
-                <p class="font-body-md text-body-md text-on-surface-variant">
-                    Sistem terhubung langsung dengan basis data DPT Kabupaten Bogor tanpa syarat registrasi akun.
+                <p class="mt-4 text-[15px] leading-relaxed text-on-surface-variant">
+                    Masukkan NIK untuk melihat apakah Anda terdaftar pada DPT, sudah menggunakan hak suara, atau pemungutan suara di wilayah Anda sedang berlangsung.
+                </p>
+                <p class="mt-6 flex items-start gap-2 text-[13px] leading-relaxed text-on-surface-variant">
+                    <svg class="w-4 h-4 text-primary shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <rect x="4" y="10" width="16" height="10" rx="2" />
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                    </svg>
+                    <span>NIK hanya dipakai untuk mencocokkan data DPT. Tidak disimpan dan tidak ditampilkan ke publik.</span>
                 </p>
             </div>
 
-            <!-- NIK Search Form -->
-            <form id="formCekNik" class="flex flex-col sm:flex-row gap-space-sm items-stretch" onsubmit="event.preventDefault(); window.simulasiCekNik();">
-                <div class="relative flex-1">
-                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline" aria-hidden="true">badge</span>
-                    <!-- Attribute ordering: id="inputNik" must precede maxlength="16" for E2E regex compatibility -->
-                    <input id="inputNik" 
-                           maxlength="16" 
-                           type="text" 
-                           inputmode="numeric" 
-                           placeholder="Masukkan 16 Digit NIK Anda (contoh: 3201xxxxxxxxxxxx)" 
-                           required 
-                           autocomplete="off"
-                           class="w-full h-12 pl-12 pr-4 bg-surface-container-lowest text-on-surface placeholder:text-outline rounded focus:outline-none focus:ring-2 focus:ring-primary-container font-body-md text-body-md shadow-sm border border-outline-variant" />
-                </div>
-                <button type="submit" 
-                        class="h-12 px-8 bg-primary-container text-on-primary rounded font-label-md text-label-md hover:bg-primary transition-colors flex items-center justify-center gap-space-xs shadow-sm cursor-pointer">
-                    <span class="material-symbols-outlined text-body-lg" aria-hidden="true">search</span>
-                    <span>Lacak Status</span>
-                </button>
-            </form>
-
-            <!-- Inline Validation Alert (Hidden by default) -->
-            <div id="nikValidationFeedback" class="hidden -mt-2 text-error font-body-sm text-body-sm flex items-center gap-1.5" role="alert">
-                <span class="material-symbols-outlined text-sm" aria-hidden="true">error</span>
-                <span id="nikValidationMessage">Mohon masukkan 16 digit NIK secara lengkap.</span>
-            </div>
-
-            <!-- Interactive Simulation State Switcher Tabs (4 States) -->
-            <div class="flex flex-col gap-space-sm pt-space-xs">
-                <div class="flex items-center justify-between flex-wrap gap-2">
-                    <span class="font-label-md text-label-md text-on-surface font-semibold">
-                        Simulasi Respons Sistem (Klik untuk melihat variasi status):
-                    </span>
-                    <div id="statusTabs" class="flex flex-wrap gap-1.5">
-                        <button id="tabStatus-belum" 
-                                data-state="belum" 
-                                type="button" 
-                                class="status-tab-btn px-3 py-1 rounded font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed font-bold hover:opacity-90 transition-colors" 
-                                onclick="window.tampilkanStatus('belum')">
-                            1. Terdaftar - Belum Memilih
-                        </button>
-                        <button id="tabStatus-sudah" 
-                                data-state="sudah" 
-                                type="button" 
-                                class="status-tab-btn px-3 py-1 rounded font-label-sm text-label-sm bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors" 
-                                onclick="window.tampilkanStatus('sudah')">
-                            2. Sudah Memilih
-                        </button>
-                        <button id="tabStatus-tidak" 
-                                data-state="tidak" 
-                                type="button" 
-                                class="status-tab-btn px-3 py-1 rounded font-label-sm text-label-sm bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors" 
-                                onclick="window.tampilkanStatus('tidak')">
-                            3. NIK Tidak Ditemukan
-                        </button>
-                        <button id="tabStatus-proses" 
-                                data-state="proses" 
-                                type="button" 
-                                class="status-tab-btn px-3 py-1 rounded font-label-sm text-label-sm bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors" 
-                                onclick="window.tampilkanStatus('proses')">
-                            4. Sedang Berlangsung
+            <!-- Form and Result Column -->
+            <div class="lg:col-span-7">
+                <form id="formCekNik" class="flex flex-col gap-1.5" novalidate onsubmit="event.preventDefault(); window.simulasiCekNik();">
+                    <label for="inputNik" class="text-[13px] font-semibold text-on-surface">
+                        Nomor Induk Kependudukan (NIK)
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="inputNik"
+                               maxlength="16"
+                               type="text"
+                               inputmode="numeric"
+                               placeholder="16 digit NIK"
+                               required
+                               autocomplete="off"
+                               aria-describedby="nikHelp"
+                               class="w-full h-12 px-3 rounded bg-surface-container-lowest text-on-surface placeholder:text-outline border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container font-body-md text-body-md" />
+                        <button type="submit"
+                                id="nikSubmitBtn"
+                                class="h-12 px-6 bg-primary-container text-on-primary rounded font-semibold text-[14px] hover:bg-primary transition-colors flex items-center justify-center cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-wait">
+                            <span id="nikSubmitLabel">Lacak Status</span>
+                            <span id="nikSubmitSpinner" class="hidden items-center gap-2">
+                                <span class="w-4 h-4 rounded-full border-2 border-on-primary/40 border-t-on-primary animate-spin motion-reduce:animate-none" aria-hidden="true"></span>
+                                <span>Memeriksa</span>
+                            </span>
                         </button>
                     </div>
-                </div>
+                    <p id="nikHelp" class="text-[12px] leading-5 text-on-surface-variant">
+                        Angka saja, tanpa spasi atau tanda baca.
+                    </p>
+                    <div id="nikValidationFeedback" class="hidden mt-1 text-error font-body-sm text-body-sm flex items-center gap-1.5" role="alert">
+                        <span id="nikValidationMessage">Mohon masukkan 16 digit NIK secara lengkap.</span>
+                    </div>
+                </form>
 
-                <!-- Dynamic Response Status Box Container -->
-                <div id="statusBoxContainer" class="p-5 rounded-lg bg-surface-container transition-all">
-                    <div id="statusContent">
-                        <!-- State 1: Terdaftar – Belum Memilih (Active by Default) -->
-                        <div id="status-panel-belum" class="status-state-panel flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
-                            <div class="flex items-start gap-space-sm">
-                                <span class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-secondary text-headline-sm" aria-hidden="true">how_to_vote</span>
-                                </span>
-                                <div class="flex flex-col">
-                                    <div class="flex items-center gap-space-xs flex-wrap">
-                                        <span class="font-headline-sm text-headline-sm text-on-surface font-bold">
-                                            Terdaftar – Hak Suara Aktif
-                                        </span>
-                                        <span class="px-2 py-0.5 rounded text-label-badge bg-secondary-container text-on-secondary font-bold uppercase">
+                <!-- Result Panel -->
+                <div id="statusBoxContainer" class="mt-5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest p-5" aria-live="polite">
+                    <!-- Loading State -->
+                    <div id="statusLoading" class="hidden flex flex-col gap-3" role="status">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full border-2 border-outline-variant border-t-primary animate-spin motion-reduce:animate-none" aria-hidden="true"></span>
+                            <p class="text-[14px] font-semibold text-on-surface">Memeriksa data pemilih...</p>
+                        </div>
+                        <p class="text-[13px] leading-relaxed text-on-surface-variant">Mencocokkan NIK dengan DPT Kabupaten Bogor.</p>
+                    </div>
+
+                    <!-- Idle State -->
+                    <div id="statusIdle">
+                        <p class="text-[14px] font-semibold text-on-surface">Belum ada pengecekan</p>
+                        <p class="mt-0.5 text-[13px] leading-relaxed text-on-surface-variant">Hasil akan muncul di sini setelah NIK diperiksa.</p>
+                    </div>
+
+                    <div id="statusContent" class="hidden">
+                        <!-- State 1: Terdaftar, Belum Memilih -->
+                        <div id="status-panel-belum" class="status-state-panel flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-[15px] font-bold text-on-surface">Terdaftar – Hak Suara Aktif</span>
+                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-primary">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
                                             BELUM MEMILIH
                                         </span>
                                     </div>
-                                    <p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                                    <p class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
                                         NIK valid terdata pada DPT Kecamatan Cibinong, TPS 014. Hak suara Anda belum digunakan.
                                     </p>
                                 </div>
                             </div>
-                            <a href="#cara-memilih" class="inline-flex items-center justify-center px-4 py-2 rounded bg-primary text-on-primary font-label-sm text-label-sm shrink-0 hover:bg-primary-container transition-colors">
-                                Buka Panduan Bilik
+                            <a href="#cara-memilih" class="inline-flex items-center gap-1 text-[13px] font-semibold text-primary whitespace-nowrap shrink-0 hover:underline">
+                                <span>Buka Panduan Bilik</span>
                             </a>
                         </div>
 
-                        <!-- State 2: Sudah Memilih – Suara Sah (Hidden initially) -->
-                        <div id="status-panel-sudah" class="status-state-panel hidden flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
-                            <div class="flex items-start gap-space-sm">
-                                <span class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-secondary text-headline-sm" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
-                                </span>
-                                <div class="flex flex-col">
-                                    <div class="flex items-center gap-space-xs flex-wrap">
-                                        <span class="font-headline-sm text-headline-sm text-on-surface font-bold">
-                                            Sudah Memilih – Suara Sah
-                                        </span>
-                                        <span class="px-2 py-0.5 rounded text-label-badge bg-surface-container-highest text-secondary font-bold uppercase">
+                        <!-- State 2: Sudah Memilih -->
+                        <div id="status-panel-sudah" class="status-state-panel hidden flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-[15px] font-bold text-on-surface">Sudah Memilih – Suara Sah</span>
+                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-primary">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
                                             TERVERIFIKASI
                                         </span>
                                     </div>
-                                    <p class="font-body-md text-body-md text-on-surface-variant mt-1">
-                                        Hak suara Anda telah digunakan dan tercatat di server blockchain pemilu pada pukul 09:42:15 WIB. Terima kasih atas partisipasi Anda!
+                                    <p class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
+                                        Hak suara Anda sudah digunakan dan tercatat pada pukul 09.42 WIB. Terima kasih atas partisipasi Anda.
                                     </p>
                                 </div>
                             </div>
-                            <div class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary shrink-0 font-bold">
-                                <span class="material-symbols-outlined text-body-md" aria-hidden="true">lock</span>
+                            <span class="inline-flex items-center gap-1 text-[12px] font-semibold text-on-surface-variant whitespace-nowrap shrink-0">
                                 <span>Pilihan Terkunci</span>
-                            </div>
+                            </span>
                         </div>
 
-                        <!-- State 3: NIK Tidak Ditemukan (Hidden initially) -->
-                        <div id="status-panel-tidak" class="status-state-panel hidden flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
-                            <div class="flex items-start gap-space-sm">
-                                <span class="w-10 h-10 rounded-full bg-error-container flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-error text-headline-sm" aria-hidden="true">error</span>
-                                </span>
-                                <div class="flex flex-col">
-                                    <div class="flex items-center gap-space-xs flex-wrap">
-                                        <span class="font-headline-sm text-headline-sm text-on-surface font-bold">
-                                            NIK Tidak Ditemukan
-                                        </span>
-                                        <span class="px-2 py-0.5 rounded text-label-badge bg-error text-on-error font-bold uppercase">
+                        <!-- State 3: NIK Tidak Ditemukan -->
+                        <div id="status-panel-tidak" class="status-state-panel hidden flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-[15px] font-bold text-on-surface">NIK Tidak Ditemukan</span>
+                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-error">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-error" aria-hidden="true"></span>
                                             PERIKSA KEMBALI
                                         </span>
                                     </div>
-                                    <p class="font-body-md text-body-md text-on-surface-variant mt-1">
-                                        NIK belum terdaftar di DPT Pemilu Kab. Bogor. Pastikan 16 digit telah sesuai atau hubungi petugas DPT kecamatan setempat.
+                                    <p class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
+                                        NIK belum terdaftar pada DPT Kabupaten Bogor. Pastikan 16 digit sudah benar atau hubungi petugas DPT kecamatan setempat.
                                     </p>
                                 </div>
                             </div>
-                            <a href="#faq" class="inline-flex items-center justify-center px-4 py-2 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm shrink-0 hover:bg-surface-container-highest transition-colors">
-                                Petunjuk Bantuan
+                            <a href="#faq" class="inline-flex items-center gap-1 text-[13px] font-semibold text-primary whitespace-nowrap shrink-0 hover:underline">
+                                <span>Petunjuk Bantuan</span>
                             </a>
                         </div>
 
-                        <!-- State 4: Terdaftar – Sedang Berlangsung (Hidden initially) -->
-                        <div id="status-panel-proses" class="status-state-panel hidden flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
-                            <div class="flex items-start gap-space-sm">
-                                <span class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-secondary text-headline-sm animate-spin" aria-hidden="true">sync</span>
-                                </span>
-                                <div class="flex flex-col">
-                                    <div class="flex items-center gap-space-xs flex-wrap">
-                                        <span class="font-headline-sm text-headline-sm text-on-surface font-bold">
-                                            Terdaftar – Sedang Berlangsung
-                                        </span>
-                                        <span class="px-2 py-0.5 rounded text-label-badge bg-secondary-container text-on-secondary font-bold uppercase">
+                        <!-- State 4: Sedang Berlangsung -->
+                        <div id="status-panel-proses" class="status-state-panel hidden flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-[15px] font-bold text-on-surface">Terdaftar – Sedang Berlangsung</span>
+                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-primary">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
                                             BILIK DIBUKA
                                         </span>
                                     </div>
-                                    <p class="font-body-md text-body-md text-on-surface-variant mt-1">
-                                        Pemilihan pada wilayah Anda sedang dibuka hingga pukul 16.00 WIB. Segera gunakan hak suara Anda di TPS atau perangkat terdaftar.
+                                    <p class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
+                                        Pemungutan suara di wilayah Anda dibuka sampai pukul 16.00 WIB. Gunakan hak suara di TPS atau perangkat terdaftar.
                                     </p>
                                 </div>
                             </div>
-                            <button type="button" class="inline-flex items-center justify-center px-4 py-2 rounded bg-primary-container text-on-primary font-label-sm text-label-sm shrink-0 hover:bg-primary transition-colors cursor-pointer">
+                            <button type="button" class="inline-flex items-center justify-center h-9 px-4 rounded bg-primary-container text-on-primary text-[13px] font-semibold whitespace-nowrap shrink-0 hover:bg-primary transition-colors cursor-pointer">
                                 Masuk Bilik Digital
                             </button>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Privacy & Security Guarantee Boxes (Dual Columns) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-space-xs">
-                <!-- Box 1: Privacy Guarantee -->
-                <div class="p-4 rounded bg-surface-container-low flex items-start gap-space-sm border border-outline-variant/30">
-                    <span class="material-symbols-outlined text-secondary text-headline-sm shrink-0 mt-0.5" aria-hidden="true">shield_lock</span>
-                    <div class="flex flex-col">
-                        <span class="font-label-md text-label-md text-on-surface font-bold">Privasi Terjaga</span>
-                        <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed mt-0.5">
-                            Sistem HANYA menampilkan status partisipasi pemilu, BUKAN data identitas pribadi sensitif atau rekam pilihan pasangan calon Anda.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Box 2: Absolute Vote Security -->
-                <div class="p-4 rounded bg-surface-container-low flex items-start gap-space-sm border border-outline-variant/30">
-                    <span class="material-symbols-outlined text-primary-container text-headline-sm shrink-0 mt-0.5" aria-hidden="true">bolt</span>
-                    <div class="flex flex-col">
-                        <span class="font-label-md text-label-md text-on-surface font-bold">Keamanan Suara Mutlak</span>
-                        <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed mt-0.5">
-                            Prinsip Satu NIK Satu Suara. Alamat IP perangkat dan token sesi penjelajah dicatat aman untuk mitigasi duplikasi pemungutan suara ganda.
-                        </p>
+                <!-- Demo-only state switcher, hidden unless ?demo=1 -->
+                <div id="demoControls" class="hidden mt-4 pt-4 border-t border-outline-variant/50">
+                    <p class="text-[12px] text-on-surface-variant">Mode demo. Pilih contoh status:</p>
+                    <div id="statusTabs" class="flex flex-wrap gap-2 mt-2">
+                        <button id="tabStatus-belum" data-state="belum" type="button" class="status-tab-btn px-3 py-1.5 rounded border border-outline-variant text-[12px] font-semibold bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors" onclick="window.tampilkanStatus('belum')">
+                            1. Terdaftar - Belum Memilih
+                        </button>
+                        <button id="tabStatus-sudah" data-state="sudah" type="button" class="status-tab-btn px-3 py-1.5 rounded border border-outline-variant text-[12px] font-semibold bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors" onclick="window.tampilkanStatus('sudah')">
+                            2. Sudah Memilih
+                        </button>
+                        <button id="tabStatus-tidak" data-state="tidak" type="button" class="status-tab-btn px-3 py-1.5 rounded border border-outline-variant text-[12px] font-semibold bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors" onclick="window.tampilkanStatus('tidak')">
+                            3. NIK Tidak Ditemukan
+                        </button>
+                        <button id="tabStatus-proses" data-state="proses" type="button" class="status-tab-btn px-3 py-1.5 rounded border border-outline-variant text-[12px] font-semibold bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors" onclick="window.tampilkanStatus('proses')">
+                            4. Sedang Berlangsung
+                        </button>
                     </div>
                 </div>
             </div>

@@ -83,10 +83,10 @@ class Tier3CrossFeatureTest extends TestCase
         $response->assertStatus(200);
 
         $content = $response->getContent();
-        // Statistics DPT (3.88M) should align with aggregate scale in regional table
+        // Statistics DPT must equal the aggregate of the 40 regional rows.
         $this->assertTrue(
-            str_contains($content, '3.889.412') || str_contains($content, '3.889.441') || str_contains($content, '3.889.'),
-            'Total DPT in statistics must be consistent with regional data scale.'
+            str_contains($content, '4.001.659'),
+            'Total DPT in statistics must match the sum of the regional table.'
         );
     }
 
@@ -134,7 +134,7 @@ class Tier3CrossFeatureTest extends TestCase
 
         $content = $response->getContent();
         $this->assertMatchesRegularExpression(
-            '/<section[^>]*id="cara-memilih".*?Cek Status Suara/s',
+            '/<section[^>]*id="cara-memilih".*?Cek status pemilih/s',
             $content,
             'Step 2 of voting guide must direct voters to status verification.'
         );
@@ -153,25 +153,29 @@ class Tier3CrossFeatureTest extends TestCase
         );
     }
 
-    public function test_tier3_12_footer_quick_links_comprehensively_cover_all_page_sections(): void
+    public function test_tier3_12_footer_omits_duplicate_section_links(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
         $content = $response->getContent();
-        // Check that footer contains all 5 anchor links
+
         if (preg_match('/<footer(.*?)<\/footer>/s', $content, $footerMatch)) {
             $footerHtml = $footerMatch[1];
-            $this->assertStringContainsString('#beranda', $footerHtml);
-            $this->assertStringContainsString('#cara-memilih', $footerHtml);
-            $this->assertStringContainsString('#cek-status', $footerHtml);
-            $this->assertStringContainsString('#partisipasi', $footerHtml);
-            $this->assertStringContainsString('#faq', $footerHtml);
+            $this->assertStringNotContainsString('href="#beranda"', $footerHtml);
+            $this->assertStringNotContainsString('href="#cara-memilih"', $footerHtml);
+            $this->assertStringNotContainsString('href="#tahapan"', $footerHtml);
+            $this->assertStringNotContainsString('href="#cek-status"', $footerHtml);
+            $this->assertStringNotContainsString('href="#partisipasi"', $footerHtml);
+            $this->assertStringNotContainsString('href="#faq"', $footerHtml);
         }
-        $this->assertTrue(true);
+
+        // Section anchors still exist in the page for the navbar.
+        $this->assertMatchesRegularExpression('/id="cara-memilih"/', $content);
+        $this->assertMatchesRegularExpression('/id="tahapan"/', $content);
     }
 
-    public function test_tier3_13_footer_official_helpdesk_matches_faq_contact_banner(): void
+    public function test_tier3_13_footer_official_contact_details_rendered(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);

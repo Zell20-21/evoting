@@ -4,8 +4,9 @@
  *
  * Provides:
  * - 16-digit strict numeric validation and input masking
- * - 4 deterministic simulation state switchers (Belum Memilih, Sudah Memilih, Tidak Ditemukan, Sedang Berlangsung)
- * - Accessible state management and diagnostic feedback
+ * - 4 deterministic result states (Belum Memilih, Sudah Memilih, Tidak Ditemukan, Sedang Berlangsung)
+ * - Idle state until the citizen submits a NIK
+ * - Demo state switcher behind ?demo=1
  */
 
 (function () {
@@ -17,6 +18,37 @@
     const VALID_STATES = ['belum', 'sudah', 'tidak', 'proses'];
 
     /**
+     * Delay before resolving the simulated lookup, overridable by tests.
+     */
+    const CHECK_DELAY_MS = typeof window.NIK_CHECK_DELAY_MS === 'number' ? window.NIK_CHECK_DELAY_MS : 900;
+
+    /**
+     * Prevents overlapping lookups while the loading state is active.
+     */
+    let isChecking = false;
+
+    /**
+     * Replaces the idle message with the result panel.
+     */
+    function showResult() {
+        const idle = document.getElementById('statusIdle');
+        const content = document.getElementById('statusContent');
+        const loading = document.getElementById('statusLoading');
+
+        if (idle) {
+            idle.classList.add('hidden');
+        }
+
+        if (loading) {
+            loading.classList.add('hidden');
+        }
+
+        if (content) {
+            content.classList.remove('hidden');
+        }
+    }
+
+    /**
      * Displays specified simulated status response panel.
      * @param {'belum'|'sudah'|'tidak'|'proses'} tipe
      */
@@ -25,24 +57,23 @@
             tipe = 'belum';
         }
 
-        // 1. Update Tabs Active Styling
+        // 1. Update tabs, demo mode only
         const tabs = document.querySelectorAll('#statusTabs .status-tab-btn');
         tabs.forEach(tab => {
             const state = tab.getAttribute('data-state');
             if (state === tipe) {
                 tab.classList.add('bg-primary-fixed', 'text-on-primary-fixed', 'font-bold');
-                tab.classList.remove('bg-surface-container-high', 'text-on-surface');
+                tab.classList.remove('bg-surface-container-lowest', 'text-on-surface');
                 tab.setAttribute('aria-selected', 'true');
             } else {
                 tab.classList.remove('bg-primary-fixed', 'text-on-primary-fixed', 'font-bold');
-                tab.classList.add('bg-surface-container-high', 'text-on-surface');
+                tab.classList.add('bg-surface-container-lowest', 'text-on-surface');
                 tab.setAttribute('aria-selected', 'false');
             }
         });
 
-        // 2. Toggle Status Panels Visibility
-        const panels = document.querySelectorAll('.status-state-panel');
-        panels.forEach(panel => {
+        // 2. Toggle result panels
+        document.querySelectorAll('.status-state-panel').forEach(panel => {
             panel.classList.add('hidden');
         });
 
@@ -51,7 +82,9 @@
             activePanel.classList.remove('hidden');
         }
 
-        // 3. Dispatch Custom Event for Cross-Component Sync
+        showResult();
+
+        // 3. Notify other components
         window.dispatchEvent(new CustomEvent('nik-status-changed', {
             detail: {
                 state: tipe,
@@ -61,39 +94,54 @@
     };
 
     /**
-     * Simulates form submission and status lookup.
+     * Validates the NIK and resolves a deterministic demo status.
      */
     window.simulasiCekNik = function () {
         const input = document.getElementById('inputNik');
         const feedback = document.getElementById('nikValidationFeedback');
         const feedbackMsg = document.getElementById('nikValidationMessage');
 
-        if (!input) return;
+        if (!input) {
+            return;
+        }
 
         const nikValue = input.value.trim().replace(/\D/g, '');
 
-        // Validation check
         if (nikValue.length < 16) {
+            input.setAttribute('aria-invalid', 'true');
+
             if (feedback && feedbackMsg) {
                 feedbackMsg.textContent = 'Mohon masukkan 16 digit NIK secara lengkap.';
                 feedback.classList.remove('hidden');
-            } else {
-                alert('Mohon masukkan 16 digit NIK secara lengkap.');
             }
+
+            const idle = document.getElementById('statusIdle');
+            const content = document.getElementById('statusContent');
+            const loading = document.getElementById('statusLoading');
+            if (content) {
+                content.classList.add('hidden');
+            }
+            if (loading) {
+                loading.classList.add('hidden');
+            }
+            if (idle) {
+                idle.classList.remove('hidden');
+            }
+
             input.focus();
             return;
         }
 
-        // Hide validation feedback on valid input
+        input.setAttribute('aria-invalid', 'false');
+
         if (feedback) {
             feedback.classList.add('hidden');
         }
 
-        // Deterministic routing based on NIK suffix for demo & test suites:
-        // - Ending in '00' or '99' or '3' -> 'tidak' (NIK Tidak Ditemukan)
-        // - Ending in '02' or '2' -> 'sudah' (Sudah Memilih)
-        // - Ending in '04' or '4' -> 'proses' (Sedang Berlangsung)
-        // - Otherwise -> 'belum' (Belum Memilih)
+        if (isChecking) {
+            return;
+        }
+
         let resolvedState = 'belum';
         if (nikValue.endsWith('00') || nikValue.endsWith('99') || nikValue.endsWith('3')) {
             resolvedState = 'tidak';
@@ -103,43 +151,113 @@
             resolvedState = 'proses';
         }
 
-        window.tampilkanStatus(resolvedState);
-
-        // Scroll smoothly to response box
+        const loading = document.getElementById('statusLoading');
+        const idle = document.getElementById('statusIdle');
+        const content = document.getElementById('statusContent');
+        const submitBtn = document.getElementById('nikSubmitBtn');
+        const submitLabel = document.getElementById('nikSubmitLabel');
+        const submitSpinner = document.getElementById('nikSubmitSpinner');
         const container = document.getElementById('statusBoxContainer');
-        if (container) {
-            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        isChecking = true;
+
+        if (idle) {
+            idle.classList.add('hidden');
         }
+        if (content) {
+            content.classList.add('hidden');
+        }
+        if (loading) {
+            loading.classList.remove('hidden');
+        }
+        if (submitLabel) {
+            submitLabel.classList.add('hidden');
+        }
+        if (submitSpinner) {
+            submitSpinner.classList.remove('hidden');
+            submitSpinner.classList.add('inline-flex');
+        }
+
+        input.disabled = true;
+        input.setAttribute('aria-busy', 'true');
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.setAttribute('aria-busy', 'true');
+        }
+
+        if (container) {
+            container.setAttribute('aria-busy', 'true');
+        }
+
+        setTimeout(function () {
+            window.tampilkanStatus(resolvedState);
+
+            if (loading) {
+                loading.classList.add('hidden');
+            }
+            if (submitLabel) {
+                submitLabel.classList.remove('hidden');
+            }
+            if (submitSpinner) {
+                submitSpinner.classList.add('hidden');
+                submitSpinner.classList.remove('inline-flex');
+            }
+
+            input.disabled = false;
+            input.setAttribute('aria-busy', 'false');
+
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.setAttribute('aria-busy', 'false');
+            }
+
+            if (container) {
+                container.setAttribute('aria-busy', 'false');
+                container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            isChecking = false;
+        }, CHECK_DELAY_MS);
     };
 
     /**
-     * Attach input masking & event listeners upon initialization
+     * Attaches input masking and reveals the demo switcher when requested.
      */
     function initNikVerifier() {
         const input = document.getElementById('inputNik');
         if (input) {
-            // Numeric-only sanitizer and length limiter
-            input.addEventListener('input', function (e) {
-                const raw = e.target.value;
+            input.addEventListener('input', function (event) {
+                const raw = event.target.value;
                 const cleaned = raw.replace(/\D/g, '').slice(0, 16);
                 if (raw !== cleaned) {
-                    e.target.value = cleaned;
+                    event.target.value = cleaned;
                 }
 
-                // Auto-hide feedback once 16 digits are entered
                 const feedback = document.getElementById('nikValidationFeedback');
                 if (cleaned.length === 16 && feedback) {
                     feedback.classList.add('hidden');
+                    input.setAttribute('aria-invalid', 'false');
                 }
             });
 
-            // Handle Enter keypress
-            input.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
+            input.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
                     window.simulasiCekNik();
                 }
             });
+        }
+
+        if (window.location && window.location.search) {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('demo') === '1') {
+                const controls = document.getElementById('demoControls');
+                if (controls) {
+                    controls.classList.remove('hidden');
+                }
+                window.tampilkanStatus('belum');
+            }
         }
     }
 

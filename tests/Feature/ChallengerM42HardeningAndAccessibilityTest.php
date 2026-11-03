@@ -208,29 +208,29 @@ class ChallengerM42HardeningAndAccessibilityTest extends TestCase
      */
     public function test_responsive_layout_classes_across_viewports(): void
     {
-        // 1. Header has mobile drawer (#mobileMenu) hidden by default with xl:hidden
+        // 1. Header has mobile drawer (#mobileMenu) hidden by default with lg:hidden
         $mobileMenu = $this->xpath->query('//*[@id="mobileMenu"]');
         $this->assertEquals(1, $mobileMenu->count());
         $menuClass = $mobileMenu->item(0)->getAttribute('class');
         $this->assertStringContainsString('hidden', $menuClass);
-        $this->assertStringContainsString('xl:hidden', $menuClass);
+        $this->assertStringContainsString('lg:hidden', $menuClass);
 
-        // 2. Desktop navbar is hidden below xl breakpoint
+        // 2. Desktop navbar is hidden below lg breakpoint
         $desktopNav = $this->xpath->query('//header//nav');
         $this->assertEquals(1, $desktopNav->count());
         $navClass = $desktopNav->item(0)->getAttribute('class');
         $this->assertStringContainsString('hidden', $navClass);
-        $this->assertStringContainsString('xl:flex', $navClass);
+        $this->assertStringContainsString('lg:flex', $navClass);
 
-        // 3. Grid responsive classes in Timeline, Voting Guide, Statistics, and Security Pillars
-        $timelineGrid = $this->xpath->query('//section[@id="tahapan"]//div[contains(@class, "grid")]');
-        $this->assertGreaterThan(0, $timelineGrid->count());
+        // 3. Grid responsive classes in Election Flow, Statistics, and Security Pillars
+        $timelineGrid = $this->xpath->query('//*[@id="tahapan"]');
+        $this->assertEquals(1, $timelineGrid->count());
         $tGridClass = $timelineGrid->item(0)->getAttribute('class');
         $this->assertStringContainsString('grid-cols-1', $tGridClass);
-        $this->assertStringContainsString('md:grid-cols-2', $tGridClass);
+        $this->assertStringContainsString('sm:grid-cols-2', $tGridClass);
         $this->assertStringContainsString('lg:grid-cols-4', $tGridClass);
 
-        $votingGrid = $this->xpath->query('//section[@id="cara-memilih"]//div[contains(@class, "grid")]');
+        $votingGrid = $this->xpath->query('//section[@id="cara-memilih"]//div[contains(@class, "md:grid-cols-2")][contains(@class, "lg:grid-cols-4")]');
         $this->assertGreaterThan(0, $votingGrid->count());
         $vGridClass = $votingGrid->item(0)->getAttribute('class');
         $this->assertStringContainsString('grid-cols-1', $vGridClass);
@@ -248,8 +248,7 @@ class ChallengerM42HardeningAndAccessibilityTest extends TestCase
         $this->assertGreaterThan(0, $securityGrid->count());
         $secGridClass = $securityGrid->item(0)->getAttribute('class');
         $this->assertStringContainsString('grid-cols-1', $secGridClass);
-        $this->assertStringContainsString('md:grid-cols-2', $secGridClass);
-        $this->assertStringContainsString('lg:grid-cols-4', $secGridClass);
+        $this->assertStringContainsString('lg:grid-cols-12', $secGridClass);
     }
 
     /**
@@ -292,7 +291,7 @@ class ChallengerM42HardeningAndAccessibilityTest extends TestCase
         $nikJsPath = resource_path('js/components/nik-verifier.js');
         $this->assertFileExists($nikJsPath);
         $nikJs = File::get($nikJsPath);
-        $this->assertStringContainsString("e.key === 'Enter'", $nikJs);
+        $this->assertStringContainsString("event.key === 'Enter'", $nikJs);
         $this->assertStringContainsString("replace(/\\D/g, '').slice(0, 16)", $nikJs);
         $this->assertStringContainsString('nik-status-changed', $nikJs);
 

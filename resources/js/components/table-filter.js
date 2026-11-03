@@ -17,13 +17,99 @@
     'use strict';
 
     // State Variables
+    const PAGE_SIZE = 10;
+    let currentPage = 1;
+    let lastMatchingRows = [];
     let currentSortColumn = null;
     let currentSortAscending = true;
 
     /**
-     * Executes multi-criteria filtering across all data rows in #tabelRekapitulasi.
+     * Updates the pagination controls and page range text.
+     * @param {number} totalMatching
      */
-    window.applyTableFilters = function () {
+    function updatePaginationUi(totalMatching) {
+        const currentEl = document.getElementById('tableCurrentPage');
+        const totalEl = document.getElementById('tableTotalPages');
+        const rangeEl = document.getElementById('tablePageRange');
+        const prevBtn = document.getElementById('tablePrevPage');
+        const nextBtn = document.getElementById('tableNextPage');
+        const totalPages = Math.max(1, Math.ceil(totalMatching / PAGE_SIZE));
+
+        if (currentEl) currentEl.textContent = currentPage;
+        if (totalEl) totalEl.textContent = totalPages;
+
+        const start = totalMatching === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+        const end = Math.min(currentPage * PAGE_SIZE, totalMatching);
+        if (rangeEl) rangeEl.textContent = totalMatching === 0 ? '0' : start + '-' + end;
+
+        document.querySelectorAll('#tablePageButtons [data-page]').forEach(btn => {
+            const page = parseInt(btn.getAttribute('data-page'), 10);
+            const isActive = page === currentPage;
+
+            btn.classList.toggle('hidden', page > totalPages);
+            btn.classList.toggle('bg-primary-container', isActive);
+            btn.classList.toggle('text-on-primary', isActive);
+            btn.classList.toggle('bg-surface-container-lowest', !isActive);
+            btn.classList.toggle('text-on-surface-variant', !isActive);
+            btn.classList.toggle('border', !isActive);
+            btn.classList.toggle('border-outline-variant', !isActive);
+
+            if (isActive) {
+                btn.setAttribute('aria-current', 'page');
+            } else {
+                btn.removeAttribute('aria-current');
+            }
+        });
+
+        if (prevBtn) {
+            prevBtn.disabled = currentPage <= 1;
+        }
+        if (nextBtn) {
+            nextBtn.disabled = currentPage >= totalPages;
+        }
+    }
+
+    /**
+     * Moves the table to a specific page without resetting filters.
+     * @param {number} page
+     */
+    window.goToTablePage = function (page) {
+        const totalPages = Math.max(1, Math.ceil(lastMatchingRows.length / PAGE_SIZE));
+        const target = parseInt(page, 10) || 1;
+        currentPage = Math.min(Math.max(target, 1), totalPages);
+        window.applyTableFilters(false);
+
+        const wrapper = document.getElementById('regional-table-wrapper');
+        if (wrapper && typeof wrapper.scrollIntoView === 'function') {
+            wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
+    /**
+     * Navigates to the page containing a specific row.
+     * @param {HTMLElement} row
+     * @returns {boolean} true when the row is part of the current filtered set
+     */
+    function goToRowPage(row) {
+        const index = lastMatchingRows.indexOf(row);
+        if (index < 0) {
+            return false;
+        }
+
+        const page = Math.floor(index / PAGE_SIZE) + 1;
+        if (page !== currentPage) {
+            currentPage = page;
+            window.applyTableFilters(false);
+        }
+
+        return true;
+    }
+
+    /**
+     * Executes multi-criteria filtering across all data rows in #tabelRekapitulasi.
+     * @param {boolean} resetPage
+     */
+    window.applyTableFilters = function (resetPage = true) {
         const searchInput = document.getElementById('searchKecamatan');
         const dapilSelect = document.getElementById('dapilFilter');
         const kecSelect = document.getElementById('kecamatanFilter');
@@ -64,7 +150,7 @@
         }
 
         const rows = document.querySelectorAll('#tabelRekapitulasi tbody tr.data-row');
-        let visibleCount = 0;
+        const matchingRows = [];
 
         rows.forEach(row => {
             const nama = (row.dataset.nama || '').toLowerCase();
@@ -79,23 +165,36 @@
             // 3. Check Kecamatan Dropdown Filter
             const matchesKec = selectedKec === 'all' || nama === selectedKec.toLowerCase();
 
-            // Combined evaluation
             if (matchesSearch && matchesDapil && matchesKec) {
-                row.style.display = '';
-                visibleCount++;
-            } else {
-                row.style.display = 'none';
+                matchingRows.push(row);
             }
+        });
+
+        if (resetPage) {
+            currentPage = 1;
+        }
+
+        const totalPages = Math.max(1, Math.ceil(matchingRows.length / PAGE_SIZE));
+        currentPage = Math.min(Math.max(currentPage, 1), totalPages);
+        lastMatchingRows = matchingRows;
+
+        const startIndex = (currentPage - 1) * PAGE_SIZE;
+        const pageRows = matchingRows.slice(startIndex, startIndex + PAGE_SIZE);
+
+        rows.forEach(row => {
+            row.style.display = pageRows.includes(row) ? '' : 'none';
         });
 
         // Update Visible Count Indicator
         if (countSpan) {
-            countSpan.textContent = visibleCount;
+            countSpan.textContent = matchingRows.length;
         }
+
+        updatePaginationUi(matchingRows.length);
 
         // Toggle Empty Match Feedback Row
         if (noMatchRow) {
-            if (visibleCount === 0 && rows.length > 0) {
+            if (matchingRows.length === 0 && rows.length > 0) {
                 noMatchRow.classList.remove('hidden');
             } else {
                 noMatchRow.classList.add('hidden');
@@ -118,8 +217,10 @@
 
     /**
      * Resets all search and filter dropdowns to their initial state.
+     * @param {Object} [options={ resetMap: true }] Options for resetting table filters
+     * @param {boolean} [options.resetMap=true] Whether to reset minimap bounds & highlight
      */
-    window.resetTableFilters = function () {
+    window.resetTableFilters = function (options = { resetMap: true }) {
         const searchInput = document.getElementById('searchKecamatan');
         const dapilSelect = document.getElementById('dapilFilter');
         const kecSelect = document.getElementById('kecamatanFilter');
@@ -129,6 +230,10 @@
         if (kecSelect) kecSelect.value = 'all';
 
         window.applyTableFilters();
+
+        if (options.resetMap !== false && window.BogorMinimap && typeof window.BogorMinimap.resetBounds === 'function') {
+            window.BogorMinimap.resetBounds();
+        }
     };
 
     /**
@@ -151,6 +256,8 @@
         }
 
         if (!row) return;
+
+        goToRowPage(row);
 
         // 1. Remove highlight from all rows
         document.querySelectorAll('#tabelRekapitulasi tbody tr.data-row').forEach(r => {
@@ -191,6 +298,48 @@
         } else if (typeof window.focusKecamatanMarker === 'function') {
             window.focusKecamatanMarker(nama, lat, lng);
         }
+    };
+
+    /**
+     * Explicit "Sorot di Tabel" action from the minimap panel.
+     * Navigates to the row's page, resets filters only when needed,
+     * highlights the row, and scrolls the page to the table.
+     * Never dispatches 'kecamatan-selected' (no map focus loop).
+     * @param {string} nama
+     */
+    window.focusTableRow = function (nama) {
+        const cleanName = (nama || '').trim().toLowerCase();
+        const rows = document.querySelectorAll('#tabelRekapitulasi tbody tr.data-row');
+        let row = null;
+
+        rows.forEach((r) => {
+            if ((r.dataset.nama || '').toLowerCase() === cleanName) {
+                row = r;
+            }
+        });
+
+        if (!row) {
+            return;
+        }
+
+        if (!goToRowPage(row)) {
+            window.resetTableFilters({ resetMap: false });
+            goToRowPage(row);
+        }
+
+        rows.forEach((r) => {
+            r.classList.remove(
+                'bg-primary-fixed/30',
+                'bg-primary-fixed/40',
+                'ring-2',
+                'ring-primary-container',
+                'font-semibold',
+                'shadow-sm'
+            );
+        });
+
+        row.classList.add('bg-primary-fixed/30', 'ring-2', 'ring-primary-container', 'font-semibold');
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
 
     /**
@@ -272,6 +421,9 @@
                 tbody.appendChild(row);
             }
         });
+
+        // Re-apply pagination to the newly sorted order
+        window.applyTableFilters(false);
 
         // Update column header icons
         document.querySelectorAll('#tabelRekapitulasi thead th[data-sort]').forEach(th => {
@@ -366,7 +518,28 @@
             });
         });
 
-        // 8. Inverse Synchronization: Listen for marker click from Leaflet Minimap
+        // 8. Pagination controls
+        const prevBtn = document.getElementById('tablePrevPage');
+        const nextBtn = document.getElementById('tableNextPage');
+
+        if (prevBtn) {
+            prevBtn.addEventListener('click', function () {
+                window.goToTablePage(currentPage - 1);
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function () {
+                window.goToTablePage(currentPage + 1);
+            });
+        }
+
+        document.querySelectorAll('#tablePageButtons [data-page]').forEach(btn => {
+            btn.addEventListener('click', function () {
+                window.goToTablePage(parseInt(this.getAttribute('data-page'), 10));
+            });
+        });
+
+        // 9. Inverse Synchronization: Listen for marker click from Leaflet Minimap
         window.addEventListener('minimap-marker-clicked', function (e) {
             if (e.detail && e.detail.nama) {
                 const targetName = e.detail.nama.trim().toLowerCase();
@@ -374,22 +547,25 @@
                             Array.from(document.querySelectorAll('#tabelRekapitulasi tbody tr.data-row')).find(r => (r.dataset.nama || '').toLowerCase() === targetName);
 
                 if (row) {
-                    // If row is hidden by filter, reset filter so user can see the selected row
-                    if (row.style.display === 'none') {
-                        window.resetTableFilters();
+                    // A row can be hidden by filters or by pagination. Only
+                    // reset filters when it is genuinely filtered out.
+                    if (!goToRowPage(row)) {
+                        window.resetTableFilters({ resetMap: false });
+                        goToRowPage(row);
                     }
 
-                    // Highlight without re-dispatching minimap focus
+                    // Highlight without re-dispatching minimap focus and
+                    // without scrolling: the user is interacting with the map.
                     document.querySelectorAll('#tabelRekapitulasi tbody tr.data-row').forEach(r => {
                         r.classList.remove('bg-primary-fixed/30', 'ring-2', 'ring-primary-container', 'font-semibold');
                     });
                     row.classList.add('bg-primary-fixed/30', 'ring-2', 'ring-primary-container', 'font-semibold');
-
-                    // Smoothly scroll to row
-                    row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
             }
         });
+
+        // 10. Paginate the initial view
+        window.applyTableFilters();
     }
 
     if (document.readyState === 'loading') {

@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+
+class Candidate extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'ballot_number',
+        'bupati_name',
+        'vice_bupati_name',
+        'photo_path',
+        'vision',
+        'mission',
+        'party_endorsements',
+        'votes_count',
+        'vote_percentage',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'ballot_number' => 'integer',
+        'votes_count' => 'integer',
+        'vote_percentage' => 'float',
+        'is_active' => 'boolean',
+    ];
+
+    /**
+     * Scope query to order by ballot number ascending.
+     */
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('ballot_number', 'asc');
+    }
+
+    /**
+     * Scope query to only active candidates.
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    /**
+     * Get paired title of candidates.
+     */
+    protected function pairTitle(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => "{$this->bupati_name} & {$this->vice_bupati_name}"
+        );
+    }
+
+    /**
+     * Get accessible photo URL or institutional fallback avatar.
+     */
+    protected function photoUrl(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                if ($this->photo_path) {
+                    if (str_starts_with($this->photo_path, 'http://') || str_starts_with($this->photo_path, 'https://')) {
+                        return $this->photo_path;
+                    }
+
+                    if (Storage::disk('public')->exists($this->photo_path)) {
+                        return asset('storage/'.$this->photo_path);
+                    }
+
+                    if (file_exists(public_path($this->photo_path))) {
+                        return asset($this->photo_path);
+                    }
+
+                    if (file_exists(public_path('images/'.$this->photo_path))) {
+                        return asset('images/'.$this->photo_path);
+                    }
+                }
+
+                // Fallback to dedicated candidate ballot SVG crest if available
+                $ballotSvg = "images/candidates/paslon-{$this->ballot_number}.svg";
+                if (file_exists(public_path($ballotSvg))) {
+                    return asset($ballotSvg);
+                }
+
+                return asset('images/logo-diskominfo.png');
+            }
+        );
+    }
+}

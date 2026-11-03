@@ -3,16 +3,16 @@
 @section('content')
 <div id="landing-page" class="w-full">
     {{-- F2: Hero Section --}}
-    @include('components.hero')
+    @include('components.hero', ['stats' => $stats, 'kecamatanCount' => count($kecamatanList), 'electionSetting' => $electionSetting])
+
+    {{-- Candidates Section (Dynamic Paslon from Database) --}}
+    <x-candidate-showcase :candidates="$candidates" :electionSetting="$electionSetting" />
 
     {{-- F3: Interactive NIK Verification Widget --}}
     @include('components.nik-verifier')
 
-    {{-- F4: 4-Phase Schedule Timeline --}}
-    @include('components.timeline')
-
-    {{-- F5: 4-Step Voting Instructions --}}
-    @include('components.voting-guide')
+    {{-- F4 + F5: Merged election flow (schedule and voter steps) --}}
+    @include('components.election-flow', ['electionSetting' => $electionSetting])
 
     {{-- F6: Real-time Participation Statistics --}}
     <x-statistics :stats="$stats" />
@@ -34,7 +34,7 @@
             </div>
 
             {{-- F8, F9: Leaflet Minimap Component --}}
-            <x-minimap :mapConfig="$mapConfig" :kecamatanList="$kecamatanList" />
+            <x-minimap :mapConfig="$mapConfig" :kecamatanList="$kecamatanList" :stats="$stats" />
 
             {{-- F7: Regional Data Table Component --}}
             <x-regional-table :kecamatanList="$kecamatanList" />

@@ -83,8 +83,8 @@ class Tier5AdversarialCoverageTest extends TestCase
         // Assert view data retains authentic civic values from controller
         $stats = $response->viewData('stats');
         $this->assertIsArray($stats);
-        $this->assertEquals(3889441, $stats['total_dpt'], 'Total DPT view data must not be overwritten by query params.');
-        $this->assertEquals(2917081, $stats['suara_masuk'], 'Suara masuk view data must not be overwritten.');
+        $this->assertEquals(4001659, $stats['total_dpt'], 'Total DPT view data must not be overwritten by query params.');
+        $this->assertEquals(2797400, $stats['suara_masuk'], 'Suara masuk view data must not be overwritten.');
 
         $kecamatanList = $response->viewData('kecamatanList');
         $this->assertIsArray($kecamatanList);
@@ -712,7 +712,7 @@ class Tier5AdversarialCoverageTest extends TestCase
     }
 
     /**
-     * Test 5.29: Table filter script listens to minimap-marker-clicked event with auto-unhide.
+     * Test 5.29: Table filter listens to minimap-marker-clicked without stealing page scroll.
      */
     public function test_tier5_29_table_filter_listens_to_minimap_marker_clicked_event(): void
     {
@@ -721,9 +721,11 @@ class Tier5AdversarialCoverageTest extends TestCase
 
         // Table filter must listen for minimap-marker-clicked event
         $this->assertStringContainsString("window.addEventListener('minimap-marker-clicked'", $scriptContent);
-        // Table filter must automatically reset filters if the selected row was hidden
-        $this->assertStringContainsString("row.style.display === 'none'", $scriptContent);
+        // Filters reset only when the row is genuinely filtered out, not merely page-hidden
+        $this->assertStringContainsString('if (!goToRowPage(row))', $scriptContent);
         $this->assertStringContainsString('window.resetTableFilters()', $scriptContent);
+        // Explicit "Sorot di Tabel" is the only path that scrolls to the row
+        $this->assertStringContainsString('window.focusTableRow', $scriptContent);
     }
 
     /**

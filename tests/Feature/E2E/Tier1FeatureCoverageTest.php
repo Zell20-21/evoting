@@ -97,7 +97,7 @@ class Tier1FeatureCoverageTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('E-Voting Kabupaten Bogor yang Aman, Mudah, dan Transparan');
+        $response->assertSee('Cek status pemilih, ikuti tahapan, pantau hasil per kecamatan.');
     }
 
     public function test_f2_04_dual_cta_buttons_present(): void
@@ -109,13 +109,13 @@ class Tier1FeatureCoverageTest extends TestCase
         $response->assertSee('Lihat Cara Memilih');
     }
 
-    public function test_f2_05_hero_live_gateway_card_with_minimap_silhouette(): void
+    public function test_f2_05_hero_aggregate_facts_rendered(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Live Gateway');
-        $response->assertSee('Server Cibinong 01');
+        $response->assertSee('Daftar Pemilih Tetap');
+        $response->assertSee('Tempat Pemungutan Suara');
     }
 
     // =========================================================================
@@ -201,8 +201,9 @@ class Tier1FeatureCoverageTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Pengecekan DPT & Sosialisasi');
-        $response->assertSee('Fase Selesai');
+        $response->assertSee('Pendataan DPT');
+        $response->assertSee('Pemutakhiran data pemilih dan sosialisasi di seluruh kecamatan.');
+        $response->assertSee('Selesai');
     }
 
     public function test_f4_03_phase_2_voting_day_active_rendered(): void
@@ -210,8 +211,8 @@ class Tier1FeatureCoverageTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Masa Pemilihan (Voting Day)');
-        $response->assertSee('Sedang Aktif');
+        $response->assertSee('Pemungutan suara');
+        $response->assertSee('Berlangsung');
     }
 
     public function test_f4_04_phase_3_realtime_counting_rendered(): void
@@ -219,8 +220,8 @@ class Tier1FeatureCoverageTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Penghitungan Suara Real-Time');
-        $response->assertSee('Menunggu Jadwal');
+        $response->assertSee('Penghitungan suara');
+        $response->assertSee('Rekapitulasi suara dari seluruh TPS.');
     }
 
     public function test_f4_05_phase_4_official_announcement_rendered(): void
@@ -228,8 +229,8 @@ class Tier1FeatureCoverageTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Pengumuman Hasil Resmi');
-        $response->assertSee('Sidang Pleno');
+        $response->assertSee('Pengumuman hasil');
+        $response->assertSee('Penetapan dan publikasi hasil resmi.');
     }
 
     // =========================================================================
@@ -255,7 +256,7 @@ class Tier1FeatureCoverageTest extends TestCase
         $response->assertStatus(200);
 
         $response->assertSee('Siapkan NIK KTP-el');
-        $response->assertSee('Tahap Persiapan');
+        $response->assertSee('Pastikan NIK 16 digit Anda terdaftar pada DPT Kabupaten Bogor.');
     }
 
     public function test_f5_03_step_2_status_verification(): void
@@ -263,7 +264,8 @@ class Tier1FeatureCoverageTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Tahap Verifikasi');
+        $response->assertSee('Cek status pemilih');
+        $response->assertSee('Masukkan NIK di halaman ini untuk melihat status hak suara Anda.');
     }
 
     public function test_f5_04_step_3_booth_instructions(): void
@@ -271,8 +273,8 @@ class Tier1FeatureCoverageTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Ikuti Arahan Bilik');
-        $response->assertSee('Tahap Pencoblosan');
+        $response->assertSee('Menuju bilik suara');
+        $response->assertSee('Datang ke TPS atau bilik resmi sesuai jadwal. Bawa identitas asli.');
     }
 
     public function test_f5_05_step_4_vote_confirmation(): void
@@ -280,8 +282,8 @@ class Tier1FeatureCoverageTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Konfirmasi Pilihan');
-        $response->assertSee('Tahap Finalisasi');
+        $response->assertSee('Konfirmasi pilihan');
+        $response->assertSee('Periksa pilihan, konfirmasi, dan simpan bukti yang diberikan petugas.');
     }
 
     // =========================================================================
@@ -309,7 +311,7 @@ class Tier1FeatureCoverageTest extends TestCase
         $response->assertSee('Total Pemilih Terdaftar (DPT)');
         $content = $response->getContent();
         $this->assertMatchesRegularExpression(
-            '/3\.889\.(412|441)/',
+            '/4\.001\.659/',
             $content,
             'F6 Requirement: Total DPT formatted count must be rendered.'
         );
@@ -323,7 +325,7 @@ class Tier1FeatureCoverageTest extends TestCase
         $response->assertSee('Sudah Memilih');
         $content = $response->getContent();
         $this->assertMatchesRegularExpression(
-            '/2\.9(17|56)\.(081|120)/',
+            '/2\.797\.400/',
             $content,
             'F6 Requirement: Total Suara Masuk formatted count must be rendered.'
         );
@@ -337,9 +339,9 @@ class Tier1FeatureCoverageTest extends TestCase
         $response->assertSee('Tingkat Partisipasi');
         $content = $response->getContent();
         $this->assertMatchesRegularExpression(
-            '/7[56][,\.]0[01]?%/',
+            '/69[,\.]9%/',
             $content,
-            'F6 Requirement: Turnout percentage (~75-76%) must be rendered.'
+            'F6 Requirement: Turnout percentage derived from the dataset must be rendered.'
         );
     }
 
@@ -545,20 +547,20 @@ class Tier1FeatureCoverageTest extends TestCase
         $response->assertSee('Satu NIK Satu Suara');
     }
 
-    public function test_f10_03_pillar_2_ip_device_tracking_rendered(): void
+    public function test_f10_03_pillar_2_choice_confidentiality_rendered(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Pelacakan IP Perangkat');
+        $response->assertSee('Kerahasiaan Pilihan');
     }
 
-    public function test_f10_04_pillar_3_data_terenkripsi_rendered(): void
+    public function test_f10_04_pillar_3_restricted_access_rendered(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Data Terenkripsi');
+        $response->assertSee('Akses Terbatas');
     }
 
     public function test_f10_05_pillar_4_audit_trail_rendered(): void
@@ -613,13 +615,13 @@ class Tier1FeatureCoverageTest extends TestCase
         $response->assertSee('Bagaimana jika NIK saya tidak ditemukan di sistem?');
     }
 
-    public function test_f11_05_faq_helpdesk_banner_and_contact_rendered(): void
+    public function test_f11_05_faq_section_header_rendered(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Butuh Bantuan Teknis?');
-        $response->assertSee('evoting@bogorkab.go.id');
+        $response->assertSee('Tanya Jawab Seputar E-Voting');
+        $response->assertSee('PERTANYAAN UMUM');
     }
 
     // =========================================================================
@@ -644,14 +646,14 @@ class Tier1FeatureCoverageTest extends TestCase
         $response->assertSee('Pemerintah Kabupaten Bogor');
     }
 
-    public function test_f12_03_footer_quick_anchor_navigation_links(): void
+    public function test_f12_03_footer_omits_duplicate_quick_links(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Tautan Cepat');
-        $response->assertSee('#beranda');
-        $response->assertSee('#cara-memilih');
+        $response->assertDontSee('Tautan Cepat');
+        $response->assertSee('Kontak Resmi');
+        $response->assertSee('evoting@bogorkab.go.id');
     }
 
     public function test_f12_04_footer_official_pemkab_cibinong_address(): void

@@ -35,15 +35,12 @@ class ChallengerM2NikWidgetAndInteractivityTest extends TestCase
             'NIK widget must have section id="cek-status".'
         );
 
-        // 2. Badge & Title
-        $this->assertStringContainsString('PELACAKAN HAK SUARA', $content);
-        $this->assertStringContainsString('Cek Status Pemilih Berdasarkan NIK', $content);
-        $this->assertStringContainsString('Sistem terhubung langsung dengan basis data DPT Kabupaten Bogor', $content);
+        // 2. Title and privacy note
+        $this->assertStringContainsString('Cek status pemilih', $content);
+        $this->assertStringContainsString('NIK hanya dipakai untuk mencocokkan data DPT', $content);
 
-        // 3. Security Guarantees
-        $this->assertStringContainsString('Privasi Terjaga', $content);
-        $this->assertStringContainsString('Keamanan Suara Mutlak', $content);
-        $this->assertStringContainsString('Satu NIK Satu Suara', $content);
+        // 3. Idle state before any lookup
+        $this->assertStringContainsString('Belum ada pengecekan', $content);
     }
 
     /**
@@ -77,6 +74,22 @@ class ChallengerM2NikWidgetAndInteractivityTest extends TestCase
             $content,
             'Form must have a submit button labeled "Lacak Status".'
         );
+        $this->assertMatchesRegularExpression(
+            '/<button[^>]*id="nikSubmitBtn"[^>]*>/i',
+            $content,
+            'Submit button must have id="nikSubmitBtn" so the loading state can toggle it.'
+        );
+        $this->assertStringContainsString('id="nikSubmitLabel"', $content);
+        $this->assertStringContainsString('id="nikSubmitSpinner"', $content);
+
+        // Loading panel inside the result container, hidden until a valid submit
+        $this->assertMatchesRegularExpression(
+            '/<div[^>]*id="statusLoading"[^>]*class="[^"]*hidden[^"]*"[^>]*role="status"[^>]*>/i',
+            $content,
+            'Loading panel must have id="statusLoading", be hidden initially, and use role="status".'
+        );
+        $this->assertStringContainsString('Memeriksa data pemilih...', $content);
+        $this->assertStringContainsString('Mencocokkan NIK dengan DPT Kabupaten Bogor.', $content);
 
         // Validation Feedback Box
         $this->assertMatchesRegularExpression(
@@ -249,7 +262,7 @@ class ChallengerM2NikWidgetAndInteractivityTest extends TestCase
 
         // Mobile menu drawer
         $this->assertMatchesRegularExpression(
-            '/<div[^>]*id="mobileMenu"[^>]*class="[^"]*hidden[^"]*xl:hidden[^"]*"[^>]*>/i',
+            '/<div[^>]*id="mobileMenu"[^>]*class="[^"]*hidden[^"]*lg:hidden[^"]*"[^>]*>/i',
             $content,
             'Mobile menu drawer must have id="mobileMenu" and be hidden by default.'
         );
@@ -338,8 +351,9 @@ class ChallengerM2NikWidgetAndInteractivityTest extends TestCase
 
     /**
      * Test 9: Node.js Interactivity Stress Harness Execution
-     * Runs 114 automated assertions verifying NIK sanitizer, validation errors,
-     * suffix routing, fallback handling, FAQ accordion mutual exclusion, and mobile menu toggling.
+     * Runs 132 automated assertions verifying NIK sanitizer, validation errors,
+     * loading state transitions, suffix routing, fallback handling, FAQ accordion
+     * mutual exclusion, and mobile menu toggling.
      */
     public function test_client_side_javascript_harness_passes_all_interactivity_stress_assertions(): void
     {
@@ -354,7 +368,7 @@ class ChallengerM2NikWidgetAndInteractivityTest extends TestCase
 
         $this->assertSame(0, $exitCode, "Node stress harness failed with code {$exitCode}:\n{$outputStr}");
         $this->assertStringContainsString('ALL EMPIRICAL CHALLENGER TESTS PASSED SUCCESSFULLY!', $outputStr);
-        $this->assertStringContainsString('Passed: 114', $outputStr);
+        $this->assertStringContainsString('Passed: 132', $outputStr);
         $this->assertStringContainsString('Failed: 0', $outputStr);
     }
 }

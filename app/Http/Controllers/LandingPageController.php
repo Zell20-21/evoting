@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Candidate;
+use App\Models\District;
+use App\Models\ElectionSetting;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class LandingPageController extends Controller
@@ -11,19 +15,116 @@ class LandingPageController extends Controller
      */
     public function index(): View
     {
+        $kecamatanList = [];
+
+        // Check if districts table exists before querying (for unmigrated test environments)
+        if (Schema::hasTable('districts')) {
+            try {
+                $districts = District::query()->orderBy('id')->get();
+                if ($districts->isNotEmpty()) {
+                    $kecamatanList = $districts->map(function (District $d) {
+                        return [
+                            'nama' => $d->name,
+                            'dapil' => $d->dapil,
+                            'total_tps' => (int) $d->total_tps,
+                            'suara_masuk' => (int) $d->votes_count,
+                            'persentase' => (float) $d->persentase,
+                            'status' => $d->status,
+                            'lat' => (float) $d->lat,
+                            'lng' => (float) $d->lng,
+                            'dpt' => (int) $d->total_dpt,
+                        ];
+                    })->all();
+                }
+            } catch (\Throwable $e) {
+                $kecamatanList = [];
+            }
+        }
+
+        if (empty($kecamatanList)) {
+            $kecamatanList = $this->defaultKecamatanList();
+        }
+
+        $totalDpt = 0;
+        $totalSuara = 0;
+        $totalTps = 0;
+        $tpsSelesai = 0;
+
+        foreach ($kecamatanList as &$kecamatan) {
+            $persentase = (float) $kecamatan['persentase'];
+            $suara = (int) $kecamatan['suara_masuk'];
+            $tps = (int) $kecamatan['total_tps'];
+
+            if (! isset($kecamatan['dpt']) || $kecamatan['dpt'] <= 0) {
+                $kecamatan['dpt'] = $persentase > 0
+                    ? (int) round($suara / ($persentase / 100))
+                    : $tps * 250;
+            }
+
+            $totalDpt += (int) $kecamatan['dpt'];
+            $totalSuara += $suara;
+            $totalTps += $tps;
+
+            if ($kecamatan['status'] === 'Selesai') {
+                $tpsSelesai += $tps;
+            }
+        }
+        unset($kecamatan);
+
         $stats = [
-            'total_dpt' => 3889441,
-            'total_dpt_formatted' => '3.889.441',
-            'suara_masuk' => 2917081,
-            'suara_masuk_formatted' => '2.917.081',
-            'persentase_partisipasi' => 75.0,
-            'tps_selesai' => 11466,
-            'total_tps' => 15288,
-            'persentase_tps' => 75.0,
+            'total_dpt' => $totalDpt,
+            'total_dpt_formatted' => number_format($totalDpt, 0, ',', '.'),
+            'suara_masuk' => $totalSuara,
+            'suara_masuk_formatted' => number_format($totalSuara, 0, ',', '.'),
+            'persentase_partisipasi' => $totalDpt > 0 ? round(($totalSuara / $totalDpt) * 100, 1) : 0.0,
+            'tps_selesai' => $tpsSelesai,
+            'total_tps' => $totalTps,
+            'persentase_tps' => $totalTps > 0 ? round(($tpsSelesai / $totalTps) * 100, 1) : 0.0,
         ];
 
-        // 40 official Kecamatan in Kabupaten Bogor
-        $kecamatanList = [
+        $mapConfig = [
+            'provider' => config('map.provider', 'osm'),
+            'tileUrl' => config('map.tile_url', 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'),
+            'apiKey' => config('map.api_key', null),
+            'defaultLat' => (float) config('map.default_lat', -6.5500),
+            'defaultLng' => (float) config('map.default_lng', 106.8000),
+            'defaultZoom' => (int) config('map.default_zoom', 10),
+            'bounds' => config('map.bounds', [
+                [-6.80, 106.45],
+                [-6.30, 107.15],
+            ]),
+        ];
+
+        // Fetch dynamic election setting and candidates if tables exist
+        $electionSetting = null;
+        if (Schema::hasTable('election_settings')) {
+            try {
+                $electionSetting = ElectionSetting::current();
+            } catch (\Throwable $e) {
+                $electionSetting = null;
+            }
+        }
+
+        $candidates = collect();
+        if (Schema::hasTable('candidates')) {
+            try {
+                $candidates = Candidate::query()->ordered()->active()->get();
+            } catch (\Throwable $e) {
+                $candidates = collect();
+            }
+        }
+
+        return view('pages.landing', compact('stats', 'kecamatanList', 'mapConfig', 'electionSetting', 'candidates'));
+    }
+
+    /**
+     * Default fallback 40 official Kecamatan in Kabupaten Bogor.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function defaultKecamatanList(): array
+    {
+        return [
             ['nama' => 'Cibinong', 'dapil' => 'Dapil 1', 'total_tps' => 782, 'suara_masuk' => 195500, 'persentase' => 82.4, 'status' => 'Selesai', 'lat' => -6.4845, 'lng' => 106.8340],
             ['nama' => 'Gunung Putri', 'dapil' => 'Dapil 2', 'total_tps' => 640, 'suara_masuk' => 148200, 'persentase' => 76.5, 'status' => 'Selesai', 'lat' => -6.4520, 'lng' => 106.9180],
             ['nama' => 'Citeureup', 'dapil' => 'Dapil 1', 'total_tps' => 450, 'suara_masuk' => 98400, 'persentase' => 71.2, 'status' => 'Sedang Berlangsung', 'lat' => -6.5020, 'lng' => 106.8790],
@@ -62,23 +163,8 @@ class LandingPageController extends Controller
             ['nama' => 'Tenjolaya', 'dapil' => 'Dapil 4', 'total_tps' => 180, 'suara_masuk' => 35600, 'persentase' => 62.8, 'status' => 'Sedang Berlangsung', 'lat' => -6.5320, 'lng' => 106.6120],
             ['nama' => 'Tajurhalang', 'dapil' => 'Dapil 6', 'total_tps' => 320, 'suara_masuk' => 72800, 'persentase' => 77.2, 'status' => 'Selesai', 'lat' => -6.4650, 'lng' => 106.7620],
             ['nama' => 'Ciseeng', 'dapil' => 'Dapil 6', 'total_tps' => 280, 'suara_masuk' => 59100, 'persentase' => 66.8, 'status' => 'Sedang Berlangsung', 'lat' => -6.4420, 'lng' => 106.7020],
-            ['nama' => 'Ranca Bungur', 'dapil' => 'Dapil 6', 'total_tps' => 170, 'suara_masuk' => 37400, 'persentase' => 70.4, 'status' => 'Sedang Berlangsung', 'lat' => -6.5280, 'lng' => 106.7210],
+            ['nama' => 'Rancabungur', 'dapil' => 'Dapil 6', 'total_tps' => 170, 'suara_masuk' => 37400, 'persentase' => 70.4, 'status' => 'Sedang Berlangsung', 'lat' => -6.5280, 'lng' => 106.7210],
             ['nama' => 'Leuwisadeng', 'dapil' => 'Dapil 4', 'total_tps' => 210, 'suara_masuk' => 43200, 'persentase' => 65.1, 'status' => 'Sedang Berlangsung', 'lat' => -6.5890, 'lng' => 106.5980],
         ];
-
-        $mapConfig = [
-            'provider' => config('map.provider', 'osm'),
-            'tileUrl' => config('map.tile_url', 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'),
-            'apiKey' => config('map.api_key', null),
-            'defaultLat' => (float) config('map.default_lat', -6.5500),
-            'defaultLng' => (float) config('map.default_lng', 106.8000),
-            'defaultZoom' => (int) config('map.default_zoom', 10),
-            'bounds' => config('map.bounds', [
-                [-6.80, 106.45],
-                [-6.30, 107.15],
-            ]),
-        ];
-
-        return view('pages.landing', compact('stats', 'kecamatanList', 'mapConfig'));
     }
 }

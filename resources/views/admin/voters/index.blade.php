@@ -1,0 +1,164 @@
+@extends('layouts.admin')
+
+@section('breadcrumb', 'DPT & Pemilih')
+
+@section('content')
+<div class="space-y-6">
+
+    <x-admin.page-header
+        eyebrow="Perlindungan Data Pemilih"
+        title="Verifikasi DPT & Status Pemilih"
+        subtitle="Pengawasan integritas Daftar Pemilih Tetap (DPT) dan status penyaluran hak suara mematuhi standar enkripsi dan privasi UU PDP No. 27/2022.">
+        <x-slot:actions>
+            <x-admin.badge tone="warning" dot>
+                <x-admin.icon name="shield-check" class="size-3.5" />
+                Masking NIK & Perlindungan Data Pribadi
+            </x-admin.badge>
+        </x-slot:actions>
+    </x-admin.page-header>
+
+    <!-- 4 KPI Stat Cards -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <x-admin.stat-card
+            label="Total DPT Resmi"
+            :value="number_format($stats['total_dpt'], 0, ',', '.')"
+            note="40 Kecamatan Terverifikasi"
+            icon="identification"
+            tone="brand"
+            size="md" />
+
+        <x-admin.stat-card
+            label="Pemilih Terdata Sample"
+            :value="number_format($stats['total_voters_registered'], 0, ',', '.')"
+            note="Sampel Audit Terindeks"
+            icon="users"
+            tone="neutral"
+            size="md" />
+
+        <x-admin.stat-card
+            label="Sudah Memilih"
+            :value="number_format($stats['total_voted'], 0, ',', '.')"
+            note="Hak Suara Telah Digunakan"
+            icon="check-circle"
+            tone="success"
+            size="md" />
+
+        <x-admin.stat-card
+            label="Tingkat Partisipasi"
+            :value="$stats['turnout_percentage'].'%'"
+            note="Rasio Verifikasi Kehadiran TPS"
+            icon="chart-bar"
+            tone="info"
+            size="md" />
+    </div>
+
+    <!-- Search & Filter Toolbar -->
+    <x-admin.card padding="sm">
+        <form action="{{ route('admin.voters.index') }}" method="GET" class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div class="w-full grow">
+                <x-admin.input type="text" name="q" value="{{ $search }}" placeholder="Cari berdasarkan NIK atau nama pemilih..." leading="search" />
+            </div>
+
+            <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                <x-admin.select name="district_id" class="sm:w-48">
+                    <option value="">Semua Kecamatan (40)</option>
+                    @foreach($districts as $d)
+                        <option value="{{ $d->id }}" {{ $districtFilter == $d->id ? 'selected' : '' }}>{{ $d->name }}</option>
+                    @endforeach
+                </x-admin.select>
+
+                <x-admin.select name="has_voted" class="sm:w-44">
+                    <option value="">Semua Status Suara</option>
+                    <option value="1" {{ $votedFilter === '1' ? 'selected' : '' }}>Sudah Memilih</option>
+                    <option value="0" {{ $votedFilter === '0' ? 'selected' : '' }}>Belum Memilih</option>
+                </x-admin.select>
+
+                <x-admin.button type="submit" class="shrink-0">
+                    <x-admin.icon name="search" class="size-4" />
+                    Filter Data
+                </x-admin.button>
+
+                @if($search || $districtFilter || ($votedFilter !== null && $votedFilter !== ''))
+                    <x-admin.button :href="route('admin.voters.index')" variant="secondary" class="shrink-0">
+                        Reset
+                    </x-admin.button>
+                @endif
+            </div>
+        </form>
+    </x-admin.card>
+
+    <!-- DPT Records Table -->
+    <x-admin.card
+        padding="none"
+        title="Daftar Pemilih Tetap (DPT Terproteksi)"
+        subtitle="Identitas NIK dan nama lengkap disamarkan sebagian (masked) untuk kepatuhan perlindungan data pribadi.">
+        <x-slot:actions>
+            <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-600">
+                Menampilkan {{ $voters->count() }} dari {{ number_format($voters->total(), 0, ',', '.') }} record
+            </span>
+        </x-slot:actions>
+
+        <div class="overflow-x-auto">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>NIK Terproteksi</th>
+                        <th>Identitas Pemilih</th>
+                        <th>Kecamatan</th>
+                        <th>Kode TPS</th>
+                        <th>Status Hak Suara</th>
+                        <th>Waktu Kehadiran</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($voters as $voter)
+                        <tr>
+                            <td>
+                                <span class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[12.5px] font-semibold text-slate-800">
+                                    <x-admin.icon name="lock" class="size-3 text-brand-700" />
+                                    {{ $voter->masked_nik }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="font-bold text-slate-900">{{ $voter->masked_name }}</div>
+                                <div class="text-[11px] text-slate-500">ID Pemilih #{{ str_pad((string) $voter->id, 5, '0', STR_PAD_LEFT) }}</div>
+                            </td>
+                            <td>
+                                <span class="font-semibold text-slate-700">{{ $voter->district?->name ?? '-' }}</span>
+                            </td>
+                            <td>
+                                <span class="inline-flex items-center rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-[12px] font-semibold text-slate-700">
+                                    {{ $voter->pollingStation?->tps_code ?? 'TPS-' . ($voter->polling_station_id ?? '001') }}
+                                </span>
+                            </td>
+                            <td>
+                                @if($voter->has_voted)
+                                    <x-admin.badge tone="success" dot>Sudah Memilih</x-admin.badge>
+                                @else
+                                    <x-admin.badge tone="neutral" dot>Belum Memilih</x-admin.badge>
+                                @endif
+                            </td>
+                            <td class="font-mono text-[12px] whitespace-nowrap text-slate-600">
+                                {{ $voter->voted_at ? $voter->voted_at->format('d/m/Y H:i') . ' WIB' : '-' }}
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-12 text-center text-[13px] text-slate-500">
+                                Belum ada catatan pemilih yang cocok dengan kriteria pencarian.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($voters->hasPages())
+            <div class="border-t border-slate-200/80 bg-slate-50/50 p-4">
+                {{ $voters->links() }}
+            </div>
+        @endif
+    </x-admin.card>
+
+</div>
+@endsection

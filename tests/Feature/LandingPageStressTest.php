@@ -97,7 +97,7 @@ class LandingPageStressTest extends TestCase
         $response = $this->get('/?stats=hacked&kecamatanList=hacked&mapConfig=hacked');
         $response->assertStatus(200);
         $this->assertIsArray($response->viewData('stats'));
-        $this->assertEquals(3889441, $response->viewData('stats')['total_dpt']);
+        $this->assertEquals(4001659, $response->viewData('stats')['total_dpt']);
         $this->assertIsArray($response->viewData('kecamatanList'));
         $this->assertCount(40, $response->viewData('kecamatanList'));
 
