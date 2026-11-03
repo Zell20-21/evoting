@@ -34,7 +34,12 @@
             </div>
 
             {{-- F8, F9: Leaflet Minimap Component --}}
-            <x-minimap :mapConfig="$mapConfig" :kecamatanList="$kecamatanList" :stats="$stats" />
+            <x-minimap
+    :mapConfig="$mapConfig"
+    :kecamatanList="$kecamatanList"
+    :stats="$stats"
+    :paslonList="$paslonList"
+/>
 
             {{-- F7: Regional Data Table Component --}}
             <x-regional-table :kecamatanList="$kecamatanList" />

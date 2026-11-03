@@ -137,6 +137,10 @@ class BogorMinimapController {
         });
 
         this.kecamatanList = this.parseJson(this.container.dataset.kecamatan, []);
+        this.paslonList = this.parseJson(
+    this.container.dataset.paslon,
+    []
+);
 
         this.bindPanelControls();
 
@@ -244,39 +248,87 @@ class BogorMinimapController {
      * Detail Info Panel
      * ------------------------------------------------------------------ */
 
-    bindPanelControls() {
-        if (this.btnClosePanel) {
-            this.btnClosePanel.addEventListener('click', () => this.closePanel());
-        }
-        if (this.btnOpenPanel) {
-            this.btnOpenPanel.addEventListener('click', () => this.openPanel(this.renderOverviewHtml()));
-        }
-        if (this.panelContent) {
-            // Event delegation for interactive panel actions
-            this.panelContent.addEventListener('click', (e) => {
-                const centerEl = e.target.closest('[data-mm-center]');
-                if (centerEl) {
-                    const center = COMMAND_CENTERS[parseInt(centerEl.getAttribute('data-mm-center'), 10)];
-                    if (center) {
-                        this.showCommandCenter(center);
-                    }
-                    return;
-                }
-
-                const syncEl = e.target.closest('[data-mm-sync-table]');
-                if (syncEl) {
-                    this.scrollToTableRow(syncEl.getAttribute('data-mm-sync-table'));
-                    return;
-                }
-
-                const backEl = e.target.closest('[data-mm-back-overview]');
-                if (backEl) {
-                    this.clearActiveMarker();
-                    this.openPanel(this.renderOverviewHtml());
-                }
-            });
-        }
+  
+bindPanelControls() {
+    if (this.btnClosePanel) {
+        this.btnClosePanel.addEventListener('click', () => this.closePanel());
     }
+
+    if (this.btnOpenPanel) {
+        this.btnOpenPanel.addEventListener('click', () => {
+            this.openPanel(this.renderOverviewHtml());
+        });
+    }
+
+    // Event delegation untuk tombol di panel kecamatan
+    if (this.panelContent) {
+        this.panelContent.addEventListener('click', (e) => {
+            const centerEl = e.target.closest('[data-mm-center]');
+
+            if (centerEl) {
+                const center = COMMAND_CENTERS[
+                    parseInt(centerEl.getAttribute('data-mm-center'), 10)
+                ];
+
+                if (center) {
+                    this.showCommandCenter(center);
+                }
+
+                return;
+            }
+
+            // Tombol detail pasangan calon
+            const detailPaslonEl = e.target.closest('[data-mm-detail-paslon]');
+
+            if (detailPaslonEl) {
+                const namaKecamatan = detailPaslonEl.dataset.mmDetailPaslon;
+                this.openPaslonModal(namaKecamatan);
+                return;
+            }
+
+            const syncEl = e.target.closest('[data-mm-sync-table]');
+
+            if (syncEl) {
+                this.scrollToTableRow(
+                    syncEl.getAttribute('data-mm-sync-table')
+                );
+                return;
+            }
+
+            const backEl = e.target.closest('[data-mm-back-overview]');
+
+            if (backEl) {
+                this.clearActiveMarker();
+                this.openPanel(this.renderOverviewHtml());
+            }
+        });
+    }
+
+    // Event untuk menutup modal
+    const modal = document.getElementById('modalDetailPaslon');
+    const btnClose = document.getElementById('btnCloseModalPaslon');
+
+    if (btnClose) {
+        btnClose.addEventListener('click', () => {
+            this.closePaslonModal();
+        });
+    }
+
+    if (modal) {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                this.closePaslonModal();
+            }
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            this.closePaslonModal();
+        }
+    });
+}
+
 
     setKicker(text) {
         if (this.panelKicker) {
@@ -460,8 +512,158 @@ class BogorMinimapController {
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
                 Sorot di Tabel Rekapitulasi
             </button>
+
+            <button type="button"
+        data-mm-detail-paslon="${this.escapeHtml(k.nama)}"
+        class="mt-3 inline-flex w-full items-center justify-center gap-2 h-10 rounded-lg bg-[#7B0E1E] text-white text-[12px] font-bold hover:bg-[#600B18] transition-all active:scale-[0.98] cursor-pointer">
+
+    <span class="material-symbols-outlined text-[17px]">
+        groups
+    </span>
+
+    Lihat Detail Paslon
+</button>
         `;
     }
+
+    escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[char]);
+}
+
+openPaslonModal(namaKecamatan) {
+    const modal = document.getElementById('modalDetailPaslon');
+    const content = document.getElementById('modalPaslonContent');
+    const title = document.getElementById('modalNamaKecamatan');
+
+    if (!modal || !content || !title) return;
+
+    title.textContent = `Kecamatan ${namaKecamatan}`;
+
+    if (!Array.isArray(this.paslonList) || this.paslonList.length === 0) {
+        content.innerHTML = `
+            <div class="py-10 text-center">
+                <p class="font-semibold text-gray-700">
+                    Data pasangan calon belum tersedia.
+                </p>
+                <p class="text-sm text-gray-500 mt-2">
+                    Silakan hubungi administrator.
+                </p>
+            </div>
+        `;
+    } else {
+        content.innerHTML = this.paslonList.map((paslon) => {
+            const escape = (value) => this.escapeHtml(value);
+            const foto = escape(paslon.photo_url || '');
+            const nomor = escape(paslon.ballot_number);
+            const bupati = escape(paslon.bupati_name);
+            const wakil = escape(paslon.vice_bupati_name);
+            const partai = escape(paslon.party_endorsements || '-');
+            const visi = escape(paslon.vision || '-');
+            const misi = escape(paslon.mission || '-');
+
+            return `
+                <article class="mb-5 overflow-hidden rounded-xl border border-gray-200 bg-white">
+
+                    <div class="flex items-center justify-between px-5 py-3 bg-gray-50 border-b">
+                        <h4 class="font-bold text-gray-900">
+                            Pasangan Calon Nomor Urut ${nomor}
+                        </h4>
+
+                        <span class="rounded-full bg-[#7B0E1E]/10 px-3 py-1 text-xs font-bold text-[#7B0E1E]">
+                            No. ${nomor}
+                        </span>
+                    </div>
+
+                    <div class="p-5">
+
+                        <div class="flex flex-col sm:flex-row items-center gap-5">
+
+                            <img
+                                src="${foto}"
+                                alt="Foto pasangan calon nomor ${nomor}"
+                                class="w-32 h-32 rounded-xl object-cover bg-gray-100"
+                                loading="lazy"
+                            >
+
+                            <div class="flex-1 text-center sm:text-left">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                    Calon Bupati
+                                </p>
+
+                                <h5 class="text-lg font-bold text-gray-900">
+                                    ${bupati}
+                                </h5>
+
+                                <p class="mt-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                    Calon Wakil Bupati
+                                </p>
+
+                                <h5 class="text-lg font-bold text-gray-900">
+                                    ${wakil}
+                                </h5>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-5 space-y-4 border-t pt-4">
+
+                            <div>
+                                <h6 class="text-sm font-bold text-[#7B0E1E]">
+                                    Partai Pengusung
+                                </h6>
+                                <p class="mt-1 text-sm text-gray-600 whitespace-pre-line">
+                                    ${partai}
+                                </p>
+                            </div>
+
+                            <div>
+                                <h6 class="text-sm font-bold text-[#7B0E1E]">
+                                    Visi
+                                </h6>
+                                <p class="mt-1 text-sm leading-relaxed text-gray-600 whitespace-pre-line">
+                                    ${visi}
+                                </p>
+                            </div>
+
+                            <div>
+                                <h6 class="text-sm font-bold text-[#7B0E1E]">
+                                    Misi
+                                </h6>
+                                <p class="mt-1 text-sm leading-relaxed text-gray-600 whitespace-pre-line">
+                                    ${misi}
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </article>
+            `;
+        }).join('');
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    document.body.style.overflow = 'hidden';
+}
+
+closePaslonModal() {
+    const modal = document.getElementById('modalDetailPaslon');
+
+    if (!modal) return;
+
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+
+    document.body.style.overflow = '';
+}
 
     renderCommandCenterHtml(c) {
         this.setKicker(c.kategori || 'Pusat Komando');

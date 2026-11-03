@@ -114,7 +114,26 @@ class LandingPageController extends Controller
             }
         }
 
-        return view('pages.landing', compact('stats', 'kecamatanList', 'mapConfig', 'electionSetting', 'candidates'));
+        $paslonList = $candidates->map(function (Candidate $candidate) {
+            return [
+                'ballot_number' => $candidate->ballot_number,
+                'bupati_name' => $candidate->bupati_name,
+                'vice_bupati_name' => $candidate->vice_bupati_name,
+                'photo_url' => $candidate->photo_url,
+                'vision' => $candidate->vision,
+                'mission' => $candidate->mission,
+                'party_endorsements' => $candidate->party_endorsements,
+            ];
+        })->values()->all();
+
+        return view('pages.landing', compact(
+            'stats',
+            'kecamatanList',
+            'mapConfig',
+            'electionSetting',
+            'candidates',
+            'paslonList'
+        ));
     }
 
     /**

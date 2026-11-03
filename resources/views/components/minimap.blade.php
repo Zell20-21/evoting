@@ -7,6 +7,7 @@
     'mapConfig' => null,
     'kecamatanList' => null,
     'stats' => null,
+    'paslonList' => null,
 ])
 
 @php
@@ -18,6 +19,7 @@
     $defaultLng = (float) ($config['defaultLng'] ?? config('map.default_lng', 106.8000));
     $defaultZoom = (int) ($config['defaultZoom'] ?? config('map.default_zoom', 10));
     $bounds = $config['bounds'] ?? config('map.bounds', [[-6.80, 106.45], [-6.30, 107.15]]);
+    $paslons = $paslonList ?? [];
 
     $mapConfigPayload = [
         'provider' => $provider,
@@ -84,6 +86,39 @@
 
     <!-- Map Viewport -->
     <div class="relative w-full h-96 md:h-[520px] min-h-[420px] bg-surface-container-high overflow-hidden" id="minimapViewport">
+        <!-- Modal Detail Paslon -->
+<div id="modalDetailPaslon"
+     class="hidden fixed inset-0 z-[9999] items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+
+    <div class="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white shadow-2xl">
+
+        <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white border-b">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-[#7B0E1E]">
+                    Pemilihan Kepala Daerah
+                </p>
+
+                <h3 class="text-xl font-bold text-gray-900">
+                    Daftar Pasangan Calon
+                </h3>
+
+                <p id="modalNamaKecamatan" class="text-sm text-gray-500 mt-1"></p>
+            </div>
+
+            <button type="button"
+                    id="btnCloseModalPaslon"
+                    class="w-9 h-9 rounded-full hover:bg-gray-100 text-gray-600"
+                    aria-label="Tutup modal">
+                ✕
+            </button>
+        </div>
+
+        <div id="modalPaslonContent" class="p-6">
+            <!-- Konten paslon diisi JavaScript -->
+        </div>
+
+    </div>
+</div>
         <!-- Leaflet Mount Target -->
         <div id="bogor-minimap"
              class="w-full h-full z-0"
@@ -100,7 +135,8 @@
              data-bound-west="{{ $bounds[0][1] ?? 106.45 }}"
              data-bound-north="{{ $bounds[1][0] ?? -6.30 }}"
              data-bound-east="{{ $bounds[1][1] ?? 107.15 }}"
-             data-scroll-wheel-zoom="false">
+             data-scroll-wheel-zoom="false"
+             data-paslon="{{ json_encode($paslons) }}">
         </div>
 
         <!-- Detail Info Panel -->
