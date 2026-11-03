@@ -7,10 +7,10 @@
 
     <title>{{ $title ?? 'Super Admin Console | E-Voting Kabupaten Bogor' }}</title>
 
-    <!-- Typography: Plus Jakarta Sans & JetBrains Mono -->
+    <!-- Typography: single sans family for the admin console -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('images/logo-diskominfo.png') }}">
@@ -98,17 +98,18 @@
         }
 
         /* Tooltip when sidebar is collapsed on desktop */
+        .sidebar-tooltip {
+            display: none;
+        }
+
         @media (min-width: 1024px) {
-            .sidebar-tooltip {
-                display: none;
-            }
             html.sidebar-collapsed .group:hover .sidebar-tooltip {
                 display: block;
             }
         }
     </style>
 </head>
-<body class="admin-canvas min-h-full font-sans text-slate-800 antialiased selection:bg-brand-600 selection:text-white">
+<body class="admin-canvas min-h-full font-sans text-console-ink antialiased selection:bg-console-maroon selection:text-white">
 
     @php
         $navSections = [
@@ -174,17 +175,17 @@
            class="admin-sidebar-surface fixed inset-y-0 left-0 z-50 flex -translate-x-full flex-col text-slate-200 shadow-2xl md:translate-x-0 lg:translate-x-0">
 
         <!-- Brand Header -->
-        <div class="sidebar-brand-wrapper flex h-16 shrink-0 items-center justify-between border-b border-white/[0.08] px-4">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 overflow-hidden focus:outline-none">
-                <div class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/30 bg-white/95 p-1.5 shadow-sm">
+        <div class="sidebar-brand-wrapper flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-4">
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-gold">
+                <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white p-1.5">
                     <img src="{{ asset('images/logo-diskominfo.png') }}"
                          alt="Logo Kabupaten Bogor"
                          class="size-full object-contain">
                 </div>
                 <div class="sidebar-brand-text flex flex-col transition-opacity duration-150">
                     <span class="text-[14px] leading-tight font-bold tracking-tight text-white">E-Voting Bogor</span>
-                    <span class="mt-0.5 inline-flex items-center gap-1 text-[10.5px] font-semibold tracking-wider text-amber-400 uppercase">
-                        <span class="size-1.5 rounded-full bg-amber-400"></span>
+                    <span class="mt-0.5 inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.12em] text-console-gold uppercase">
+                        <span class="size-1.5 rounded-full bg-console-gold" aria-hidden="true"></span>
                         Super Admin
                     </span>
                 </div>
@@ -194,7 +195,7 @@
             <button type="button"
                     id="mobileSidebarCloseBtn"
                     aria-label="Tutup menu navigasi"
-                    class="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 lg:hidden">
+                    class="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-gold lg:hidden">
                 <x-admin.icon name="close" class="size-4" />
             </button>
         </div>
@@ -204,10 +205,9 @@
             @foreach ($navSections as $heading => $items)
                 <div class="space-y-1">
                     <div class="sidebar-section-heading flex items-center gap-2 px-3 pb-1.5">
-                        <span class="text-[10.5px] font-bold tracking-[0.14em] text-slate-400/80 uppercase">
+                        <span class="text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">
                             {{ $heading }}
                         </span>
-                        <span class="h-px flex-1 bg-white/[0.06]"></span>
                     </div>
 
                     @foreach ($items as $item)
@@ -229,7 +229,7 @@
         </nav>
 
         <!-- Authenticated User Profile & Logout Footer -->
-        <div class=" shrink-0 border-t border-white/[0.08] bg-black/20 p-3">
+        <div class="shrink-0 border-t border-white/10 p-3">
             @php
                 $adminUser = auth()->user();
                 $adminName = $adminUser?->name ?? 'Super Administrator';
@@ -237,8 +237,8 @@
                 $initials = strtoupper(substr($adminName, 0, 2));
             @endphp
 
-            <div class="sidebar-user-card mb-2 flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.04] p-2.5">
-                <div class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-amber-400/30 bg-gradient-to-br from-brand-600 to-brand-900 text-xs font-bold text-amber-200 shadow-inner">
+            <div class="sidebar-user-card mb-2 flex items-center gap-3 rounded-xl bg-white/5 p-2.5">
+                <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-console-maroon text-xs font-bold text-white">
                     {{ $initials }}
                 </div>
                 <div class="sidebar-user-details min-w-0 flex-1 transition-opacity duration-150">
@@ -251,10 +251,10 @@
                 @csrf
                 <button type="submit"
                         id="adminLogoutBtn"
-                        class="sidebar-logout-btn group relative flex h-9 w-full items-center gap-2.5 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 text-[12.5px] font-semibold text-rose-200 transition-colors hover:border-rose-400/40 hover:bg-rose-500/20 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
-                    <x-admin.icon name="logout" class="size-4 text-rose-300 transition-colors group-hover:text-white" />
+                        class="sidebar-logout-btn group relative flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-[12.5px] font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-gold">
+                    <x-admin.icon name="logout" class="size-4 text-slate-400 transition-colors group-hover:text-white" />
                     <span class="sidebar-label truncate">Keluar Konsol</span>
-                    <span class="sidebar-tooltip pointer-events-none absolute left-full z-50 ml-3 rounded-lg border border-white/10 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white shadow-xl">
+                    <span class="sidebar-tooltip pointer-events-none absolute left-full z-50 ml-3 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white shadow-xl">
                         Keluar Sesi
                     </span>
                 </button>
@@ -266,14 +266,14 @@
     <div id="admin-main-wrapper" class="flex min-h-screen flex-col">
 
         <!-- Sticky Top Header Bar -->
-        <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/90 bg-white/95 px-4 shadow-admin-xs backdrop-blur-md sm:px-6 lg:px-8">
+        <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/90 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8 shadow-xs">
             <div class="flex items-center gap-3">
                 <!-- Mobile Drawer Toggle Button -->
                 <button type="button"
                         id="mobileSidebarToggleBtn"
                         aria-label="Buka menu navigasi"
                         aria-controls="admin-sidebar"
-                        class="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 lg:hidden">
+                        class="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 lg:hidden shadow-xs">
                     <x-admin.icon name="menu" class="size-[18px]" />
                 </button>
 
@@ -284,7 +284,7 @@
                         aria-controls="admin-sidebar"
                         aria-expanded="true"
                         title="Ciutkan / Bentangkan Sidebar"
-                        class="hidden size-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50/70 text-slate-600 shadow-2xs transition-all hover:border-brand-200 hover:bg-brand-50/60 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 lg:inline-flex">
+                        class="hidden size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 lg:inline-flex shadow-xs">
                     <span id="sidebarToggleIcon" class="inline-flex transition-transform duration-200">
                         <x-admin.icon name="chevron-double-left" class="size-4" />
                     </span>
@@ -294,30 +294,43 @@
 
                 <!-- Breadcrumb Context -->
                 <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[13px]">
-                    <span class="hidden items-center gap-1.5 font-medium text-slate-500 sm:inline-flex">
-                        <x-admin.icon name="shield-check" class="size-4 text-brand-700" />
+                    <span class="hidden items-center gap-1.5 font-bold text-slate-800 sm:inline-flex">
+                        <x-admin.icon name="shield-check" class="size-4 text-brand-600" />
                         Konsol Admin
                     </span>
                     <span class="hidden text-slate-300 sm:inline" aria-hidden="true">/</span>
-                    <span class="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 font-semibold text-slate-900">
-                        @yield('breadcrumb', 'Dashboard Overview')
+                    <span class="flex flex-col leading-tight sm:hidden">
+                        <span class="text-[10px] font-bold tracking-[0.06em] text-slate-800">Konsol Admin</span>
+                        <span class="mt-0.5 text-[9px] font-bold tracking-[0.08em] text-slate-500 uppercase">
+                            @yield('breadcrumb', 'RINGKASAN EKSEKUTIF')
+                        </span>
+                    </span>
+                    <span class="hidden items-center text-[11px] font-bold tracking-[0.08em] text-slate-500 uppercase sm:inline-flex">
+                        @yield('breadcrumb', 'RINGKASAN EKSEKUTIF')
                     </span>
                 </nav>
             </div>
 
+            <!-- Capsule Search Stub (Cork Modern Dark Menu style) -->
+            <div class="hidden xl:flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/90 px-3.5 py-1.5 text-xs text-slate-500 w-72 shadow-2xs">
+                <x-admin.icon name="search" class="size-3.5 text-slate-400" />
+                <span class="flex-1 truncate text-slate-500">Pencarian cepat...</span>
+                <kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 shadow-xs">Ctrl + /</kbd>
+            </div>
+
             <!-- Right Header Telemetry & Public Portal Link -->
-            <div class="flex items-center gap-2.5">
-                <div class="hidden items-center gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-1 text-[11.5px] font-semibold text-emerald-800 md:inline-flex">
+            <div class="flex items-center gap-3">
+                <div class="hidden items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-[11px] font-bold tracking-[0.04em] text-emerald-800 uppercase md:inline-flex shadow-xs">
                     <span class="relative flex size-2">
-                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75 motion-safe:animate-ping"></span>
                         <span class="relative inline-flex size-2 rounded-full bg-emerald-600"></span>
                     </span>
-                    Server KPUD Aktif
+                    Server KPUD aktif
                 </div>
 
                 <a href="{{ route('landing') }}"
-                   class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-slate-700 shadow-2xs transition-all hover:border-brand-200 hover:bg-brand-50/50 hover:text-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
-                    <x-admin.icon name="globe" class="size-3.5 text-brand-700" />
+                   class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 shadow-xs">
+                    <x-admin.icon name="globe" class="size-3.5 text-brand-600" />
                     <span>Portal Publik</span>
                 </a>
             </div>
@@ -348,15 +361,15 @@
         </main>
 
         <!-- Footer -->
-        <footer class="mt-auto border-t border-slate-200/80 bg-white/80 px-4 py-4 backdrop-blur-xs sm:px-6 lg:px-8">
-            <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-xs text-slate-500 sm:flex-row">
-                <p class="font-medium text-slate-600">&copy; {{ date('Y') }} Pemerintah Kabupaten Bogor &bull; Komisi Pemilihan Umum Daerah</p>
-                <p class="flex items-center gap-2 font-medium text-slate-500">
-                    <span class="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                        <x-admin.icon name="lock" class="size-3 text-emerald-600" />
-                        Terenkripsi AES-256 / Bcrypt
+        <footer class="mt-auto border-t border-console-border bg-white px-4 py-4 sm:px-6 lg:px-8">
+            <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-xs text-console-label sm:flex-row">
+                <p class="font-medium">&copy; {{ date('Y') }} Pemerintah Kabupaten Bogor &bull; Komisi Pemilihan Umum Daerah</p>
+                <p class="flex items-center gap-3">
+                    <span class="inline-flex items-center gap-1.5 rounded-md border border-emerald-700 bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold text-white">
+                        <x-admin.icon name="lock" class="size-3 text-emerald-200" />
+                        AES-256 / Bcrypt
                     </span>
-                    <span>Konsol Eksekutif v2.0</span>
+                    <span class="text-console-label">Konsol Eksekutif v2.0</span>
                 </p>
             </div>
         </footer>
