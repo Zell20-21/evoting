@@ -48,6 +48,13 @@
 
         <!-- Actions -->
         <div class="flex items-center gap-2.5 shrink-0">
+            <a href="{{ route('voting-booth.index') }}"
+               class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-brand-900 text-white hover:bg-brand-950 font-bold text-[13px] whitespace-nowrap transition-all shadow-sm active:scale-[0.98]">
+                <svg class="w-3.5 h-3.5 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+                <span>Bilik Suara</span>
+            </a>
             <a href="#login-petugas" class="hidden xl:inline-flex items-center justify-center font-medium text-[13px] text-on-surface-variant hover:text-primary px-3 py-1.5 rounded transition-colors">Login Petugas</a>
             @auth
                 <a href="{{ route('admin.dashboard') }}"

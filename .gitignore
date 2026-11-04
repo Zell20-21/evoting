@@ -13,6 +13,8 @@
 /.mcp.json
 /.nova
 /.phpunit.cache
+.mode-tim/
+.kilo/
 /.vscode
 /.zed
 /auth.json

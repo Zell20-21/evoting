@@ -80,20 +80,25 @@
                             <div class="flex items-start gap-3">
                                 <div>
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="text-[15px] font-bold text-on-surface">Terdaftar – Hak Suara Aktif</span>
+                                        <span class="text-[15px] font-bold text-on-surface">Terdaftar – Hak Suara Aktif (Kuota: 1)</span>
                                         <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-primary">
                                             <span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
                                             BELUM MEMILIH
                                         </span>
                                     </div>
-                                    <p class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
+                                    <p id="statusDescBelum" class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
                                         NIK valid terdata pada DPT Kecamatan Cibinong, TPS 014. Hak suara Anda belum digunakan.
                                     </p>
                                 </div>
                             </div>
-                            <a href="#cara-memilih" class="inline-flex items-center gap-1 text-[13px] font-semibold text-primary whitespace-nowrap shrink-0 hover:underline">
-                                <span>Buka Panduan Bilik</span>
-                            </a>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <a id="btnDirectBilik" href="{{ route('voting-booth.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-brand-900 text-white font-bold text-[13px] hover:bg-brand-950 transition-colors shadow-sm">
+                                    <span>Masuk Bilik Suara</span> →
+                                </a>
+                                <a href="#cara-memilih" class="hidden sm:inline-flex items-center gap-1 text-[13px] font-semibold text-primary whitespace-nowrap hover:underline">
+                                    <span>Buka Panduan Bilik</span>
+                                </a>
+                            </div>
                         </div>
 
                         <!-- State 2: Sudah Memilih -->
@@ -107,7 +112,7 @@
                                             TERVERIFIKASI
                                         </span>
                                     </div>
-                                    <p class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
+                                    <p id="statusDescSudah" class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
                                         Hak suara Anda sudah digunakan dan tercatat pada pukul 09.42 WIB. Terima kasih atas partisipasi Anda.
                                     </p>
                                 </div>
@@ -154,9 +159,9 @@
                                     </p>
                                 </div>
                             </div>
-                            <button type="button" class="inline-flex items-center justify-center h-9 px-4 rounded bg-primary-container text-on-primary text-[13px] font-semibold whitespace-nowrap shrink-0 hover:bg-primary transition-colors cursor-pointer">
+                            <a href="{{ route('voting-booth.index') }}" class="inline-flex items-center justify-center h-9 px-4 rounded bg-primary-container text-on-primary text-[13px] font-semibold whitespace-nowrap shrink-0 hover:bg-primary transition-colors cursor-pointer">
                                 Masuk Bilik Digital
-                            </button>
+                            </a>
                         </div>
                     </div>
                 </div>

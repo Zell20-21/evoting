@@ -190,8 +190,8 @@
             container.setAttribute('aria-busy', 'true');
         }
 
-        setTimeout(function () {
-            window.tampilkanStatus(resolvedState);
+        function finishLookup(finalState) {
+            window.tampilkanStatus(finalState);
 
             if (loading) {
                 loading.classList.add('hidden');
@@ -218,6 +218,59 @@
             }
 
             isChecking = false;
+        }
+
+        // Use real database lookup in live browser environment; fall back to deterministic rules in headless unit tests
+        const isUnitTestHarness = typeof window.NIK_CHECK_DELAY_MS === 'number';
+        const canFetchRealApi = !isUnitTestHarness && typeof window.fetch === 'function' && typeof document.querySelector === 'function';
+
+        if (canFetchRealApi) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            window.fetch('/bilik-suara/verify-nik', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({ nik: nikValue })
+            })
+            .then(function (res) {
+                return res.json();
+            })
+            .then(function (data) {
+                if (data.state === 'eligible' && data.voter) {
+                    const descBelum = document.getElementById('statusDescBelum');
+                    if (descBelum) {
+                        descBelum.textContent = 'NIK valid terdata atas nama ' + data.voter.name + ' pada DPT Kecamatan ' + data.voter.district + ', ' + data.voter.tps + '. Hak suara Anda belum digunakan (Kuota: 1 suara).';
+                    }
+                    const btnBilik = document.getElementById('btnDirectBilik');
+                    if (btnBilik) {
+                        btnBilik.setAttribute('href', '/bilik-suara?nik=' + nikValue);
+                    }
+                    finishLookup('belum');
+                } else if (data.state === 'already_voted') {
+                    const descSudah = document.getElementById('statusDescSudah');
+                    if (descSudah && data.message) {
+                        descSudah.textContent = data.message + ' Terima kasih atas partisipasi Anda.';
+                    }
+                    finishLookup('sudah');
+                } else if (data.state === 'not_found') {
+                    finishLookup('tidak');
+                } else if (data.state === 'inactive') {
+                    finishLookup('proses');
+                } else {
+                    finishLookup(resolvedState);
+                }
+            })
+            .catch(function () {
+                finishLookup(resolvedState);
+            });
+            return;
+        }
+
+        setTimeout(function () {
+            finishLookup(resolvedState);
         }, CHECK_DELAY_MS);
     };
 

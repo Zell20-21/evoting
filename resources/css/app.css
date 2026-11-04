@@ -716,6 +716,21 @@ section[id] {
  * Additive only ; landing tokens above stay untouched.
  * ----------------------------------------------------------------- */
 @theme {
+    /* Application shell palette for the executive console */
+    --color-console-bg: #EEF1F5;
+    --color-console-ink: #0F172A;
+    --color-console-body: #475569;
+    --color-console-label: #64748B;
+    --color-console-border: #E2E8F0;
+    --color-console-sidebar: #101418;
+    --color-console-maroon: #7A1C2B;
+    --color-console-maroon-hover: #5E1521;
+    --color-console-gold: #C9A227;
+    --color-console-blue: #2563EB;
+    --color-console-green: #059669;
+    --color-console-purple: #7C3AED;
+    --color-console-orange: #EA580C;
+
     /* Brand maroon scale (600/800 keep the official #7B0E1E / #56000F) */
     --color-brand-25: #FFF7F8;
     --color-brand-50: #FDECEE;
@@ -730,54 +745,67 @@ section[id] {
     --color-brand-900: #42000B;
     --color-brand-950: #2B0007;
 
+    /* Cork Modern Dark Menu Palette & Tokens */
+    --color-cork-canvas: #060818;
+    --color-cork-sidebar: #0e1726;
+    --color-cork-card: #1b1d25;
+    --color-cork-input: #0e1726;
+    --color-cork-dropdown: #22242f;
+    --color-cork-active: #3d1863;
+    --color-cork-hover: #1b2e4b;
+    --color-cork-border: #1b2e4b;
+
+    --color-cork-text-primary: #ffffff;
+    --color-cork-text-secondary: #888ea8;
+    --color-cork-text-muted: #6c6e78;
+    --color-cork-text-nav: #abacb2;
+    --color-cork-text-active: #f2eafa;
+
+    --color-cork-blue: #3d5df3;
+    --color-cork-blue-fill: #3754db;
+    --color-cork-success: #4dc187;
+    --color-cork-success-bg: #0c272b;
+    --color-cork-warning: #eab764;
+    --color-cork-warning-bg: #2a2415;
+    --color-cork-danger: #db4049;
+
     /* Multi-layered architectural shadows for crisp card contrast */
-    --shadow-admin-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
-    --shadow-admin-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.07), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
-    --shadow-admin-md: 0 6px 14px -3px rgba(15, 23, 42, 0.08), 0 16px 32px -6px rgba(15, 23, 42, 0.07);
+    --shadow-admin-xs: 0 1px 3px 0 rgba(15, 23, 42, 0.07), 0 1px 2px -1px rgba(15, 23, 42, 0.05);
+    --shadow-admin-sm: 0 2px 6px 0 rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+    --shadow-admin-md: 0 6px 16px -3px rgba(15, 23, 42, 0.10), 0 16px 32px -6px rgba(15, 23, 42, 0.08);
+    --shadow-console-card: 0 2px 4px 0 rgba(15, 23, 42, 0.05), 0 10px 24px -10px rgba(15, 23, 42, 0.12);
 }
 
 /* ==========================================================================
-   ADMIN CONSOLE DESIGN SYSTEM (High-Craft Institutional Command Center)
+   ADMIN CONSOLE DESIGN SYSTEM (Cork Modern Dark Menu System)
    ========================================================================== */
 
 .admin-canvas {
-    background-color: #EEF2F6;
-    background-image:
-        radial-gradient(1100px 420px at 15% 0%, rgba(123, 14, 30, 0.045), transparent 70%),
-        radial-gradient(900px 380px at 88% 0%, rgba(30, 41, 59, 0.045), transparent 70%);
+    background-color: #F1F4F8;
 }
 
 .admin-sidebar-surface {
-    background: linear-gradient(180deg, #0D121D 0%, #121827 60%, #151C2C 100%);
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    background: #0E1726;
+    border-right: 1px solid #1B2E4B;
 }
 
-.admin-command-banner {
-    background: linear-gradient(135deg, #0F1523 0%, #1D1422 52%, #4A0B19 100%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow:
-        0 10px 25px -5px rgba(15, 23, 42, 0.16),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
-}
-
-/* Dark Obsidian Executive Sidebar Navigation Link */
+/* Solid application sidebar navigation link */
 .admin-nav-link {
     position: relative;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    height: 2.625rem;
-    padding: 0 0.85rem;
+    height: 2.875rem;
+    padding: 0 0.875rem;
     border-radius: 0.625rem;
     font-size: 13px;
     font-weight: 500;
-    color: #94A3B8;
+    color: #ABACB2;
     border: 1px solid transparent;
     transition:
-        background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
-        color 150ms cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 150ms ease,
+        color 150ms ease,
+        box-shadow 150ms ease,
         transform 140ms ease;
 }
 
@@ -785,46 +813,43 @@ section[id] {
     transform: scale(0.99);
 }
 
-.admin-nav-link.is-active::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: -0.75rem;
-    width: 3.5px;
-    height: 1.35rem;
-    transform: translateY(-50%);
-    border-radius: 0 4px 4px 0;
-    background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
-}
-
 .admin-nav-link:hover {
-    background-color: rgba(255, 255, 255, 0.06);
-    color: #F8FAFC;
-    border-color: rgba(255, 255, 255, 0.06);
+    background-color: #1B2E4B;
+    color: #FFFFFF;
 }
 
 .admin-nav-link.is-active {
-    background: linear-gradient(135deg, #881327 0%, #5E0917 100%);
+    background: #7B0E1E;
     color: #FFFFFF;
     font-weight: 600;
-    border-color: rgba(251, 191, 36, 0.28);
-    box-shadow:
-        0 4px 14px -2px rgba(123, 14, 30, 0.5),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+    box-shadow: 0 4px 14px -4px rgba(123, 14, 30, 0.7);
+}
+
+.admin-nav-link.is-active:hover {
+    background: #6A0A19;
+    color: #FFFFFF;
 }
 
 .admin-nav-icon {
-    color: #64748B;
+    color: #888EA8;
     transition: color 140ms ease;
 }
 
 .admin-nav-link:hover .admin-nav-icon {
-    color: #E2E8F0;
+    color: #FFFFFF;
 }
 
 .admin-nav-link.is-active .admin-nav-icon {
-    color: #FDE68A;
+    color: #C9A227;
+}
+
+/* Shared dark command banner used by other admin modules */
+.admin-command-banner {
+    background: linear-gradient(135deg, #0F1523 0%, #1D1422 52%, #4A0B19 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+        0 10px 25px -5px rgba(15, 23, 42, 0.16),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
 }
 
 /* Structured Admin Data Table */

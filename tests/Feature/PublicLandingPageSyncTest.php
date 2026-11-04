@@ -119,7 +119,7 @@ class PublicLandingPageSyncTest extends TestCase
 
         $response = $this->get(route('landing'));
         $response->assertStatus(200);
-        $response->assertSee('Menunggu Publikasi Resmi');
+        $response->assertSee('Menunggu publikasi resmi');
         $response->assertDontSee('999.999 Suara');
     }
 
