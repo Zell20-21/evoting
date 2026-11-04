@@ -33,9 +33,9 @@ class VillageSeeder extends Seeder
                 'Desa Tajur', 'Desa Tangkil', 'Desa Tarikolot', 'Kelurahan Karang Asem Barat', 'Kelurahan Puspanegara',
             ],
             'Sukaraja' => [
-                'Desa Sukaraja', 'Desa Cadas Ngampar', 'Desa Cikeas', 'Desa Cibanon',
+                'Desa Sukaraja', 'Desa Cadas Ngampar', 'Desa Cijujung', 'Desa Cikeas', 'Desa Cibanon',
                 'Desa Cilebut Barat', 'Desa Cilebut Timur', 'Desa Cimandala', 'Desa Gunung Geulis',
-                'Desa Nagrak', 'Desa Pasir Jambu', 'Desa Pasirlaja', 'Desa Sukatani', 'Kelurahan Ciparigi',
+                'Desa Nagrak', 'Desa Pasir Jambu', 'Desa Pasirlaja', 'Desa Sukatani',
             ],
             'Babakan Madang' => [
                 'Desa Babakan Madang', 'Desa Bojong Koneng', 'Desa Cijayanti', 'Desa Cipambuan',
@@ -195,7 +195,7 @@ class VillageSeeder extends Seeder
             ],
             'Rancabungur' => [
                 'Desa Rancabungur', 'Desa Bantarjaya', 'Desa Bantarsari', 'Desa Candali',
-                'Desa Mekarsari', 'Desa Pasirgaok', 'Desa Pasir Jambu',
+                'Desa Mekarsari', 'Desa Pasirgaok', 'Desa Cimulang',
             ],
             'Leuwisadeng' => [
                 'Desa Leuwisadeng', 'Desa Babakan Sadeng', 'Desa Kalong I', 'Desa Kalong II',

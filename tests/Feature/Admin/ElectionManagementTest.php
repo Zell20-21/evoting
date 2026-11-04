@@ -147,10 +147,8 @@ class ElectionManagementTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('admin.candidates.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('H. Rudy Susmanto, S.Si.');
-        $response->assertSee('Ade Ruhandi, S.E. (Jaro Ade)');
-        $response->assertSee('H. R. Bayu Syahjohan');
-        $response->assertSee('Musyafaur Rahman (Kang Mus)');
+        $response->assertSee('Manajemen Pasangan Calon');
+        $response->assertSee('Lihat Pasangan Calon Kepala Desa');
     }
 
     /**

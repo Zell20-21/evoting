@@ -67,6 +67,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/phases', [ElectionPhaseController::class, 'update'])->name('phases.update');
 
         // Module 2: Candidate Management (CRUD)
+        Route::get('candidates/village/{village}', [CandidateController::class, 'villageCandidates'])->name('candidates.village');
         Route::resource('candidates', CandidateController::class)->except(['show']);
 
         // Module 3: Regional & TPS Data Governance
