@@ -1639,7 +1639,7 @@ bindPanelControls() {
         this.clearVillageMarkers();
         this.resetPolygonStyles();
         this.clearActiveMarker();
-        this.openPanel(this.renderOverviewHtml());
+        this.closePanel();
         this.map.fitBounds(b, { padding: [24, 24], maxZoom: 11 });
     }
 

@@ -19,11 +19,17 @@ class VotingAndVillageSecurityTest extends TestCase
     use RefreshDatabase;
 
     protected District $district;
+
     protected Village $villageA;
+
     protected Village $villageB;
+
     protected Candidate $candidateA1;
+
     protected Candidate $candidateA2;
+
     protected Candidate $candidateB1;
+
     protected Voter $voterA;
 
     protected function setUp(): void
@@ -369,4 +375,3 @@ class VotingAndVillageSecurityTest extends TestCase
         $response->assertStatus(429);
     }
 }
-

@@ -81,9 +81,9 @@ class AdminDashboardController extends Controller
                             $vq->orderBy('name')->with([
                                 'candidates' => function ($cq) {
                                     $cq->ordered();
-                                }
+                                },
                             ]);
-                        }
+                        },
                     ])
                     ->orderBy('name')
                     ->get();
@@ -113,7 +113,7 @@ class AdminDashboardController extends Controller
                                     'nomor' => (int) $c->ballot_number,
                                     'kades' => $c->kades_name ?: $c->bupati_name,
                                     'wakades' => $c->wakades_name ?: $c->vice_bupati_name,
-                                    'foto' => $c->photo_url ?: ('/images/candidates/paslon-' . $c->ballot_number . '.svg'),
+                                    'foto' => $c->photo_url ?: ('/images/candidates/paslon-'.$c->ballot_number.'.svg'),
                                     'suara' => $cVotes,
                                     'suara_formatted' => number_format($cVotes, 0, ',', '.'),
                                     'persentase' => $pct,

@@ -59,6 +59,13 @@
 
             <!-- Legend Pills -->
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-on-surface-variant" aria-label="Legenda Peta Partisipasi">
+                <button type="button"
+                        id="btnResetBogorBounds"
+                        title="Tampilkan Seluruh Wilayah (40 Kec)"
+                        class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[12px] font-semibold hover:bg-surface-container hover:text-primary transition-all active:scale-95 cursor-pointer shadow-xs">
+                    <span class="material-symbols-outlined text-[15px]">refresh</span>
+                    <span>Reset</span>
+                </button>
                 <span class="font-semibold text-on-surface">Partisipasi:</span>
                 <span class="inline-flex items-center gap-1.5">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#7B0E1E] shrink-0"></span>
@@ -222,22 +229,13 @@
                     <span class="material-symbols-outlined text-[15px]">holiday_village</span>
                     <span>Tampilkan Semua Desa (438 Desa)</span>
                 </button>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button"
-                            id="btnFocusCibinong"
-                            title="Fokus ke Pusat Pemerintahan Tegar Beriman di Cibinong"
-                            class="w-full inline-flex items-center justify-center gap-1.5 min-h-9 h-auto py-1.5 rounded-lg bg-primary-container text-on-primary text-[11px] font-bold shadow-sm hover:bg-primary transition-all active:scale-[0.98] cursor-pointer">
-                        <span class="material-symbols-outlined text-[14px] text-secondary-fixed">account_balance</span>
-                        <span>Pusat Tegar Beriman</span>
-                    </button>
-                    <button type="button"
-                            id="btnResetBogorBounds"
-                            title="Tampilkan Seluruh Wilayah Kabupaten Bogor"
-                            class="w-full inline-flex items-center justify-center gap-1.5 min-h-9 h-auto py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[11px] font-semibold hover:bg-surface-container transition-all active:scale-[0.98] cursor-pointer">
-                        <span class="material-symbols-outlined text-[14px]">crop_free</span>
-                        <span>Seluruh Wilayah (40 Kec)</span>
-                    </button>
-                </div>
+                <button type="button"
+                        id="btnFocusCibinong"
+                        title="Fokus ke Pusat Pemerintahan Tegar Beriman di Cibinong"
+                        class="w-full inline-flex items-center justify-center gap-1.5 min-h-9 h-auto py-1.5 rounded-lg bg-primary-container text-on-primary text-[11px] font-bold shadow-sm hover:bg-primary transition-all active:scale-[0.98] cursor-pointer">
+                    <span class="material-symbols-outlined text-[14px] text-secondary-fixed">account_balance</span>
+                    <span>Pusat Tegar Beriman</span>
+                </button>
             </div>
         </aside>
 

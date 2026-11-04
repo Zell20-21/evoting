@@ -42,7 +42,7 @@ class VotingController extends Controller
             return response()->json([
                 'success' => false,
                 'status' => 'sudah_memilih',
-                'message' => 'Hak suara untuk NIK ini sudah digunakan pada ' . ($voter->voted_at ? $voter->voted_at->format('H.i \W\I\B') : 'pemungutan suara') . '. Terima kasih atas partisipasi Anda.',
+                'message' => 'Hak suara untuk NIK ini sudah digunakan pada '.($voter->voted_at ? $voter->voted_at->format('H.i \W\I\B') : 'pemungutan suara').'. Terima kasih atas partisipasi Anda.',
                 'voted_at' => $voter->voted_at?->toIso8601String(),
                 'voter' => [
                     'masked_nik' => $voter->masked_nik,
@@ -179,7 +179,7 @@ class VotingController extends Controller
                 }
 
                 // Cryptographic tamper-evident receipt hash
-                $ballotHash = hash('sha256', Str::uuid()->toString() . '|' . microtime(true) . '|' . $candidate->id);
+                $ballotHash = hash('sha256', Str::uuid()->toString().'|'.microtime(true).'|'.$candidate->id);
 
                 // 1. Record anonymous vote
                 $vote = Vote::create([
@@ -245,7 +245,7 @@ class VotingController extends Controller
 
                 return [
                     'ballot_hash' => $ballotHash,
-                    'voted_at' => now()->format('d/m/Y H:i:s') . ' WIB',
+                    'voted_at' => now()->format('d/m/Y H:i:s').' WIB',
                     'village' => $voter->village?->name ?? 'Kabupaten Bogor',
                     'district' => $voter->district?->name ?? 'Kabupaten Bogor',
                     'tps' => $voter->pollingStation?->tps_code ?? 'TPS Terdaftar',
@@ -385,4 +385,3 @@ class VotingController extends Controller
         ]);
     }
 }
-

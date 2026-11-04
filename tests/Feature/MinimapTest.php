@@ -161,6 +161,7 @@ class MinimapTest extends TestCase
         $response->assertSee('id="btnResetBogorBounds"', false);
         $response->assertSee('Pusat Tegar Beriman');
         $response->assertSee('Seluruh Wilayah');
+        $response->assertSee('Reset');
     }
 
     /**

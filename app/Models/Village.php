@@ -89,4 +89,3 @@ class Village extends Model
         );
     }
 }
-
