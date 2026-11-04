@@ -87,15 +87,6 @@
             'badge' => 'UU PDP patuh',
             'route' => 'admin.voters.index',
         ],
-        [
-            'title' => 'Rekapitulasi Suara',
-            'cta' => 'Buka Rekapitulasi',
-            'description' => 'Penghitungan berjenjang TPS dan kecamatan, serta kendali publikasi hasil.',
-            'icon' => 'chart-bar',
-            'tone' => 'purple',
-            'badge' => $metrics['tabulation_status'],
-            'route' => 'admin.tabulation.index',
-        ],
     ];
 
     $moduleTones = [
@@ -437,15 +428,6 @@
         <x-admin.card
             title="Ringkasan Perolehan Suara Pasangan Calon"
             subtitle="Pantauan suara masuk terstruktur: Tingkat Kabupaten (Bupati) dan Pilkades per Kecamatan &amp; Desa.">
-            <x-slot:actions>
-                <div class="flex items-center gap-2">
-                    <a href="{{ route('admin.tabulation.index') }}"
-                       class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-slate-700 shadow-2xs transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-800">
-                        Buka Panel Tabulasi
-                        <x-admin.icon name="arrow-right" class="size-3.5" />
-                    </a>
-                </div>
-            </x-slot:actions>
 
             <!-- Mode Switcher Tabs -->
             <div class="mb-5 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3.5">

@@ -122,7 +122,6 @@ class ChallengerPhase3VisualAndDomContractTest extends TestCase
             route('admin.candidates.index') => 'Manajemen Kandidat',
             route('admin.regions.index') => 'Wilayah &amp; TPS',
             route('admin.voters.index') => 'DPT &amp; Pemilih',
-            route('admin.tabulation.index') => 'Rekapitulasi Suara',
         ];
         foreach ($modules as $url => $label) {
             $link = $xpath->query("//aside[@id='admin-sidebar']//nav//a[@href='{$url}']");
@@ -169,7 +168,7 @@ class ChallengerPhase3VisualAndDomContractTest extends TestCase
         $this->assertEquals(1, $moduleGrid->count(), 'Dashboard must feature one 3-up module grid container.');
 
         $moduleCtas = $xpath->query("//main//div[contains(@class, 'xl:grid-cols-3')]//a[contains(@class, 'text-brand-700')]");
-        $this->assertEquals(5, $moduleCtas->count(), 'All 5 module cards must expose a text CTA link.');
+        $this->assertEquals(4, $moduleCtas->count(), 'All 4 module cards must expose a text CTA link.');
     }
 
     /**

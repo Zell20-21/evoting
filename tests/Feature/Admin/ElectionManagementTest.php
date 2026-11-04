@@ -44,7 +44,6 @@ class ElectionManagementTest extends TestCase
             route('admin.candidates.create'),
             route('admin.regions.index'),
             route('admin.voters.index'),
-            route('admin.tabulation.index'),
         ];
 
         foreach ($routes as $url) {
@@ -66,7 +65,6 @@ class ElectionManagementTest extends TestCase
             route('admin.candidates.index'),
             route('admin.regions.index'),
             route('admin.voters.index'),
-            route('admin.tabulation.index'),
         ];
 
         foreach ($routes as $url) {
@@ -361,45 +359,6 @@ class ElectionManagementTest extends TestCase
         $searchResponse = $this->actingAs($this->admin)->get(route('admin.voters.index', ['q' => '3201999988880001']));
         $searchResponse->assertStatus(200);
         $searchResponse->assertSee($voter->masked_nik);
-    }
-
-    /**
-     * Test Super Admin can view tabulation overview and toggle publication.
-     */
-    public function test_super_admin_can_view_tabulation_and_toggle_publication(): void
-    {
-        $setting = ElectionSetting::current();
-        $setting->update(['is_results_published' => false]);
-
-        $response = $this->actingAs($this->admin)->get(route('admin.tabulation.index'));
-        $response->assertStatus(200);
-        $response->assertSee('Rekapitulasi &amp; Publikasi Tabulasi', false);
-        $response->assertSee('Terkunci (Internal Admin)');
-
-        // Toggle publication
-        $toggleResponse = $this->actingAs($this->admin)->post(route('admin.tabulation.toggle'));
-        $toggleResponse->assertStatus(302);
-        $toggleResponse->assertRedirect(route('admin.tabulation.index'));
-
-        $this->assertTrue($setting->fresh()->is_results_published);
-        $this->assertNotNull($setting->fresh()->published_at);
-
-        $this->assertDatabaseHas('audit_logs', [
-            'action' => 'tabulation.publish',
-            'user_id' => $this->admin->id,
-        ]);
-
-        // Toggle back to unpublish
-        $toggleBackResponse = $this->actingAs($this->admin)->post(route('admin.tabulation.toggle'));
-        $toggleBackResponse->assertStatus(302);
-
-        $this->assertFalse($setting->fresh()->is_results_published);
-        $this->assertNull($setting->fresh()->published_at);
-
-        $this->assertDatabaseHas('audit_logs', [
-            'action' => 'tabulation.unpublish',
-            'user_id' => $this->admin->id,
-        ]);
     }
 
     /**

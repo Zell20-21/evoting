@@ -74,9 +74,5 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Module 4: Voter (DPT) Governance
         Route::get('/voters', [VoterTabulationController::class, 'indexVoters'])->name('voters.index');
-
-        // Module 5: Tabulation & Publication Governance
-        Route::get('/tabulation', [VoterTabulationController::class, 'indexTabulation'])->name('tabulation.index');
-        Route::post('/tabulation/toggle', [VoterTabulationController::class, 'togglePublication'])->name('tabulation.toggle');
     });
 });

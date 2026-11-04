@@ -147,14 +147,6 @@
                     'icon' => 'identification',
                 ],
             ],
-            'Tabulasi' => [
-                [
-                    'label' => 'Rekapitulasi Suara',
-                    'route' => 'admin.tabulation.index',
-                    'active' => 'admin.tabulation.*',
-                    'icon' => 'chart-bar',
-                ],
-            ],
         ];
     @endphp
 

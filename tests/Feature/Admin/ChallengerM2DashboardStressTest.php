@@ -121,7 +121,6 @@ class ChallengerM2DashboardStressTest extends TestCase
             'admin.candidates.index',
             'admin.regions.index',
             'admin.voters.index',
-            'admin.tabulation.index',
         ];
 
         foreach ($modules as $routeName) {
@@ -149,7 +148,6 @@ class ChallengerM2DashboardStressTest extends TestCase
             'admin.candidates.index',
             'admin.regions.index',
             'admin.voters.index',
-            'admin.tabulation.index',
         ];
 
         foreach ($modules as $routeName) {
@@ -175,7 +173,6 @@ class ChallengerM2DashboardStressTest extends TestCase
             'admin.candidates.index',
             'admin.regions.index',
             'admin.voters.index',
-            'admin.tabulation.index',
         ];
 
         foreach ($modules as $routeName) {
@@ -253,7 +250,6 @@ class ChallengerM2DashboardStressTest extends TestCase
             'Manajemen Kandidat' => route('admin.candidates.index'),
             'Wilayah &amp; TPS' => route('admin.regions.index'),
             'DPT &amp; Pemilih' => route('admin.voters.index'),
-            'Rekapitulasi Suara' => route('admin.tabulation.index'),
         ];
 
         foreach ($moduleLinks as $label => $url) {
@@ -385,7 +381,7 @@ class ChallengerM2DashboardStressTest extends TestCase
         $response->assertSee('Kelola Paslon');
         $response->assertSee('Data Wilayah');
         $response->assertSee('Kelola Pemilih');
-        $response->assertSee('Buka Rekapitulasi');
+        $response->assertDontSee('Buka Rekapitulasi');
         $response->assertDontSee('Inspeksi Log');
 
         // Dual-panel recent activity & system status
