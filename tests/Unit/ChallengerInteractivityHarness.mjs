@@ -421,6 +421,15 @@ for (const tc of stateTestCases) {
     assert(dispatchedEvents[0].detail.state === tc.expectedState, `${tc.desc}: Dispatched state must match expected`);
 }
 
+// Test 4b: Non-Kabupaten Bogor NIK routing (e.g. Kota Bogor 3271)
+console.log('4b. Testing Non-Kabupaten Bogor NIK routing (Kota Bogor 3271)...');
+inputNik.value = '3271010101010001';
+dispatchedEvents.length = 0;
+window.simulasiCekNik();
+await new Promise(r => setTimeout(r, 10));
+assert(!panelTidak.classList.contains('hidden'), 'Non-Kabupaten Bogor NIK must route to panel tidak');
+assert(dispatchedEvents[0].detail.state === 'tidak', 'Dispatched state must be tidak for non-Kabupaten Bogor NIK');
+
 // Test 5: window.tampilkanStatus fallback handling
 console.log('5. Testing window.tampilkanStatus invalid input resilience...');
 window.tampilkanStatus('invalid_state_injection');

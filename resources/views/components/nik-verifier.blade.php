@@ -34,7 +34,7 @@
                                maxlength="16"
                                type="text"
                                inputmode="numeric"
-                               placeholder="Contoh: 3201041108050005"
+                               placeholder="16 digit NIK"
                                required
                                autocomplete="off"
                                aria-describedby="nikHelp"
@@ -50,7 +50,7 @@
                         </button>
                     </div>
                     <p id="nikHelp" class="text-[12px] leading-5 text-on-surface-variant">
-                        Angka saja, tanpa spasi atau tanda baca. Contoh data dummy: <button type="button" class="underline font-mono text-primary font-semibold hover:text-primary-container cursor-pointer" onclick="document.getElementById('inputNik').value='3201041108050005'; document.getElementById('inputNik').dispatchEvent(new Event('input'));">3201041108050005</button> (a.n. Argakina Balu).
+                        Angka saja, tanpa spasi atau tanda baca.
                     </p>
                     <div id="nikValidationFeedback" class="hidden mt-1 text-error font-body-sm text-body-sm flex items-center gap-1.5" role="alert">
                         <span id="nikValidationMessage">Mohon masukkan 16 digit NIK secara lengkap.</span>
@@ -87,12 +87,12 @@
                                         </span>
                                     </div>
                                     <p id="statusDescBelum" class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
-                                        NIK valid terdata atas nama Argakina Balu pada DPT Kecamatan Cibinong, TPS 014. Hak suara Anda belum digunakan.
+                                        NIK valid terdata pada DPT Kecamatan Cibinong, TPS 014. Hak suara Anda belum digunakan.
                                     </p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <a id="btnDirectBilik" href="{{ route('voting-booth.index') }}?nik=3201041108050005" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-brand-900 text-white font-bold text-[13px] hover:bg-brand-950 transition-colors shadow-sm">
+                                <a id="btnDirectBilik" href="{{ route('voting-booth.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-brand-900 text-white font-bold text-[13px] hover:bg-brand-950 transition-colors shadow-sm">
                                     <span>Masuk Bilik Suara</span> →
                                 </a>
                                 <a href="#cara-memilih" class="hidden sm:inline-flex items-center gap-1 text-[13px] font-semibold text-primary whitespace-nowrap hover:underline">
@@ -133,7 +133,7 @@
                                             PERIKSA KEMBALI
                                         </span>
                                     </div>
-                                    <p class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
+                                    <p id="statusDescTidak" class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
                                         NIK belum terdaftar pada DPT Kabupaten Bogor. Pastikan 16 digit sudah benar atau hubungi petugas DPT kecamatan setempat.
                                     </p>
                                 </div>
@@ -148,18 +148,18 @@
                             <div class="flex items-start gap-3">
                                 <div>
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="text-[15px] font-bold text-on-surface">Terdaftar – Sedang Berlangsung</span>
-                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-primary">
+                                        <span id="statusTitleProses" class="text-[15px] font-bold text-on-surface">Terdaftar – Sedang Berlangsung</span>
+                                        <span id="statusBadgeProses" class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-primary">
                                             <span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
-                                            BILIK DIBUKA
+                                            <span id="statusBadgeProsesText">BILIK DIBUKA</span>
                                         </span>
                                     </div>
-                                    <p class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
+                                    <p id="statusDescProses" class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
                                         Pemungutan suara di wilayah Anda dibuka sampai pukul 16.00 WIB. Gunakan hak suara di TPS atau perangkat terdaftar.
                                     </p>
                                 </div>
                             </div>
-                            <a href="{{ route('voting-booth.index') }}" class="inline-flex items-center justify-center h-9 px-4 rounded bg-primary-container text-on-primary text-[13px] font-semibold whitespace-nowrap shrink-0 hover:bg-primary transition-colors cursor-pointer">
+                            <a id="btnMasukBilikDigital" href="{{ route('voting-booth.index') }}" class="inline-flex items-center justify-center h-9 px-4 rounded bg-primary-container text-on-primary text-[13px] font-semibold whitespace-nowrap shrink-0 hover:bg-primary transition-colors cursor-pointer">
                                 Masuk Bilik Digital
                             </a>
                         </div>

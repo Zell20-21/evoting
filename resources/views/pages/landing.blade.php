@@ -2,6 +2,22 @@
 
 @section('content')
 <div id="landing-page" class="w-full">
+    @if(session('warning'))
+        <div class="bg-amber-500/10 border-b border-amber-500/30 py-3.5 px-4 sm:px-6">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-amber-900 text-sm font-medium">
+                    <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                    <span>{{ session('warning') }}</span>
+                </div>
+                <a href="#cek-status" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary font-bold text-xs hover:bg-primary transition-colors shrink-0">
+                    <span>Isi NIK di Bawah</span> ↓
+                </a>
+            </div>
+        </div>
+    @endif
+
     {{-- F2: Hero Section --}}
     @include('components.hero', ['stats' => $stats, 'kecamatanCount' => count($kecamatanList), 'electionSetting' => $electionSetting])
 

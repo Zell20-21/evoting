@@ -24,8 +24,8 @@ Route::prefix('bilik-suara')->name('voting-booth.')->group(function () {
         ->name('submit-vote');
 });
 
-// Framework fallback alias for standard auth redirects
-Route::get('/login', fn () => redirect()->route('admin.login'))->name('login');
+// Framework fallback alias for standard auth redirects: safe redirect to landing
+Route::get('/login', fn () => redirect()->route('landing'))->name('login');
 
 // Voting Endpoints (Throttled for security and anti-spam)
 Route::post('/vote/verify', [VotingController::class, 'verify'])
@@ -47,32 +47,33 @@ Route::prefix('api')->name('api.')->group(function () {
         ->name('village.rekapitulasi');
 });
 
-// Admin Authentication Routes
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AdminAuthController::class, 'login'])
+// Admin Authentication Routes (Obscured path via config/app.php: admin_login_path)
+$adminLoginPath = config('app.admin_login_path', 'panel-kpu-bogor-2026/login');
+Route::name('admin.')->group(function () use ($adminLoginPath) {
+    Route::get($adminLoginPath, [AdminAuthController::class, 'showLoginForm'])->name('login');
+    Route::post($adminLoginPath, [AdminAuthController::class, 'login'])
         ->middleware('throttle:5,1')
         ->name('login.submit');
+});
 
-    // Protected Admin Routes (Throttled at 120 req/min for operational safety)
-    Route::middleware(['auth', 'superadmin', 'throttle:120,1'])->group(function () {
-        Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
+// Protected Admin Routes (Throttled at 120 req/min for operational safety)
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'superadmin', 'throttle:120,1'])->group(function () {
+    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
-        // Super Admin Dashboard Overview
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    // Super Admin Dashboard Overview
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-        // Module 1: Election Phase Control
-        Route::get('/phases', [ElectionPhaseController::class, 'index'])->name('phases.index');
-        Route::put('/phases', [ElectionPhaseController::class, 'update'])->name('phases.update');
+    // Module 1: Election Phase Control
+    Route::get('/phases', [ElectionPhaseController::class, 'index'])->name('phases.index');
+    Route::put('/phases', [ElectionPhaseController::class, 'update'])->name('phases.update');
 
-        // Module 2: Candidate Management (CRUD)
-        Route::get('candidates/village/{village}', [CandidateController::class, 'villageCandidates'])->name('candidates.village');
-        Route::resource('candidates', CandidateController::class)->except(['show']);
+    // Module 2: Candidate Management (CRUD)
+    Route::get('candidates/village/{village}', [CandidateController::class, 'villageCandidates'])->name('candidates.village');
+    Route::resource('candidates', CandidateController::class)->except(['show']);
 
-        // Module 3: Regional & TPS Data Governance
-        Route::get('/regions', [RegionalDataController::class, 'index'])->name('regions.index');
+    // Module 3: Regional & TPS Data Governance
+    Route::get('/regions', [RegionalDataController::class, 'index'])->name('regions.index');
 
-        // Module 4: Voter (DPT) Governance
-        Route::get('/voters', [VoterTabulationController::class, 'indexVoters'])->name('voters.index');
-    });
+    // Module 4: Voter (DPT) Governance
+    Route::get('/voters', [VoterTabulationController::class, 'indexVoters'])->name('voters.index');
 });

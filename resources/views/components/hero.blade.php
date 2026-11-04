@@ -31,7 +31,7 @@
 
             <div class="mt-8 flex flex-col gap-3.5">
                 <div class="flex flex-wrap items-center gap-3">
-                    <a href="{{ route('voting-booth.index') }}"
+                    <a href="{{ session('verified_voter') ? route('voting-booth.index') : '#cek-status' }}"
                        class="btn-charge-vote group inline-flex items-center justify-center h-12 px-6 rounded-xl relative overflow-hidden select-none active:scale-[0.98]"
                        aria-label="Masuk ke Bilik Suara">
                         <!-- Base text (Dark red on white background) -->

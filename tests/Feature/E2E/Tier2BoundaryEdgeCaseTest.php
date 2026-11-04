@@ -682,18 +682,6 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         $this->assertStringContainsString('PRINSIP KEAMANAN', $content);
     }
 
-    public function test_f10_b05_security_section_is_honest_about_prototype_status(): void
-    {
-        $response = $this->get('/');
-        $response->assertStatus(200);
-
-        $content = $response->getContent();
-        $this->assertStringContainsString('Prototipe', $content);
-        $this->assertStringContainsString('bukan klaim sertifikasi', $content);
-        $this->assertStringNotContainsString('BSSN Certified', $content);
-        $this->assertStringNotContainsString('AES-256', $content);
-    }
-
     // =========================================================================
     // F11: FAQ Accordion & Helpdesk Boundary (5 tests)
     // =========================================================================

@@ -1,0 +1,147 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AuditLog;
+use App\Models\District;
+use App\Models\User;
+use App\Models\Voter;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AdminParameterHardeningTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->admin = User::factory()->superAdmin()->create();
+
+        District::create([
+            'name' => 'Alpha',
+            'dapil' => 'Dapil 1',
+            'total_tps' => 5,
+            'total_dpt' => 1000,
+            'persentase' => 0.0,
+            'status' => 'Sedang Berlangsung',
+            'lat' => -6.4845,
+            'lng' => 106.8340,
+        ]);
+
+        District::create([
+            'name' => 'Beta',
+            'dapil' => 'Dapil 2',
+            'total_tps' => 3,
+            'total_dpt' => 500,
+            'persentase' => 0.0,
+            'status' => 'Sedang Berlangsung',
+            'lat' => -6.4820,
+            'lng' => 106.8390,
+        ]);
+
+        Voter::create([
+            'district_id' => District::where('name', 'Alpha')->first()->id,
+            'nik' => '3201010101010001',
+            'name' => 'Rian Pratama',
+            'has_voted' => false,
+        ]);
+
+        AuditLog::record('hardening.test', 'Deskripsi pencarian khusus uji QS-2026');
+    }
+
+    /**
+     * Security: LIKE wildcards in admin search must be matched literally, not honored.
+     */
+    public function test_wildcards_in_admin_search_are_matched_literally(): void
+    {
+        $sanity = $this->actingAs($this->admin)->get(route('admin.regions.index'));
+        $sanity->assertStatus(200);
+        $sanity->assertSee('Alpha');
+
+        $regions = $this->actingAs($this->admin)->get(route('admin.regions.index', ['q' => '%']));
+        $regions->assertStatus(200);
+        $this->assertStringNotContainsString('Alpha', $regions->getContent(), "q='%' must match literally and filter out all rows.");
+
+        $voters = $this->actingAs($this->admin)->get(route('admin.voters.index', ['q' => '%']));
+        $voters->assertStatus(200);
+        $this->assertStringNotContainsString('R*** P******', $voters->getContent(), "q='%' must not match the registered voter.");
+    }
+
+    /**
+     * Security: classic SQL injection payloads are inert at the validation/binding layer.
+     */
+    public function test_generic_sql_payloads_are_inert_in_search_and_nik_verification(): void
+    {
+        $regions = $this->actingAs($this->admin)->get(route('admin.regions.index', ['q' => "' OR '1'='1"]));
+        $regions->assertStatus(200);
+        $this->assertStringNotContainsString('Alpha', $regions->getContent(), 'Payload must not match any row.');
+
+        $voters = $this->actingAs($this->admin)->get(route('admin.voters.index', ['q' => "'; DROP TABLE voters;--"]));
+        $voters->assertStatus(200);
+        $this->assertStringNotContainsString('R*** P******', $voters->getContent());
+
+        $this->assertDatabaseHas('voters', ['nik' => '3201010101010001']);
+
+        $auditLogs = $this->actingAs($this->admin)->get(route('admin.audit-logs.index', ['q' => "1' OR '1' = '1'/*"]));
+        $auditLogs->assertStatus(200);
+        $this->assertStringNotContainsString('QS-2026', $auditLogs->getContent(), 'Payload must not match the audit record.');
+
+        $voteVerify = $this->postJson(route('vote.verify'), ['nik' => "' OR '1'='1"]);
+        $voteVerify->assertStatus(422);
+
+        $boothVerify = $this->postJson(route('voting-booth.verify-nik'), ['nik' => "3201041108050005'--"]);
+        $boothVerify->assertStatus(422);
+
+        // 16-char payload passes size:16 and must still be rejected by the digits regex.
+        $payloadSized = $this->postJson(route('vote.verify'), ['nik' => "1234567890123'or"]);
+        $payloadSized->assertStatus(422);
+    }
+
+    /**
+     * Security: junk filter values are silently ignored (HTTP 200), never cast into wrong matches.
+     */
+    public function test_voters_filters_ignore_junk_values(): void
+    {
+        $junk = $this->actingAs($this->admin)->get(route('admin.voters.index', [
+            'district_id' => 'abc',
+            'has_voted' => 'banana',
+        ]));
+
+        $junk->assertStatus(200);
+        $junk->assertSee('R*** P******', false, 'Junk filters must be discarded, showing the unfiltered list.');
+
+        $typeConfusion = $this->actingAs($this->admin)->get(route('admin.voters.index', [
+            'district_id' => '1abc',
+        ]));
+
+        $typeConfusion->assertStatus(200);
+        $typeConfusion->assertSee('R*** P******', false, "'1abc' must not be coerced into district_id=1 matches.");
+    }
+
+    /**
+     * Security: has_voted filter only accepts canonical 0/1 values.
+     */
+    public function test_voters_has_voted_filter_is_strict_boolean(): void
+    {
+        $voted = $this->actingAs($this->admin)->get(route('admin.voters.index', ['has_voted' => '1']));
+
+        $voted->assertStatus(200);
+        $this->assertStringNotContainsString('R*** P******', $voted->getContent(), 'has_voted=1 must hide voters who have not voted.');
+    }
+
+    /**
+     * Security: array-typed query params must be ignored instead of raising a 500 error.
+     */
+    public function test_array_query_params_are_ignored_not_fatal(): void
+    {
+        $this->actingAs($this->admin);
+
+        $this->get(route('admin.regions.index', ['q' => ['x']]))->assertStatus(200);
+        $this->get(route('admin.voters.index', ['q' => ['x'], 'district_id' => ['y'], 'has_voted' => ['z']]))->assertStatus(200);
+        $this->get(route('admin.audit-logs.index', ['q' => ['x']]))->assertStatus(200);
+    }
+}

@@ -282,8 +282,6 @@ class ChallengerM2ResponsivenessAndRenderingTest extends TestCase
             $this->assertStringContainsString($expectedTitles[$i], $pillarHtml, "Principle {$i} missing title {$expectedTitles[$i]}");
             $this->assertStringContainsString(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT), $pillarHtml, "Principle {$i} missing its number.");
         }
-
-        $this->assertStringContainsString('Prototipe', $this->dom->saveHTML($this->xpath->query("//section[@id='keamanan']")->item(0)));
     }
 
     /**

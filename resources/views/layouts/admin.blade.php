@@ -252,14 +252,14 @@
     <div id="admin-main-wrapper" class="flex min-h-screen flex-col">
 
         <!-- Sticky Top Header Bar -->
-        <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/90 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8 shadow-xs">
+        <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-console-border bg-white px-4 sm:px-6 lg:px-8">
             <div class="flex items-center gap-3">
                 <!-- Mobile Drawer Toggle Button -->
                 <button type="button"
                         id="mobileSidebarToggleBtn"
                         aria-label="Buka menu navigasi"
                         aria-controls="admin-sidebar"
-                        class="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 lg:hidden shadow-xs">
+                        class="inline-flex size-9 items-center justify-center rounded-lg border border-console-border bg-white text-console-ink transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon lg:hidden">
                     <x-admin.icon name="menu" class="size-[18px]" />
                 </button>
 
@@ -270,53 +270,46 @@
                         aria-controls="admin-sidebar"
                         aria-expanded="true"
                         title="Ciutkan / Bentangkan Sidebar"
-                        class="hidden size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 lg:inline-flex shadow-xs">
+                        class="hidden size-9 items-center justify-center rounded-lg border border-console-border bg-white text-console-label transition-colors hover:bg-slate-50 hover:text-console-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon lg:inline-flex">
                     <span id="sidebarToggleIcon" class="inline-flex transition-transform duration-200">
                         <x-admin.icon name="chevron-double-left" class="size-4" />
                     </span>
                 </button>
 
-                <div class="hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true"></div>
+                <div class="hidden h-5 w-px bg-console-border sm:block" aria-hidden="true"></div>
 
                 <!-- Breadcrumb Context -->
                 <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[13px]">
-                    <span class="hidden items-center gap-1.5 font-bold text-slate-800 sm:inline-flex">
-                        <x-admin.icon name="shield-check" class="size-4 text-brand-600" />
+                    <span class="hidden items-center gap-1.5 font-semibold text-console-ink sm:inline-flex">
+                        <x-admin.icon name="shield-check" class="size-4 text-console-maroon" />
                         Konsol Admin
                     </span>
                     <span class="hidden text-slate-300 sm:inline" aria-hidden="true">/</span>
                     <span class="flex flex-col leading-tight sm:hidden">
-                        <span class="text-[10px] font-bold tracking-[0.06em] text-slate-800">Konsol Admin</span>
-                        <span class="mt-0.5 text-[9px] font-bold tracking-[0.08em] text-slate-500 uppercase">
+                        <span class="text-[10px] font-bold tracking-[0.06em] text-console-ink">Konsol Admin</span>
+                        <span class="mt-0.5 text-[9px] font-bold tracking-[0.08em] text-console-label uppercase">
                             @yield('breadcrumb', 'RINGKASAN EKSEKUTIF')
                         </span>
                     </span>
-                    <span class="hidden items-center text-[11px] font-bold tracking-[0.08em] text-slate-500 uppercase sm:inline-flex">
+                    <span class="hidden items-center text-[10.5px] font-bold tracking-[0.12em] text-console-label uppercase sm:inline-flex">
                         @yield('breadcrumb', 'RINGKASAN EKSEKUTIF')
                     </span>
                 </nav>
             </div>
 
-            <!-- Capsule Search Stub (Cork Modern Dark Menu style) -->
-            <div class="hidden xl:flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/90 px-3.5 py-1.5 text-xs text-slate-500 w-72 shadow-2xs">
-                <x-admin.icon name="search" class="size-3.5 text-slate-400" />
-                <span class="flex-1 truncate text-slate-500">Pencarian cepat...</span>
-                <kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 shadow-xs">Ctrl + /</kbd>
-            </div>
-
             <!-- Right Header Telemetry & Public Portal Link -->
-            <div class="flex items-center gap-3">
-                <div class="hidden items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-[11px] font-bold tracking-[0.04em] text-emerald-800 uppercase md:inline-flex shadow-xs">
+            <div class="flex items-center gap-2.5">
+                <div class="hidden items-center gap-2 rounded-lg bg-emerald-700 px-2.5 py-1.5 text-[10.5px] font-bold tracking-[0.06em] text-white uppercase md:inline-flex">
                     <span class="relative flex size-2">
-                        <span class="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75 motion-safe:animate-ping"></span>
-                        <span class="relative inline-flex size-2 rounded-full bg-emerald-600"></span>
+                        <span class="absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75 motion-safe:animate-ping"></span>
+                        <span class="relative inline-flex size-2 rounded-full bg-emerald-200"></span>
                     </span>
                     Server KPUD aktif
                 </div>
 
                 <a href="{{ route('landing') }}"
-                   class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 shadow-xs">
-                    <x-admin.icon name="globe" class="size-3.5 text-brand-600" />
+                   class="inline-flex items-center gap-1.5 rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-console-ink transition-colors hover:border-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon">
+                    <x-admin.icon name="globe" class="size-3.5 text-console-maroon" />
                     <span>Portal Publik</span>
                 </a>
             </div>

@@ -85,11 +85,27 @@ class VotingBoothTest extends TestCase
     }
 
     /**
-     * Test that the digital voting booth page can be loaded.
+     * Test that direct URL access without NIK verification redirects to landing.
+     */
+    public function test_voting_booth_screen_redirects_to_landing_when_unverified(): void
+    {
+        $response = $this->get(route('voting-booth.index'));
+
+        $response->assertRedirect(route('landing'));
+    }
+
+    /**
+     * Test that the digital voting booth page can be loaded after valid NIK verification.
      */
     public function test_voting_booth_screen_renders_successfully(): void
     {
-        $response = $this->get(route('voting-booth.index'));
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => '3201010101010001',
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->get(route('voting-booth.index'));
 
         $response->assertStatus(200);
         $response->assertSee('SURAT SUARA ELEKTRONIK');
@@ -105,7 +121,13 @@ class VotingBoothTest extends TestCase
     {
         ElectionSetting::current()->update(['current_phase' => ElectionSetting::PHASE_DRAFT]);
 
-        $response = $this->get(route('voting-booth.index'));
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => '3201010101010001',
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->get(route('voting-booth.index'));
 
         $response->assertStatus(200);
         $response->assertSee('Bilik Pemungutan Suara Sedang Ditutup');
@@ -314,5 +336,148 @@ class VotingBoothTest extends TestCase
 
         // 3. Hero button must NOT contain checkmark icon
         $this->assertStringNotContainsString('M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z', $html);
+    }
+
+    /**
+     * Security: NIK (PII/UU PDP) must never be read from or reflected into the URL query string.
+     */
+    public function test_booth_page_never_prefills_nik_from_url(): void
+    {
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => '3201041108050005',
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->get(route('voting-booth.index', ['nik' => '3201041108050005']));
+
+        $response->assertStatus(200);
+
+        $html = $response->getContent();
+        $this->assertStringNotContainsString('value="3201041108050005"', $html, 'Booth input must not be prefilled from URL query.');
+        $this->assertStringNotContainsString('?nik=', $html, 'Booth page must not propagate NIK via query string.');
+    }
+
+    /**
+     * Security contract: NIK hand-off happens via sessionStorage, never via URL.
+     */
+    public function test_booth_prefill_handoff_contract(): void
+    {
+        $verifierJs = file_get_contents(base_path('resources/js/components/nik-verifier.js'));
+        $this->assertStringContainsString("sessionStorage.setItem('booth_prefill_nik'", $verifierJs, 'Landing verifier must hand off NIK via sessionStorage.');
+        $this->assertStringNotContainsString("'/bilik-suara?nik='", $verifierJs, 'Landing verifier must not append NIK to the booth URL.');
+
+        $boothBlade = file_get_contents(base_path('resources/views/pages/bilik-suara.blade.php'));
+        $this->assertStringContainsString("sessionStorage.getItem('booth_prefill_nik'", $boothBlade, 'Booth must read the sessionStorage hand-off.');
+        $this->assertStringContainsString("sessionStorage.removeItem('booth_prefill_nik'", $boothBlade, 'Booth must clear the hand-off after reading it.');
+
+        $verifierBlade = file_get_contents(base_path('resources/views/components/nik-verifier.blade.php'));
+        $this->assertStringNotContainsString('?nik=', $verifierBlade, 'Landing verifier markup must not carry NIK in hrefs.');
+    }
+
+    /**
+     * Test that NIK from outside Kabupaten Bogor (e.g. Kota Bogor 3271) is rejected with 422 and status bukan_kabupaten_bogor.
+     */
+    public function test_verify_nik_rejects_non_kabupaten_bogor_nik(): void
+    {
+        // 1. Kota Bogor (3271)
+        $responseKotaBogor = $this->postJson(route('voting-booth.verify-nik'), [
+            'nik' => '3271010101010001',
+        ]);
+
+        $responseKotaBogor->assertStatus(422);
+        $responseKotaBogor->assertJson([
+            'success' => false,
+            'state' => 'bukan_kabupaten_bogor',
+            'region' => 'Kota Bogor',
+            'region_code' => '3271',
+        ]);
+        $responseKotaBogor->assertJsonFragment([
+            'region' => 'Kota Bogor',
+        ]);
+
+        // 2. Kota Depok (3276)
+        $responseDepok = $this->postJson(route('voting-booth.verify-nik'), [
+            'nik' => '3276010101010001',
+        ]);
+        $responseDepok->assertStatus(422);
+        $responseDepok->assertJson([
+            'success' => false,
+            'state' => 'bukan_kabupaten_bogor',
+            'region_code' => '3276',
+        ]);
+
+        // 3. DKI Jakarta (3171)
+        $responseJakarta = $this->postJson(route('voting-booth.verify-nik'), [
+            'nik' => '3171010101010001',
+        ]);
+        $responseJakarta->assertStatus(422);
+        $responseJakarta->assertJson([
+            'success' => false,
+            'state' => 'bukan_kabupaten_bogor',
+            'region_code' => '3171',
+        ]);
+    }
+
+    /**
+     * Regression: while voting is inactive (phase Draft), the region and DPT checks
+     * must still run instead of masking everything with "pemungutan belum dibuka".
+     *
+     * 1. Depok NIK must be rejected as bukan_kabupaten_bogor even during Draft.
+     * 2. Unregistered Bogor NIK must still answer not_found.
+     * 3. Registered Bogor NIK must be reported as inactive-registered WITHOUT
+     *    storing the booth session (which previously caused the verify loop).
+     */
+    public function test_verify_nik_region_and_dpt_checks_precede_inactive_phase(): void
+    {
+        ElectionSetting::current()->update(['current_phase' => ElectionSetting::PHASE_DRAFT]);
+
+        // 1. Kota Depok NIK: region rejection wins over phase gate
+        $responseDepok = $this->postJson(route('voting-booth.verify-nik'), [
+            'nik' => '3276010101010001',
+        ]);
+
+        $responseDepok->assertStatus(422);
+        $responseDepok->assertJson([
+            'success' => false,
+            'state' => 'bukan_kabupaten_bogor',
+            'region_code' => '3276',
+        ]);
+
+        // 2. Bogor-prefix NIK but not in DPT: honest not_found
+        $responseUnregistered = $this->postJson(route('voting-booth.verify-nik'), [
+            'nik' => '3201072311050007',
+        ]);
+
+        $responseUnregistered->assertStatus(404);
+        $responseUnregistered->assertJson([
+            'success' => false,
+            'state' => 'not_found',
+        ]);
+
+        // 3. Registered Bogor NIK during Draft: inactive-registered status, no booth session
+        Voter::create([
+            'district_id' => $this->district->id,
+            'polling_station_id' => $this->pollingStation->id,
+            'nik' => '3201010101010006',
+            'name' => 'Warga Fase Draft',
+            'has_voted' => false,
+        ]);
+
+        $responseInactive = $this->postJson(route('voting-booth.verify-nik'), [
+            'nik' => '3201010101010006',
+        ]);
+
+        $responseInactive->assertStatus(422);
+        $responseInactive->assertJson([
+            'success' => false,
+            'state' => 'inactive',
+        ]);
+        $responseInactive->assertJsonFragment([
+            'name' => 'Warga Fase Draft',
+            'quota' => 1,
+        ]);
+
+        $this->assertNull(session('verified_voter'), 'Booth session must not be stored while voting is inactive.');
     }
 }

@@ -6,7 +6,6 @@
  * - 16-digit strict numeric validation and input masking
  * - 4 deterministic result states (Belum Memilih, Sudah Memilih, Tidak Ditemukan, Sedang Berlangsung)
  * - Idle state until the citizen submits a NIK
- * - Demo state switcher behind ?demo=1
  */
 
 (function () {
@@ -21,6 +20,76 @@
      * Delay before resolving the simulated lookup, overridable by tests.
      */
     const CHECK_DELAY_MS = typeof window.NIK_CHECK_DELAY_MS === 'number' ? window.NIK_CHECK_DELAY_MS : 900;
+
+    /**
+     * Map prefix NIK ke nama wilayah untuk deteksi kontekstual
+     */
+    const REGION_PREFIX_MAP = {
+        '3201': 'Kabupaten Bogor',
+        '3271': 'Kota Bogor',
+        '3276': 'Kota Depok',
+        '3275': 'Kota Bekasi',
+        '3216': 'Kabupaten Bekasi',
+        '3202': 'Kabupaten Sukabumi',
+        '3272': 'Kota Sukabumi',
+        '3203': 'Kabupaten Cianjur',
+        '3204': 'Kabupaten Bandung',
+        '3273': 'Kota Bandung',
+        '3171': 'Kota Jakarta Pusat',
+        '3172': 'Kota Jakarta Utara',
+        '3173': 'Kota Jakarta Barat',
+        '3174': 'Kota Jakarta Selatan',
+        '3175': 'Kota Jakarta Timur',
+        '3671': 'Kota Tangerang',
+        '3674': 'Kota Tangerang Selatan',
+    };
+
+    function getRegionName(prefix) {
+        if (REGION_PREFIX_MAP[prefix]) {
+            return REGION_PREFIX_MAP[prefix];
+        }
+        if (prefix.startsWith('32')) {
+            return 'Jawa Barat (Luar Kab. Bogor)';
+        }
+        if (prefix.startsWith('31')) {
+            return 'DKI Jakarta';
+        }
+        if (prefix.startsWith('36')) {
+            return 'Banten';
+        }
+        return 'Luar Wilayah Kabupaten Bogor';
+    }
+
+    /**
+     * Default copy of the "Sedang Berlangsung" panel; restored before every lookup
+     * so the closed-phase variant never leaks into the next result.
+     */
+    const PROSES_DEFAULTS = {
+        title: 'Terdaftar – Sedang Berlangsung',
+        badge: 'BILIK DIBUKA',
+        desc: 'Pemungutan suara di wilayah Anda dibuka sampai pukul 16.00 WIB. Gunakan hak suara di TPS atau perangkat terdaftar.',
+        buttonVisible: true
+    };
+
+    function resetProsesPanelDefaults() {
+        const title = document.getElementById('statusTitleProses');
+        const badge = document.getElementById('statusBadgeProsesText');
+        const desc = document.getElementById('statusDescProses');
+        const button = document.getElementById('btnMasukBilikDigital');
+
+        if (title) {
+            title.textContent = PROSES_DEFAULTS.title;
+        }
+        if (badge) {
+            badge.textContent = PROSES_DEFAULTS.badge;
+        }
+        if (desc) {
+            desc.textContent = PROSES_DEFAULTS.desc;
+        }
+        if (button) {
+            button.classList.remove('hidden');
+        }
+    }
 
     /**
      * Prevents overlapping lookups while the loading state is active.
@@ -142,8 +211,21 @@
             return;
         }
 
+        resetProsesPanelDefaults();
+
         let resolvedState = 'belum';
-        if (nikValue.endsWith('00') || nikValue.endsWith('99') || nikValue.endsWith('3')) {
+        let nonBogorMessage = null;
+
+        if (!nikValue.startsWith('3201')) {
+            resolvedState = 'tidak';
+            const prefix = nikValue.slice(0, 4);
+            const regionName = getRegionName(prefix);
+            if (prefix === '3271') {
+                nonBogorMessage = 'NIK terdeteksi berasal dari Kota Bogor (Kode: 3271). Wilayah Kota Bogor berbeda dari Kabupaten Bogor. e-Voting Pilkada ini hanya untuk pemilih ber-KTP Kabupaten Bogor (Kode: 3201).';
+            } else {
+                nonBogorMessage = 'NIK terdeteksi berasal dari ' + regionName + ' (Kode: ' + prefix + '). e-Voting Pilkada ini hanya untuk pemilih ber-KTP Kabupaten Bogor (Kode: 3201).';
+            }
+        } else if (nikValue.endsWith('00') || nikValue.endsWith('99') || nikValue.endsWith('3')) {
             resolvedState = 'tidak';
         } else if (nikValue.endsWith('02') || nikValue.endsWith('2')) {
             resolvedState = 'sudah';
@@ -190,40 +272,59 @@
             container.setAttribute('aria-busy', 'true');
         }
 
-        /**
-         * Hardcoded dummy data for NIK verification simulation
-         */
-        const DUMMY_RECORDS = {
-            '3201041108050005': {
-                name: 'Argakina Balu',
-                district: 'Cibinong',
-                tps: 'TPS 014',
-                state: 'belum',
-                message: 'NIK valid terdata atas nama Argakina Balu pada DPT Kecamatan Cibinong, TPS 014. Hak suara Anda belum digunakan (Kuota: 1 suara).'
-            }
-        };
-
         function finishLookup(finalState, customData) {
             const descBelum = document.getElementById('statusDescBelum');
             const descSudah = document.getElementById('statusDescSudah');
+            const descTidak = document.getElementById('statusDescTidak');
             const btnBilik = document.getElementById('btnDirectBilik');
 
             if (finalState === 'belum') {
                 if (btnBilik) {
-                    btnBilik.setAttribute('href', '/bilik-suara?nik=' + nikValue);
+                    // PII (NIK) tidak boleh menempel di URL: hand-off via sessionStorage,
+                    // navigasi tetap jalan walau storage diblokir browser.
+                    try {
+                        sessionStorage.setItem('booth_prefill_nik', nikValue);
+                    } catch (e) {}
+                    btnBilik.setAttribute('href', '/bilik-suara');
                 }
-                if (descBelum) {
-                    if (customData && customData.name) {
-                        descBelum.textContent = 'NIK valid terdata atas nama ' + customData.name + ' pada DPT Kecamatan ' + (customData.district || 'Cibinong') + ', ' + (customData.tps || 'TPS 014') + '. Hak suara Anda belum digunakan (Kuota: 1 suara).';
-                    } else if (nikValue === '3201041108050005') {
-                        descBelum.textContent = 'NIK valid terdata atas nama Argakina Balu pada DPT Kecamatan Cibinong, TPS 014. Hak suara Anda belum digunakan (Kuota: 1 suara).';
-                    }
+                if (descBelum && customData && customData.name) {
+                    descBelum.textContent = 'NIK valid terdata atas nama ' + customData.name + ' pada DPT Kecamatan ' + (customData.district || 'Cibinong') + ', ' + (customData.tps || 'TPS 014') + '. Hak suara Anda belum digunakan (Kuota: 1 suara).';
                 }
             } else if (finalState === 'sudah' && customData && customData.message && descSudah) {
                 descSudah.textContent = customData.message + ' Terima kasih atas partisipasi Anda.';
+            } else if (finalState === 'tidak' && descTidak) {
+                if (customData && customData.message) {
+                    descTidak.textContent = customData.message;
+                } else if (nonBogorMessage) {
+                    descTidak.textContent = nonBogorMessage;
+                } else {
+                    descTidak.textContent = 'NIK belum terdaftar pada DPT Kabupaten Bogor. Pastikan 16 digit sudah benar atau hubungi petugas DPT kecamatan setempat.';
+                }
             }
 
             window.tampilkanStatus(finalState);
+
+            // Closed-phase override: NIK is registered in DPT but polling has not
+            // opened yet. Hide the booth entry button so the verify loop cannot start.
+            if (finalState === 'proses' && customData && customData.inactive) {
+                const title = document.getElementById('statusTitleProses');
+                const badgeText = document.getElementById('statusBadgeProsesText');
+                const desc = document.getElementById('statusDescProses');
+                const button = document.getElementById('btnMasukBilikDigital');
+
+                if (title) {
+                    title.textContent = 'Terdaftar – Pemungutan Belum Dibuka';
+                }
+                if (badgeText) {
+                    badgeText.textContent = 'BILIK TERTUTUP';
+                }
+                if (desc) {
+                    desc.textContent = customData.message || 'Anda terdaftar pada DPT Kabupaten Bogor, tetapi pemungutan suara belum dibuka.';
+                }
+                if (button) {
+                    button.classList.add('hidden');
+                }
+            }
 
             if (loading) {
                 loading.classList.add('hidden');
@@ -254,16 +355,6 @@
 
         // Use real database lookup in live browser environment; fall back to deterministic rules in headless unit tests
         const isUnitTestHarness = typeof window.NIK_CHECK_DELAY_MS === 'number';
-
-        // Check hardcoded dummy record first for instantaneous/reliable simulation
-        if (DUMMY_RECORDS[nikValue]) {
-            const dummy = DUMMY_RECORDS[nikValue];
-            setTimeout(function () {
-                finishLookup(dummy.state, dummy);
-            }, isUnitTestHarness ? 0 : CHECK_DELAY_MS);
-            return;
-        }
-
         const canFetchRealApi = !isUnitTestHarness && typeof window.fetch === 'function' && typeof document.querySelector === 'function';
 
         if (canFetchRealApi) {
@@ -285,12 +376,15 @@
                     finishLookup('belum', data.voter);
                 } else if (data.state === 'already_voted') {
                     finishLookup('sudah', { message: data.message });
+                } else if (data.state === 'bukan_kabupaten_bogor') {
+                    finishLookup('tidak', { message: data.message });
                 } else if (data.state === 'not_found') {
                     finishLookup('tidak');
                 } else if (data.state === 'inactive') {
-                    finishLookup('proses');
+                    // Registered in DPT but polling is closed: honest panel, no booth button.
+                    finishLookup('proses', { inactive: true, message: data.message });
                 } else {
-                    finishLookup(resolvedState);
+                    finishLookup(resolvedState, nonBogorMessage ? { message: nonBogorMessage } : null);
                 }
             })
             .catch(function () {
@@ -318,9 +412,20 @@
                 }
 
                 const feedback = document.getElementById('nikValidationFeedback');
+                const feedbackMsg = document.getElementById('nikValidationMessage');
                 if (cleaned.length === 16 && feedback) {
-                    feedback.classList.add('hidden');
-                    input.setAttribute('aria-invalid', 'false');
+                    if (!cleaned.startsWith('3201')) {
+                        const pfx = cleaned.slice(0, 4);
+                        const reg = getRegionName(pfx);
+                        if (feedbackMsg) {
+                            feedbackMsg.textContent = 'Peringatan: NIK terdeteksi dari ' + reg + ' (' + pfx + '). Pemilihan ini khusus DPT Kabupaten Bogor (Kode: 3201).';
+                        }
+                        feedback.classList.remove('hidden');
+                        input.setAttribute('aria-invalid', 'true');
+                    } else {
+                        feedback.classList.add('hidden');
+                        input.setAttribute('aria-invalid', 'false');
+                    }
                 }
             });
 
@@ -330,17 +435,6 @@
                     window.simulasiCekNik();
                 }
             });
-        }
-
-        if (window.location && window.location.search) {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('demo') === '1') {
-                const controls = document.getElementById('demoControls');
-                if (controls) {
-                    controls.classList.remove('hidden');
-                }
-                window.tampilkanStatus('belum');
-            }
         }
     }
 

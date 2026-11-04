@@ -17,6 +17,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Secret Admin Authentication Path
+    |--------------------------------------------------------------------------
+    |
+    | Hides the admin login endpoint from public scanners and guessing attempts.
+    |
+    */
+    'admin_login_path' => env('ADMIN_LOGIN_PATH', 'panel-kpu-bogor-2026/login'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |
@@ -40,6 +50,18 @@ return [
     */
 
     'debug' => (bool) env('APP_DEBUG', false),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Demo / Simulation Mode
+    |--------------------------------------------------------------------------
+    |
+    | When enabled outside production, simulated voters or mock flows may run.
+    | In production, this flag is strictly ignored and DPT is authoritative.
+    |
+    */
+
+    'demo_mode' => (bool) env('APP_DEMO_MODE', false),
 
     /*
     |--------------------------------------------------------------------------

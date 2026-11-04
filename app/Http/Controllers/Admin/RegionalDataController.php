@@ -14,24 +14,41 @@ class RegionalDataController extends Controller
      */
     public function index(Request $request): View
     {
-        $search = $request->query('q');
-        $dapilFilter = $request->query('dapil');
-        $statusFilter = $request->query('status');
+        $search = is_string($request->query('q')) ? $request->query('q') : '';
+        $rawDapil = $request->query('dapil');
+        $rawStatus = $request->query('status');
+
+        $dapilList = District::select('dapil')->distinct()->pluck('dapil');
+        $allowedDapils = $dapilList->all();
+        $allowedStatuses = ['Selesai', 'Sedang Berlangsung', 'Belum Dimulai'];
+
+        // Strict whitelist validation: discard unrecognized filter parameters
+        $dapilFilter = null;
+        if (is_string($rawDapil) && in_array($rawDapil, $allowedDapils, true)) {
+            $dapilFilter = $rawDapil;
+        }
+
+        $statusFilter = null;
+        if (is_string($rawStatus) && in_array($rawStatus, $allowedStatuses, true)) {
+            $statusFilter = $rawStatus;
+        }
 
         $query = District::withCount('pollingStations');
 
         if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('dapil', 'like', "%{$search}%");
+            // Literal search: trim, cap, and escape LIKE wildcards instead of honoring them.
+            $escapedSearch = addcslashes(mb_substr(trim((string) $search), 0, 64), '\\%_');
+            $query->where(function ($q) use ($escapedSearch) {
+                $q->where('name', 'like', "%{$escapedSearch}%")
+                    ->orWhere('dapil', 'like', "%{$escapedSearch}%");
             });
         }
 
-        if ($dapilFilter) {
+        if ($dapilFilter !== null) {
             $query->where('dapil', $dapilFilter);
         }
 
-        if ($statusFilter) {
+        if ($statusFilter !== null) {
             $query->where('status', $statusFilter);
         }
 
@@ -47,8 +64,6 @@ class RegionalDataController extends Controller
                 ? round(District::avg('persentase'), 1)
                 : 0.0,
         ];
-
-        $dapilList = District::select('dapil')->distinct()->pluck('dapil');
 
         return view('admin.regions.index', compact(
             'districts',

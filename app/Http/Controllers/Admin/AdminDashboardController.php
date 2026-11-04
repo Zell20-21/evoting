@@ -58,7 +58,11 @@ class AdminDashboardController extends Controller
                 $totalCandidates = $candidateCount;
 
                 // County-wide official candidates (Bupati & Wakil Bupati)
-                $countyCandidates = Candidate::query()->whereNull('village_id')->ordered()->get();
+                $countyCandidatesQuery = Candidate::query();
+                if (Schema::hasColumn('candidates', 'village_id')) {
+                    $countyCandidatesQuery->whereNull('village_id');
+                }
+                $countyCandidates = $countyCandidatesQuery->ordered()->get();
                 if ($countyCandidates->isEmpty()) {
                     $countyCandidates = Candidate::query()->ordered()->limit(2)->get();
                 }

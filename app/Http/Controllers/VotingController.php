@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Candidate;
 use App\Models\District;
+use App\Models\ElectionSetting;
 use App\Models\PollingStation;
 use App\Models\Village;
 use App\Models\Vote;
 use App\Models\Voter;
+use App\Support\NikBogorValidator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +26,27 @@ class VotingController extends Controller
         $validated = $request->validate([
             'nik' => ['required', 'string', 'size:16', 'regex:/^[0-9]{16}$/'],
         ]);
+
+        // Region check runs before the phase gate: non-Kabupaten Bogor NIKs must
+        // always be rejected by region, even when voting is not active.
+        $bogorCheck = NikBogorValidator::validate($validated['nik']);
+        if (! $bogorCheck['is_kabupaten_bogor']) {
+            return response()->json([
+                'success' => false,
+                'status' => 'bukan_kabupaten_bogor',
+                'message' => $bogorCheck['message'],
+                'region' => $bogorCheck['region_name'],
+                'region_code' => $bogorCheck['region_code'],
+            ], 422);
+        }
+
+        if (! ElectionSetting::current()->isVotingActive()) {
+            return response()->json([
+                'success' => false,
+                'status' => 'tidak_aktif',
+                'message' => 'Pemungutan suara saat ini belum dibuka atau telah selesai.',
+            ], 422);
+        }
 
         $nik = $validated['nik'];
         $voter = Voter::with(['district', 'village', 'pollingStation'])
@@ -115,12 +138,19 @@ class VotingController extends Controller
         $validated = $request->validate([
             'candidate_id' => ['required', 'integer'],
             'voting_token' => ['nullable', 'string'],
-            'nik' => ['nullable', 'string', 'size:16'],
+            'nik' => ['nullable', 'string', 'size:16', 'regex:/^[0-9]{16}$/'],
         ]);
 
         $candidateId = (int) $validated['candidate_id'];
         $voterId = null;
         $nik = $validated['nik'] ?? null;
+
+        if (! ElectionSetting::current()->isVotingActive()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pemungutan suara saat ini belum dibuka atau telah selesai.',
+            ], 422);
+        }
 
         if (! empty($validated['voting_token'])) {
             try {
@@ -167,8 +197,11 @@ class VotingController extends Controller
                     throw new \DomainException('Peringatan: Hak suara sudah digunakan. Percobaan pemilihan ganda dicegah.');
                 }
 
-                // Lock candidate record
-                $candidate = Candidate::where('id', $candidateId)->lockForUpdate()->first();
+                // Lock candidate record (inactive pairs cannot receive votes)
+                $candidate = Candidate::where('id', $candidateId)
+                    ->where('is_active', true)
+                    ->lockForUpdate()
+                    ->first();
                 if (! $candidate) {
                     throw new \DomainException('Pasangan calon yang dipilih tidak ditemukan.');
                 }
@@ -274,12 +307,24 @@ class VotingController extends Controller
 
     /**
      * Get all villages in a district along with participation statistics and candidates.
+     * Parameter is strictly validated: integer ID or whitelist pattern for district name (letters, digits, spaces, dots, dashes; max 64 chars).
      */
     public function getDistrictVillages(string $districtNameOrId): JsonResponse
     {
-        $district = is_numeric($districtNameOrId)
-            ? District::find($districtNameOrId)
-            : District::where('name', $districtNameOrId)->first();
+        $district = null;
+
+        if (is_numeric($districtNameOrId)) {
+            $districtId = (int) $districtNameOrId;
+            if ($districtId > 0 && $districtId <= 2147483647) {
+                $district = District::find($districtId);
+            }
+        } else {
+            $cleanName = trim($districtNameOrId);
+            // Strict regex whitelist: letters, numbers, spaces, dots, dashes (no SQL metacharacters, quotes, or slashes)
+            if (mb_strlen($cleanName) > 0 && mb_strlen($cleanName) <= 64 && preg_match('/^[\p{L}\p{N}\s\.\-]+$/u', $cleanName)) {
+                $district = District::where('name', $cleanName)->first();
+            }
+        }
 
         if (! $district) {
             return response()->json(['error' => 'Kecamatan tidak ditemukan.'], 404);

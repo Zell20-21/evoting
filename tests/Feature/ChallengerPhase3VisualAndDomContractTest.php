@@ -146,7 +146,7 @@ class ChallengerPhase3VisualAndDomContractTest extends TestCase
         $this->assertGreaterThanOrEqual(1, $kpiGrid->count(), 'Dashboard must render a 4-up KPI grid at xl breakpoint.');
 
         // 2. Flat bordered card shells replace double-bezel enclosures
-        $flatCards = $xpath->query("//main//div[contains(@class, 'rounded-xl') and contains(@class, 'border-stone-200') and contains(@class, 'bg-white') and contains(@class, 'shadow-admin-xs')]");
+        $flatCards = $xpath->query("//main//div[contains(@class, 'rounded-2xl') and contains(@class, 'border-console-border') and contains(@class, 'bg-white') and contains(@class, 'shadow-console-card')]");
         $this->assertGreaterThanOrEqual(4, $flatCards->count(), 'Dashboard must render at least 4 flat bordered KPI cards.');
 
         $this->assertStringNotContainsString('rounded-[2rem]', $html, 'Dashboard must not use rounded-[2rem] bezel shells.');
@@ -167,7 +167,7 @@ class ChallengerPhase3VisualAndDomContractTest extends TestCase
         $moduleGrid = $xpath->query("//main//div[contains(@class, 'xl:grid-cols-3')]");
         $this->assertEquals(1, $moduleGrid->count(), 'Dashboard must feature one 3-up module grid container.');
 
-        $moduleCtas = $xpath->query("//main//div[contains(@class, 'xl:grid-cols-3')]//a[contains(@class, 'text-brand-700')]");
+        $moduleCtas = $xpath->query("//main//div[contains(@class, 'xl:grid-cols-3')]//a[contains(@class, 'text-console-maroon')]");
         $this->assertEquals(4, $moduleCtas->count(), 'All 4 module cards must expose a text CTA link.');
     }
 

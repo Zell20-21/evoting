@@ -36,7 +36,7 @@
                     Masukkan NIK KTP Elektronik
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-                    Pastikan NIK 16 digit Anda terdaftar pada DPT Kabupaten Bogor (Contoh data dummy: <button type="button" class="underline font-mono text-brand-900 font-semibold cursor-pointer" onclick="document.getElementById('inputBoothNik').value='3201041108050005'; document.getElementById('inputBoothNik').dispatchEvent(new Event('input'));">3201041108050005</button> a.n. Argakina Balu).
+                    Pastikan NIK 16 digit Anda terdaftar pada DPT Kabupaten Bogor untuk mendapatkan kuota 1 suara.
                 </p>
             </div>
 
@@ -52,7 +52,7 @@
                                inputmode="numeric"
                                maxlength="16"
                                value="{{ $prefilledNik }}"
-                               placeholder="Contoh: 3201041108050005"
+                               placeholder="Masukkan 16 digit NIK Anda"
                                class="w-full h-13 px-4 text-base sm:text-lg font-mono font-semibold tracking-wider rounded-xl border-2 border-slate-300 focus:border-brand-900 focus:ring-4 focus:ring-brand-900/10 text-slate-900 placeholder:text-slate-400 placeholder:font-sans transition-all outline-none"
                                required
                                autocomplete="off" />
@@ -356,6 +356,17 @@
         charCount.textContent = inputNik.value.length;
     }
 
+    // Hand-off NIK dari landing tanpa melalui URL (PII tidak menempel di query string)
+    let handoffNik = '';
+    try {
+        handoffNik = sessionStorage.getItem('booth_prefill_nik') || '';
+        sessionStorage.removeItem('booth_prefill_nik');
+    } catch (e) {}
+    if (inputNik && /^[0-9]{16}$/.test(handoffNik)) {
+        inputNik.value = handoffNik;
+        inputNik.dispatchEvent(new Event('input'));
+    }
+
     // Verify NIK eligibility
     window.boothVerifyNik = async function() {
         if (!inputNik) return;
@@ -372,6 +383,26 @@
 
         if (nik.length !== 16) {
             errorMessage.textContent = 'Nomor Induk Kependudukan (NIK) harus tepat berjumlah 16 digit angka.';
+            errorBox.classList.remove('hidden');
+            return;
+        }
+
+        if (!nik.startsWith('3201')) {
+            const prefix = nik.slice(0, 4);
+            let region = 'luar wilayah Kabupaten Bogor';
+            if (prefix === '3271') {
+                region = 'Kota Bogor';
+            } else if (prefix === '3276') {
+                region = 'Kota Depok';
+            } else if (prefix === '3275') {
+                region = 'Kota Bekasi';
+            } else if (prefix.startsWith('32')) {
+                region = 'wilayah Jawa Barat lainnya';
+            } else if (prefix.startsWith('31')) {
+                region = 'DKI Jakarta';
+            }
+
+            errorMessage.textContent = `NIK tidak memenuhi syarat: Terdeteksi NIK dari ${region} (Kode: ${prefix}). Pemilihan Kepala Daerah ini hanya diperuntukkan bagi pemilih ber-KTP Kabupaten Bogor (Kode resmi NIK: 3201).`;
             errorBox.classList.remove('hidden');
             return;
         }

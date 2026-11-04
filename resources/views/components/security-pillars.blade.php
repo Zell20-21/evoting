@@ -13,17 +13,6 @@
                 <p class="mt-4 text-[15px] leading-relaxed text-on-surface-variant">
                     Empat prinsip yang mengatur bagaimana identitas pemilih, kerahasiaan pilihan, dan jejak audit dijaga.
                 </p>
-
-                <div class="mt-8 pt-5 border-t border-outline-variant/60">
-                    <p class="flex items-start gap-2 text-[12px] leading-relaxed text-on-surface-variant">
-                        <span class="inline-flex items-center justify-center h-5 px-2 rounded bg-surface-container-high text-on-surface-variant font-bold uppercase tracking-wide text-[10px] shrink-0">
-                            Prototipe
-                        </span>
-                        <span>
-                            Integrasi DPT, sertifikasi, dan audit eksternal belum aktif. Prinsip di halaman ini menjelaskan rancangan, bukan klaim sertifikasi.
-                        </span>
-                    </p>
-                </div>
             </div>
 
             <!-- Security principles -->

@@ -889,12 +889,12 @@ section[id] {
    ========================================================================== */
 
 .admin-canvas {
-    background-color: #F1F4F8;
+    background-color: #EEF1F5;
 }
 
 .admin-sidebar-surface {
-    background: #0E1726;
-    border-right: 1px solid #1B2E4B;
+    background: #101418;
+    border-right: 1px solid #101418;
 }
 
 /* Solid application sidebar navigation link */
@@ -905,10 +905,10 @@ section[id] {
     gap: 0.75rem;
     height: 2.875rem;
     padding: 0 0.875rem;
-    border-radius: 0.625rem;
+    border-radius: 0.75rem;
     font-size: 13px;
     font-weight: 500;
-    color: #ABACB2;
+    color: #CBD5E1;
     border: 1px solid transparent;
     transition:
         background-color 150ms ease,
@@ -922,29 +922,29 @@ section[id] {
 }
 
 .admin-nav-link:hover {
-    background-color: #1B2E4B;
+    background-color: rgba(255, 255, 255, 0.06);
     color: #FFFFFF;
 }
 
 .admin-nav-link.is-active {
-    background: #7B0E1E;
+    background: #7A1C2B;
     color: #FFFFFF;
     font-weight: 600;
-    box-shadow: 0 4px 14px -4px rgba(123, 14, 30, 0.7);
+    box-shadow: none;
 }
 
 .admin-nav-link.is-active:hover {
-    background: #6A0A19;
+    background: #5E1521;
     color: #FFFFFF;
 }
 
 .admin-nav-icon {
-    color: #888EA8;
+    color: #94A3B8;
     transition: color 140ms ease;
 }
 
 .admin-nav-link:hover .admin-nav-icon {
-    color: #FFFFFF;
+    color: #E2E8F0;
 }
 
 .admin-nav-link.is-active .admin-nav-icon {

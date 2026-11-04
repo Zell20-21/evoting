@@ -16,12 +16,11 @@
 
     <!-- Executive Header Banner -->
     <div class="admin-command-banner relative overflow-hidden rounded-2xl p-6 text-white sm:p-7">
-        <div class="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-brand-500/20 blur-3xl" aria-hidden="true"></div>
         <div class="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div class="max-w-2xl">
-                <div class="inline-flex items-center gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-1">
-                    <span class="size-1.5 rounded-full bg-amber-400"></span>
-                    <span class="text-[11px] font-bold tracking-[0.14em] text-amber-300 uppercase">Siklus Hidup Pemilihan</span>
+                <div class="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-1">
+                    <span class="size-1.5 rounded-full bg-white/50"></span>
+                    <span class="text-[11px] font-semibold tracking-[0.14em] text-white/70 uppercase">Siklus Hidup Pemilihan</span>
                 </div>
                 <h1 class="mt-3 text-[23px] font-extrabold tracking-tight text-white sm:text-[26px]">
                     Kontrol &amp; Transisi Fase Pemilihan
@@ -31,13 +30,10 @@
                 </p>
             </div>
 
-            <div class="rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-xs">
-                <p class="text-[10.5px] font-bold tracking-[0.12em] text-amber-300 uppercase">Fase Aktif Saat Ini</p>
+            <div class="rounded-xl border border-white/10 px-4 py-3">
+                <p class="text-[10.5px] font-semibold tracking-[0.12em] text-white/50 uppercase">Fase Aktif Saat Ini</p>
                 <div class="mt-1 flex items-center gap-2">
-                    <span class="relative flex size-2.5">
-                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex size-2.5 rounded-full bg-emerald-400"></span>
-                    </span>
+                    <span class="size-2 rounded-full bg-console-gold"></span>
                     <span class="text-[16px] font-extrabold text-white">{{ $setting->current_phase }}</span>
                 </div>
                 <p class="mt-1 text-[11px] text-slate-300">
@@ -68,71 +64,163 @@
         </div>
     @endif
 
-    <!-- 4 Phase Cards Grid -->
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        @foreach($phases as $index => $phase)
-            @php
-                $isActive = $phase['is_active'];
-            @endphp
-            <div @class([
-                'relative flex h-full flex-col justify-between overflow-hidden rounded-xl border p-5 transition-all',
-                'border-brand-300 bg-gradient-to-br from-brand-50/90 via-white to-amber-50/40 shadow-admin-md ring-2 ring-brand-600/20' => $isActive,
-                'border-slate-200/90 bg-white shadow-admin-sm hover:border-slate-300' => ! $isActive,
-            ])>
-                <span @class([
-                    'absolute inset-x-0 top-0 h-1.5',
-                    'bg-gradient-to-r from-brand-700 via-brand-600 to-amber-500' => $isActive,
-                    'bg-slate-200' => ! $isActive,
-                ]) aria-hidden="true"></span>
+    <!-- 4 Phase Cards Grid (Institutional Lifecycle Matrix) -->
+    @php
+        $currentIndex = array_search(
+            \App\Models\ElectionSetting::normalizePhase($setting->current_phase),
+            \App\Models\ElectionSetting::PHASES,
+            true
+        );
+        $stageLabels = [
+            0 => '01 Persiapan',
+            1 => '02 Pemungutan',
+            2 => '03 Rekapitulasi',
+            3 => '04 Hasil Akhir',
+        ];
+    @endphp
+    <div class="space-y-4">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between px-0.5">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[10.5px] font-bold tracking-[0.14em] text-console-label uppercase">Siklus Tata Kelola</span>
+                    <span class="text-slate-300">&bull;</span>
+                    <span class="text-[12px] font-semibold text-slate-600">Tahap {{ $currentIndex + 1 }} dari 4</span>
+                </div>
+                <h2 class="mt-0.5 text-[16px] font-bold tracking-tight text-console-ink">Linimasa Siklus Pemilihan</h2>
+            </div>
 
-                <div>
-                    <div class="flex items-center justify-between gap-3 pt-1">
-                        <span @class([
-                            'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11.5px] font-bold',
-                            'border-brand-800 bg-brand-800 text-amber-300 shadow-2xs' => $isActive,
-                            'border-slate-200 bg-slate-100 text-slate-700' => ! $isActive,
-                        ])>
-                            TAHAP 0{{ $index + 1 }}
-                        </span>
+            <div class="inline-flex items-center gap-2 self-start rounded-lg border border-console-border bg-white px-3 py-1.5 text-[12px] shadow-2xs">
+                <span class="text-console-label">Fase Aktif:</span>
+                <span class="font-bold text-console-maroon">{{ $setting->current_phase }}</span>
+            </div>
+        </div>
 
+        <!-- 4-Stage Segmented Progress Tracker -->
+        <div class="hidden xl:grid grid-cols-4 gap-3 pt-1" aria-hidden="true">
+            @foreach($stageLabels as $stepIdx => $stepLabel)
+                <div class="flex flex-col gap-1.5">
+                    <div @class([
+                        'h-1.5 w-full rounded-full transition-colors',
+                        'bg-emerald-600' => $stepIdx < $currentIndex,
+                        'bg-console-maroon' => $stepIdx === $currentIndex,
+                        'bg-slate-200' => $stepIdx > $currentIndex,
+                    ])></div>
+                    <span @class([
+                        'text-[10.5px] font-bold tracking-wider uppercase',
+                        'text-emerald-700' => $stepIdx < $currentIndex,
+                        'text-console-maroon font-extrabold' => $stepIdx === $currentIndex,
+                        'text-slate-400' => $stepIdx > $currentIndex,
+                    ])>{{ $stepLabel }}</span>
+                </div>
+            @endforeach
+        </div>
+
+        <div class="grid grid-cols-1 gap-4.5 sm:grid-cols-2 xl:grid-cols-4">
+            @foreach($phases as $index => $phase)
+                @php
+                    $isActive = $phase['is_active'];
+                    $isCompleted = $index < $currentIndex;
+                @endphp
+                <article @class([
+                    'group relative flex h-full flex-col overflow-hidden rounded-xl border bg-white transition-all duration-200',
+                    'border-console-maroon shadow-console-card ring-1 ring-console-maroon/25' => $isActive,
+                    'border-console-border shadow-2xs hover:border-slate-300 hover:shadow-xs cursor-pointer' => ! $isActive,
+                ])
+                @if(! $isActive)
+                    onclick="const sel = document.getElementById('current_phase'); if(sel){ sel.value = '{{ $phase['key'] }}'; sel.focus(); sel.scrollIntoView({behavior: 'smooth', block: 'center'}); }"
+                @endif
+                >
+                    <div @class([
+                        'h-1 w-full shrink-0',
+                        'bg-console-maroon' => $isActive,
+                        'bg-emerald-600' => $isCompleted,
+                        'bg-slate-200' => ! $isActive && ! $isCompleted,
+                    ]) aria-hidden="true"></div>
+
+                    <div class="flex flex-1 flex-col p-5 pb-4">
+                        <div class="flex items-center justify-between gap-2.5">
+                            <span @class([
+                                'inline-flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.12em] uppercase',
+                                'text-console-maroon' => $isActive,
+                                'text-emerald-700' => $isCompleted,
+                                'text-console-label' => ! $isActive && ! $isCompleted,
+                            ])>
+                                <span class="font-mono tabular-nums">0{{ $index + 1 }}</span>
+                                <span class="text-slate-300">/</span>
+                                <span>TAHAP</span>
+                            </span>
+
+                            @if($isActive)
+                                <span class="inline-flex items-center gap-1.5 rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-console-maroon ring-1 ring-rose-200/80">
+                                    <span class="size-1.5 rounded-full bg-console-maroon"></span>
+                                    Fase Aktif
+                                </span>
+                            @elseif($isCompleted)
+                                <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
+                                    <x-admin.icon name="check" class="size-3 text-emerald-600" />
+                                    Selesai
+                                </span>
+                            @else
+                                <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200/80">
+                                    {{ $phase['badge'] }}
+                                </span>
+                            @endif
+                        </div>
+
+                        <div class="mt-4 flex items-start gap-3">
+                            <span @class([
+                                'flex size-10 shrink-0 items-center justify-center rounded-lg transition-transform',
+                                'bg-console-maroon text-white shadow-xs' => $isActive,
+                                'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70' => $isCompleted,
+                                'border border-slate-200/80 bg-slate-100 text-slate-500' => ! $isActive && ! $isCompleted,
+                            ])>
+                                <x-admin.icon :name="$phaseIcons[$phase['icon']] ?? 'calendar'" class="size-5" />
+                            </span>
+                            <div class="min-w-0">
+                                <h3 class="text-[14.5px] font-bold leading-snug tracking-tight text-console-ink">
+                                    {{ $phase['name'] }}
+                                </h3>
+                            </div>
+                        </div>
+
+                        <p class="mt-3 text-[12.5px] leading-relaxed text-console-body">
+                            {{ $phase['description'] }}
+                        </p>
+                    </div>
+
+                    <div @class([
+                        'mt-auto flex items-center justify-between gap-3 border-t px-5 py-3 text-[12px]',
+                        'border-rose-100 bg-rose-50/40' => $isActive,
+                        'border-slate-100 bg-slate-50/60' => ! $isActive,
+                    ])>
                         @if($isActive)
-                            <x-admin.badge tone="brand" dot>Aktif Sekarang</x-admin.badge>
+                            <span class="text-[11.5px] font-medium text-console-label">Status Tahapan</span>
+                            <span class="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-console-maroon">
+                                <span class="size-2 rounded-full bg-console-maroon"></span>
+                                Sedang Berjalan
+                            </span>
+                        @elseif($isCompleted)
+                            <span class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-emerald-700">
+                                <x-admin.icon name="check-circle" class="size-3.5 text-emerald-600" />
+                                Terlaksana
+                            </span>
+                            <button type="button"
+                                    onclick="event.stopPropagation(); const sel = document.getElementById('current_phase'); if(sel){ sel.value = '{{ $phase['key'] }}'; sel.focus(); sel.scrollIntoView({behavior: 'smooth', block: 'center'}); }"
+                                    class="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 shadow-2xs transition-colors hover:border-console-maroon hover:bg-rose-50/50 hover:text-console-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon">
+                                Pilih Fase Ini
+                            </button>
                         @else
-                            <x-admin.badge tone="neutral">{{ $phase['badge'] }}</x-admin.badge>
+                            <span class="text-[11.5px] font-medium text-console-label">Status Tahapan</span>
+                            <button type="button"
+                                    onclick="event.stopPropagation(); const sel = document.getElementById('current_phase'); if(sel){ sel.value = '{{ $phase['key'] }}'; sel.focus(); sel.scrollIntoView({behavior: 'smooth', block: 'center'}); }"
+                                    class="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 shadow-2xs transition-colors hover:border-console-maroon hover:bg-rose-50/50 hover:text-console-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon">
+                                Pilih Fase Ini
+                            </button>
                         @endif
                     </div>
-
-                    <div class="mt-4 flex items-center gap-3">
-                        <span @class([
-                            'inline-flex size-11 shrink-0 items-center justify-center rounded-xl border',
-                            'border-brand-200 bg-brand-100/80 text-brand-800' => $isActive,
-                            'border-slate-200 bg-slate-50 text-slate-600' => ! $isActive,
-                        ])>
-                            <x-admin.icon :name="$phaseIcons[$phase['icon']] ?? 'calendar'" class="size-5" />
-                        </span>
-                        <h3 class="text-[14.5px] leading-snug font-bold text-slate-900">{{ $phase['name'] }}</h3>
-                    </div>
-
-                    <p class="mt-3 text-[12.5px] leading-relaxed text-slate-600">{{ $phase['description'] }}</p>
-                </div>
-
-                <div class="-mx-5 -mb-5 mt-5 flex items-center justify-between gap-3 border-t border-slate-200/70 bg-slate-50/80 px-5 py-3 text-[12px]">
-                    <span class="font-medium text-slate-500">Status Tahapan</span>
-                    @if($isActive)
-                        <span class="inline-flex items-center gap-1.5 font-bold text-brand-800">
-                            <span class="size-1.5 rounded-full bg-brand-600"></span>
-                            Sedang Berjalan
-                        </span>
-                    @else
-                        <button type="button"
-                                onclick="const sel = document.getElementById('current_phase'); if(sel){ sel.value = '{{ $phase['key'] }}'; sel.focus(); sel.scrollIntoView({behavior: 'smooth', block: 'center'}); }"
-                                class="inline-flex items-center gap-1 font-semibold text-brand-700 hover:text-brand-900 hover:underline">
-                            Pilih Fase Ini &rarr;
-                        </button>
-                    @endif
-                </div>
-            </div>
-        @endforeach
+                </article>
+            @endforeach
+        </div>
     </div>
 
     <!-- Phase Transition Execution Form & Governance Guide -->
@@ -140,7 +228,7 @@
         <x-admin.card
             class="lg:col-span-2"
             title="Eksekusi Perubahan Fase Pemilihan"
-            subtitle="Pilih fase target baru untuk mengubah status siklus pemilu. Perubahan ini langsung memperbarui status di halaman publik.">
+            subtitle="Pilih fase target baru untuk mengubah status siklus pemilu. Anda dapat memajukan tahapan atau mengembalikan ke fase sebelumnya bila diperlukan penyesuaian jadwal.">
 
             <form action="{{ route('admin.phases.update') }}" method="POST" class="space-y-5">
                 @csrf
@@ -187,8 +275,8 @@
             subtitle="Prasyarat wajib state-machine pemilu.">
             <div class="space-y-3.5 text-[12.5px] leading-relaxed text-slate-600">
                 <div class="rounded-xl border border-slate-200/80 bg-slate-50 p-3.5">
-                    <p class="font-bold text-slate-900">1. Transisi Sekuensial Berjenjang</p>
-                    <p class="mt-1">Sistem menolak lompatan fase secara langsung (misalnya dari <em>Draft</em> langsung ke <em>Selesai</em>) demi menjaga keabsahan prosedur KPUD.</p>
+                    <p class="font-bold text-slate-900">1. Transisi Berjenjang &amp; Opsi Rollback</p>
+                    <p class="mt-1">Sistem mendukung transisi maju berjenjang dan pengembalian (rollback) 1 tahap (misalnya dari <em>Berlangsung</em> kembali ke <em>Draft</em> jika voting ditunda). Lompatan acak multi-tahap tetap dicegah demi menjaga integritas data.</p>
                 </div>
 
                 <div class="rounded-xl border border-slate-200/80 bg-slate-50 p-3.5">
@@ -196,9 +284,9 @@
                     <p class="mt-1">Transisi menuju <em>Berlangsung</em> mewajibkan minimal 2 Pasangan Calon berstatus aktif terdaftar di sistem.</p>
                 </div>
 
-                <div class="rounded-xl border border-brand-200/80 bg-brand-50/60 p-3.5 text-brand-950">
-                    <p class="font-bold text-brand-900">3. Sinkronisasi Publik Otomatis</p>
-                    <p class="mt-1 text-slate-700">Saat fase diatur ke <em>Hasil Diumumkan</em>, saklar publikasi tabulasi suara akan dibuka secara otomatis ke halaman publik.</p>
+                <div class="rounded-xl border border-slate-200/80 bg-slate-50 p-3.5">
+                    <p class="font-bold text-slate-900">3. Sinkronisasi Publik Otomatis</p>
+                    <p class="mt-1 text-slate-600">Saat fase diatur ke <em>Hasil Diumumkan</em>, saklar publikasi tabulasi suara akan dibuka secara otomatis ke halaman publik.</p>
                 </div>
             </div>
         </x-admin.card>

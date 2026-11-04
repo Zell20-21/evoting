@@ -350,9 +350,9 @@ class ChallengerM2NikWidgetAndInteractivityTest extends TestCase
 
     /**
      * Test 9: Node.js Interactivity Stress Harness Execution
-     * Runs 132 automated assertions verifying NIK sanitizer, validation errors,
-     * loading state transitions, suffix routing, fallback handling, FAQ accordion
-     * mutual exclusion, and mobile menu toggling.
+     * Runs 134 automated assertions verifying NIK sanitizer, validation errors,
+     * loading state transitions, suffix routing, non-Kabupaten Bogor routing,
+     * fallback handling, FAQ accordion mutual exclusion, and mobile menu toggling.
      */
     public function test_client_side_javascript_harness_passes_all_interactivity_stress_assertions(): void
     {
@@ -367,7 +367,7 @@ class ChallengerM2NikWidgetAndInteractivityTest extends TestCase
 
         $this->assertSame(0, $exitCode, "Node stress harness failed with code {$exitCode}:\n{$outputStr}");
         $this->assertStringContainsString('ALL EMPIRICAL CHALLENGER TESTS PASSED SUCCESSFULLY!', $outputStr);
-        $this->assertStringContainsString('Passed: 132', $outputStr);
+        $this->assertStringContainsString('Passed: 134', $outputStr);
         $this->assertStringContainsString('Failed: 0', $outputStr);
     }
 }

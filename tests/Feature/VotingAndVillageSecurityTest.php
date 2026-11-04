@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Candidate;
 use App\Models\District;
+use App\Models\ElectionSetting;
 use App\Models\PollingStation;
 use App\Models\User;
 use App\Models\Village;
@@ -198,8 +199,10 @@ class VotingAndVillageSecurityTest extends TestCase
 
     public function test_voter_verification_rejects_unknown_nik(): void
     {
+        // Bogor-prefix (3201) so the region gate passes and the DPT lookup misses:
+        // out-of-region prefixes are now rejected earlier by the region gate (422).
         $response = $this->postJson(route('vote.verify'), [
-            'nik' => '9999999999999999',
+            'nik' => '3201999999999999',
         ]);
 
         $response->assertStatus(404);
@@ -373,5 +376,64 @@ class VotingAndVillageSecurityTest extends TestCase
         // 16th attempt within same minute must be throttled (HTTP 429)
         $response = $this->postJson(route('vote.verify'), ['nik' => '1111222233334444']);
         $response->assertStatus(429);
+    }
+
+    /**
+     * Security: vote casting and verification are blocked outside the Berlangsung phase.
+     */
+    public function test_vote_endpoints_are_rejected_when_election_is_closed(): void
+    {
+        ElectionSetting::current()->update(['current_phase' => ElectionSetting::PHASE_SELESAI]);
+
+        $verify = $this->postJson(route('vote.verify'), ['nik' => '3201010101010001']);
+        $verify->assertStatus(422);
+        $verify->assertJson(['success' => false, 'status' => 'tidak_aktif']);
+
+        $cast = $this->postJson(route('vote.cast'), [
+            'nik' => '3201010101010001',
+            'candidate_id' => $this->candidateA1->id,
+        ]);
+        $cast->assertStatus(422);
+        $cast->assertJson(['success' => false]);
+
+        $this->assertFalse($this->voterA->fresh()->has_voted);
+        $this->assertEquals(0, $this->candidateA1->fresh()->votes_count);
+        $this->assertEquals(0, Vote::count());
+    }
+
+    /**
+     * Security: inactive candidate pairs cannot receive votes.
+     */
+    public function test_vote_cast_rejects_inactive_candidate(): void
+    {
+        $this->candidateA1->update(['is_active' => false]);
+
+        $response = $this->postJson(route('vote.cast'), [
+            'nik' => '3201010101010001',
+            'candidate_id' => $this->candidateA1->id,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson(['success' => false]);
+        $this->assertFalse($this->voterA->fresh()->has_voted);
+        $this->assertEquals(0, $this->candidateA1->fresh()->votes_count);
+        $this->assertEquals(0, Vote::count());
+    }
+
+    /**
+     * Security: responses carry baseline hardening headers.
+     */
+    public function test_responses_include_security_hardening_headers(): void
+    {
+        $response = $this->get(route('landing'));
+
+        $response->assertStatus(200);
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+        $this->assertSame('SAMEORIGIN', $response->headers->get('X-Frame-Options'));
+        $this->assertSame('strict-origin-when-cross-origin', $response->headers->get('Referrer-Policy'));
+        $this->assertSame(
+            'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+            $response->headers->get('Permissions-Policy')
+        );
     }
 }
