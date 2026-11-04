@@ -87,24 +87,6 @@
             'badge' => 'UU PDP patuh',
             'route' => 'admin.voters.index',
         ],
-        [
-            'title' => 'Rekapitulasi Suara',
-            'cta' => 'Buka Rekapitulasi',
-            'description' => 'Penghitungan berjenjang TPS dan kecamatan, serta kendali publikasi hasil.',
-            'icon' => 'chart-bar',
-            'tone' => 'purple',
-            'badge' => $metrics['tabulation_status'],
-            'route' => 'admin.tabulation.index',
-        ],
-        [
-            'title' => 'Audit Log',
-            'cta' => 'Inspeksi Log',
-            'description' => 'Jejak audit permanen untuk setiap perubahan data sensitif.',
-            'icon' => 'document-text',
-            'tone' => 'neutral',
-            'badge' => 'Immutable',
-            'route' => 'admin.audit-logs.index',
-        ],
     ];
 
     $moduleTones = [
@@ -446,15 +428,6 @@
         <x-admin.card
             title="Ringkasan Perolehan Suara Pasangan Calon"
             subtitle="Pantauan suara masuk terstruktur: Tingkat Kabupaten (Bupati) dan Pilkades per Kecamatan &amp; Desa.">
-            <x-slot:actions>
-                <div class="flex items-center gap-2">
-                    <a href="{{ route('admin.tabulation.index') }}"
-                       class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-slate-700 shadow-2xs transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-800">
-                        Buka Panel Tabulasi
-                        <x-admin.icon name="arrow-right" class="size-3.5" />
-                    </a>
-                </div>
-            </x-slot:actions>
 
             <!-- Mode Switcher Tabs -->
             <div class="mb-5 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3.5">
@@ -638,14 +611,9 @@
         <div class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-admin-xs hover:shadow-md transition-shadow">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
                 <div>
-                    <h2 class="text-[17px] font-bold text-slate-900 tracking-tight">Aktivitas Sistem &amp; Audit Terakhir</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Aktivitas audit sistem Pilkada Kabupaten Bogor</p>
+                    <h2 class="text-[17px] font-bold text-slate-900 tracking-tight">Aktivitas Sistem Terakhir</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Aktivitas operasional sistem Pilkada Kabupaten Bogor</p>
                 </div>
-                <a href="{{ route('admin.audit-logs.index') }}"
-                   class="group inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-600">
-                    Semua log
-                    <x-admin.icon name="arrow-right" class="size-3.5 text-slate-400 transition-transform duration-150 motion-safe:group-hover:translate-x-0.5" />
-                </a>
             </div>
 
             <ol class="divide-y divide-slate-100">

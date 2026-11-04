@@ -44,16 +44,16 @@ class Tier2BoundaryEdgeCaseTest extends TestCase
         );
     }
 
-    public function test_f1_b03_header_officer_login_has_accessible_anchor_or_button(): void
+    public function test_f1_b03_header_admin_login_has_accessible_anchor_or_button(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
         $content = $response->getContent();
         $this->assertMatchesRegularExpression(
-            '/<(a|button)[^>]*>(.*?)Login Petugas(.*?)/is',
+            '/<(a|button)[^>]*>(.*?)Login Admin(.*?)/is',
             $content,
-            'F1 Boundary: Login Petugas must be rendered as an accessible anchor or button element.'
+            'F1 Boundary: Login Admin must be rendered as an accessible anchor or button element.'
         );
     }
 

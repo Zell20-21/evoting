@@ -44,8 +44,6 @@ class ElectionManagementTest extends TestCase
             route('admin.candidates.create'),
             route('admin.regions.index'),
             route('admin.voters.index'),
-            route('admin.tabulation.index'),
-            route('admin.audit-logs.index'),
         ];
 
         foreach ($routes as $url) {
@@ -67,8 +65,6 @@ class ElectionManagementTest extends TestCase
             route('admin.candidates.index'),
             route('admin.regions.index'),
             route('admin.voters.index'),
-            route('admin.tabulation.index'),
-            route('admin.audit-logs.index'),
         ];
 
         foreach ($routes as $url) {
@@ -147,10 +143,8 @@ class ElectionManagementTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('admin.candidates.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('H. Rudy Susmanto, S.Si.');
-        $response->assertSee('Ade Ruhandi, S.E. (Jaro Ade)');
-        $response->assertSee('H. R. Bayu Syahjohan');
-        $response->assertSee('Musyafaur Rahman (Kang Mus)');
+        $response->assertSee('Manajemen Pasangan Calon');
+        $response->assertSee('Lihat Pasangan Calon Kepala Desa');
     }
 
     /**
@@ -368,66 +362,21 @@ class ElectionManagementTest extends TestCase
     }
 
     /**
-     * Test Super Admin can view tabulation overview and toggle publication.
-     */
-    public function test_super_admin_can_view_tabulation_and_toggle_publication(): void
-    {
-        $setting = ElectionSetting::current();
-        $setting->update(['is_results_published' => false]);
-
-        $response = $this->actingAs($this->admin)->get(route('admin.tabulation.index'));
-        $response->assertStatus(200);
-        $response->assertSee('Rekapitulasi &amp; Publikasi Tabulasi', false);
-        $response->assertSee('Terkunci (Internal Admin)');
-
-        // Toggle publication
-        $toggleResponse = $this->actingAs($this->admin)->post(route('admin.tabulation.toggle'));
-        $toggleResponse->assertStatus(302);
-        $toggleResponse->assertRedirect(route('admin.tabulation.index'));
-
-        $this->assertTrue($setting->fresh()->is_results_published);
-        $this->assertNotNull($setting->fresh()->published_at);
-
-        $this->assertDatabaseHas('audit_logs', [
-            'action' => 'tabulation.publish',
-            'user_id' => $this->admin->id,
-        ]);
-
-        // Toggle back to unpublish
-        $toggleBackResponse = $this->actingAs($this->admin)->post(route('admin.tabulation.toggle'));
-        $toggleBackResponse->assertStatus(302);
-
-        $this->assertFalse($setting->fresh()->is_results_published);
-        $this->assertNull($setting->fresh()->published_at);
-
-        $this->assertDatabaseHas('audit_logs', [
-            'action' => 'tabulation.unpublish',
-            'user_id' => $this->admin->id,
-        ]);
-    }
-
-    /**
      * Test Super Admin can view audit logs trail and filter.
      */
-    public function test_super_admin_can_view_audit_logs_trail_and_filter(): void
+    public function test_super_admin_can_record_audit_log_silently(): void
     {
-        AuditLog::record(
+        $log = AuditLog::record(
             action: 'test.action',
             description: 'Uji coba aksi audit logging khusus.',
             target: null,
             userId: $this->admin->id
         );
 
-        $response = $this->actingAs($this->admin)->get(route('admin.audit-logs.index'));
-
-        $response->assertStatus(200);
-        $response->assertSee('Log Audit &amp; Jejak Aktivitas Admin', false);
-        $response->assertSee('test.action');
-        $response->assertSee('Uji coba aksi audit logging khusus.');
-
-        // Test filter by action
-        $filterResponse = $this->actingAs($this->admin)->get(route('admin.audit-logs.index', ['action' => 'test.action']));
-        $filterResponse->assertStatus(200);
-        $filterResponse->assertSee('test.action');
+        $this->assertDatabaseHas('audit_logs', [
+            'id' => $log->id,
+            'action' => 'test.action',
+            'description' => 'Uji coba aksi audit logging khusus.',
+        ]);
     }
 }

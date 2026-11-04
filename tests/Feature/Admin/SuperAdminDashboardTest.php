@@ -90,14 +90,12 @@ class SuperAdminDashboardTest extends TestCase
 
         $response->assertStatus(200);
 
-        // All 7 module routes
+        // All module routes
         $response->assertSee(route('admin.dashboard'));
         $response->assertSee(route('admin.phases.index'));
         $response->assertSee(route('admin.candidates.index'));
         $response->assertSee(route('admin.regions.index'));
         $response->assertSee(route('admin.voters.index'));
-        $response->assertSee(route('admin.tabulation.index'));
-        $response->assertSee(route('admin.audit-logs.index'));
 
         // Indonesian module labels
         $response->assertSee('Dashboard Overview');
@@ -105,8 +103,6 @@ class SuperAdminDashboardTest extends TestCase
         $response->assertSee('Manajemen Kandidat');
         $response->assertSee('Wilayah &amp; TPS', false);
         $response->assertSee('DPT &amp; Pemilih', false);
-        $response->assertSee('Rekapitulasi Suara');
-        $response->assertSee('Audit Log');
     }
 
     /**
@@ -166,8 +162,6 @@ class SuperAdminDashboardTest extends TestCase
             'admin.candidates.index',
             'admin.regions.index',
             'admin.voters.index',
-            'admin.tabulation.index',
-            'admin.audit-logs.index',
         ];
 
         foreach ($stubRoutes as $routeName) {

@@ -276,7 +276,6 @@ class ChallengerM2NikWidgetAndInteractivityTest extends TestCase
             '#partisipasi',
             '#sebaran',
             '#faq',
-            '#login-petugas',
         ];
 
         foreach ($requiredAnchors as $anchor) {

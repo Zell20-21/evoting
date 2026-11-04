@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CandidateController;
 use App\Http\Controllers\Admin\ElectionPhaseController;
 use App\Http\Controllers\Admin\RegionalDataController;
@@ -67,6 +66,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/phases', [ElectionPhaseController::class, 'update'])->name('phases.update');
 
         // Module 2: Candidate Management (CRUD)
+        Route::get('candidates/village/{village}', [CandidateController::class, 'villageCandidates'])->name('candidates.village');
         Route::resource('candidates', CandidateController::class)->except(['show']);
 
         // Module 3: Regional & TPS Data Governance
@@ -74,12 +74,5 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Module 4: Voter (DPT) Governance
         Route::get('/voters', [VoterTabulationController::class, 'indexVoters'])->name('voters.index');
-
-        // Module 5: Tabulation & Publication Governance
-        Route::get('/tabulation', [VoterTabulationController::class, 'indexTabulation'])->name('tabulation.index');
-        Route::post('/tabulation/toggle', [VoterTabulationController::class, 'togglePublication'])->name('tabulation.toggle');
-
-        // Module 6: Audit Logging
-        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     });
 });

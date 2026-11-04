@@ -48,7 +48,6 @@
 
         <!-- Actions -->
         <div class="flex items-center gap-2.5 shrink-0">
-            <a href="#login-petugas" class="hidden xl:inline-flex items-center justify-center font-medium text-[13px] text-on-surface-variant hover:text-primary px-3 py-1.5 rounded transition-colors">Login Petugas</a>
             @auth
                 <a href="{{ route('admin.dashboard') }}"
                    class="hidden sm:inline-flex group items-center gap-2 h-9 pl-4 pr-1.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold whitespace-nowrap hover:bg-primary/95 transition-all duration-300 shadow-sm active:scale-[0.98]">
@@ -95,7 +94,6 @@
             <a href="#partisipasi" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Partisipasi</a>
             <a href="#sebaran" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Sebaran Wilayah</a>
             <a href="#faq" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">FAQ</a>
-            <a href="#login-petugas" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Login Petugas</a>
             <div class="pt-2 mt-1 border-t border-outline-variant/40">
                 @auth
                     <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-between w-full font-semibold text-[14px] text-white bg-primary rounded-lg px-3 py-2.5 transition-colors shadow-sm">

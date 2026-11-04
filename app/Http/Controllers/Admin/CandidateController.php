@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Candidate;
+use App\Models\District;
+use App\Models\Village;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,12 +19,96 @@ class CandidateController extends Controller
     /**
      * Display a listing of registered candidate pairs.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $candidates = Candidate::ordered()->get();
-        $totalVotes = Candidate::sum('votes_count');
+        // Pilkada Kabupaten candidates (Bupati & Wakil Bupati)
+        $bupatiCandidates = Candidate::whereNull('village_id')->ordered()->get();
+        $candidates = $bupatiCandidates;
+        $totalVotes = $bupatiCandidates->sum('votes_count');
 
-        return view('admin.candidates.index', compact('candidates', 'totalVotes'));
+        // All 40 districts with their sorted villages for dynamic filter
+        $districts = District::with(['villages' => fn ($q) => $q->orderBy('name')])->orderBy('name')->get();
+        $districtsJson = $districts->map(fn ($d) => [
+            'id' => $d->id,
+            'name' => $d->name,
+            'villages' => $d->villages->map(fn ($v) => [
+                'id' => $v->id,
+                'name' => $v->name,
+            ])->values(),
+        ])->values();
+
+        $selectedDistrictId = $request->integer('district_id') ?: null;
+        $selectedVillageId = $request->integer('village_id') ?: null;
+
+        $selectedVillage = null;
+        $villageCandidates = collect();
+
+        if ($selectedVillageId) {
+            $selectedVillage = Village::with('district')->find($selectedVillageId);
+            if ($selectedVillage) {
+                $selectedDistrictId = $selectedVillage->district_id;
+                $villageCandidates = Candidate::where('village_id', $selectedVillageId)->ordered()->get();
+            }
+        }
+
+        return view('admin.candidates.index', compact(
+            'bupatiCandidates',
+            'candidates',
+            'totalVotes',
+            'districts',
+            'districtsJson',
+            'selectedDistrictId',
+            'selectedVillageId',
+            'selectedVillage',
+            'villageCandidates'
+        ));
+    }
+
+    /**
+     * Get candidate pairs of a specific village via JSON for the interactive filter.
+     */
+    public function villageCandidates(Village $village): JsonResponse
+    {
+        $village->load('district');
+        $candidates = Candidate::where('village_id', $village->id)->ordered()->get();
+        $totalVotes = $candidates->sum('votes_count');
+
+        return response()->json([
+            'success' => true,
+            'village' => [
+                'id' => $village->id,
+                'name' => $village->name,
+                'district_id' => $village->district_id,
+                'district_name' => $village->district?->name,
+                'total_dpt' => $village->total_dpt,
+                'total_dpt_formatted' => number_format((int) $village->total_dpt, 0, ',', '.'),
+                'votes_count' => $village->votes_count,
+                'votes_count_formatted' => number_format((int) $village->votes_count, 0, ',', '.'),
+                'persentase' => (float) $village->participation_percentage,
+                'status' => $village->status,
+            ],
+            'total_votes' => $totalVotes,
+            'total_votes_formatted' => number_format($totalVotes, 0, ',', '.'),
+            'candidates' => $candidates->map(function (Candidate $c) use ($totalVotes) {
+                $voteShare = $totalVotes > 0 ? round(($c->votes_count / $totalVotes) * 100, 1) : 0;
+
+                return [
+                    'id' => $c->id,
+                    'ballot_number' => $c->ballot_number,
+                    'kades_name' => $c->kades_name,
+                    'wakades_name' => $c->wakades_name,
+                    'photo_url' => $c->photo_url,
+                    'vision' => $c->vision,
+                    'mission' => $c->mission,
+                    'is_active' => (bool) $c->is_active,
+                    'votes_count' => (int) $c->votes_count,
+                    'votes_count_formatted' => number_format((int) $c->votes_count, 0, ',', '.'),
+                    'vote_share' => $voteShare,
+                    'edit_url' => route('admin.candidates.edit', $c),
+                    'delete_url' => route('admin.candidates.destroy', $c),
+                ];
+            }),
+        ]);
     }
 
     /**
@@ -188,7 +275,15 @@ class CandidateController extends Controller
             details: ['deleted_ballot_number' => $ballotNumber, 'names' => $names]
         );
 
-        return redirect()->route('admin.candidates.index')
+        $redirectParams = [];
+        if ($candidate->village_id) {
+            $redirectParams = [
+                'district_id' => $candidate->village?->district_id,
+                'village_id' => $candidate->village_id,
+            ];
+        }
+
+        return redirect()->route('admin.candidates.index', $redirectParams)
             ->with('status', "Paslon No. Urut {$ballotNumber} ({$names}) berhasil dihapus.");
     }
 }

@@ -147,20 +147,6 @@
                     'icon' => 'identification',
                 ],
             ],
-            'Tabulasi & Audit' => [
-                [
-                    'label' => 'Rekapitulasi Suara',
-                    'route' => 'admin.tabulation.index',
-                    'active' => 'admin.tabulation.*',
-                    'icon' => 'chart-bar',
-                ],
-                [
-                    'label' => 'Audit Log',
-                    'route' => 'admin.audit-logs.index',
-                    'active' => 'admin.audit-logs.*',
-                    'icon' => 'document-text',
-                ],
-            ],
         ];
     @endphp
 
