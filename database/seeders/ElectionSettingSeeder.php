@@ -16,7 +16,7 @@ class ElectionSettingSeeder extends Seeder
             ['id' => 1],
             [
                 'title' => 'Pemilihan Bupati dan Wakil Bupati Kabupaten Bogor 2026',
-                'current_phase' => ElectionSetting::PHASE_BERLANGSUNG,
+                'current_phase' => ElectionSetting::PHASE_DRAFT,
                 'is_results_published' => false,
                 'published_at' => null,
                 'phase_updated_at' => now(),
