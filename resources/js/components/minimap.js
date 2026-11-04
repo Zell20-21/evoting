@@ -194,8 +194,11 @@ class BogorMinimapController {
                 zoom: defaultZoom,
                 minZoom: 9,
                 maxZoom: 17,
-                maxBounds: bounds,
-                maxBoundsViscosity: 0.8,
+                maxBounds: [
+                    [bounds[0][0] - 0.25, bounds[0][1] - 0.25],
+                    [bounds[1][0] + 0.25, bounds[1][1] + 0.25]
+                ],
+                maxBoundsViscosity: 0.4,
                 scrollWheelZoom: false, // Prevents unintended page scroll hijacking (F8 boundary)
                 preferCanvas: true,
                 zoomControl: true,
@@ -737,6 +740,14 @@ bindPanelControls() {
                 this.selectVillage(v, kName);
             });
 
+            marker.on('mouseover', () => {
+                if (typeof marker.setZIndexOffset === 'function') marker.setZIndexOffset(3000);
+            });
+
+            marker.on('mouseout', () => {
+                if (typeof marker.setZIndexOffset === 'function') marker.setZIndexOffset(1000);
+            });
+
             marker.addTo(this.map);
             this.villageMarkers.set(String(v.id || v.name), marker);
         });
@@ -760,7 +771,13 @@ bindPanelControls() {
     selectVillage(v, namaKecamatan) {
         this.activeVillage = v;
         if (this.map && v.lat && v.lng) {
-            this.map.panTo([parseFloat(v.lat), parseFloat(v.lng)], { animate: true, duration: 0.8 });
+            const vLat = parseFloat(v.lat);
+            const vLng = parseFloat(v.lng);
+            const currentZoom = (typeof this.map.getZoom === 'function') ? this.map.getZoom() : 13.5;
+            const visualCenter = this.getVisualCenter(vLat, vLng, currentZoom);
+            if (typeof this.map.panTo === 'function') {
+                this.map.panTo(visualCenter, { animate: true, duration: 0.8 });
+            }
         }
         this.openPanel(this.renderVillageHtml(v, namaKecamatan));
     }
@@ -1128,6 +1145,38 @@ bindPanelControls() {
         this.map.panTo(latLng, { animate: true, duration });
     }
 
+    /**
+     * Compute camera position offset so the target point appears centered
+     * in the VISIBLE portion of the map (accounting for the 300px side panel on desktop
+     * or the bottom sheet on mobile).
+     */
+    getVisualCenter(lat, lng, zoom = 13.5) {
+        const L = window.L;
+        if (!this.map || !L) {
+            return { lat, lng };
+        }
+
+        if (typeof this.map.project !== 'function' || typeof this.map.unproject !== 'function') {
+            return (typeof L.latLng === 'function') ? L.latLng(lat, lng) : { lat, lng };
+        }
+
+        const mobile = this.isMobileViewport();
+        // Desktop: side panel is 300px wide on the right.
+        // To center the target in the visible area (left of the card),
+        // we shift the camera center to the east by half of the panel width (~150px).
+        // Mobile: panel is a bottom sheet ~240px high. Shift center to the south (~100px).
+        const offsetX = mobile ? 0 : 150;
+        const offsetY = mobile ? 100 : 0;
+
+        try {
+            const targetPoint = this.map.project([lat, lng], zoom);
+            const offsetPoint = L.point(targetPoint.x + offsetX, targetPoint.y + offsetY);
+            return this.map.unproject(offsetPoint, zoom);
+        } catch {
+            return (typeof L.latLng === 'function') ? L.latLng(lat, lng) : { lat, lng };
+        }
+    }
+
     /* ------------------------------------------------------------------
      * Markers
      * ------------------------------------------------------------------ */
@@ -1356,7 +1405,7 @@ bindPanelControls() {
         }
     }
 
-    focusPolygon(layer, maxZoom = 13) {
+    focusPolygon(layer, maxZoom = 13.5) {
         if (!this.map || !layer || typeof layer.getBounds !== 'function') {
             return;
         }
@@ -1419,7 +1468,7 @@ bindPanelControls() {
         // 1. Highlight Polygon boundary on the map
         const targetPolygon = this.highlightPolygon(k.nama);
 
-        // 2. Active marker pin & viewport adjustment
+        // 2. Active marker pin & viewport adjustment (zoom in close so all villages are spaced & clickable)
         let marker = this.markers.get(targetKey);
         if (marker) {
             this.setActiveMarkerEl(marker);
@@ -1427,8 +1476,18 @@ bindPanelControls() {
             this.clearActiveMarker();
         }
 
-        if (targetPolygon) {
-            this.focusPolygon(targetPolygon);
+        const lat = parseFloat(k.lat ?? data.lat);
+        const lng = parseFloat(k.lng ?? data.lng);
+
+        if (this.map && !isNaN(lat) && !isNaN(lng)) {
+            const visualCenter = this.getVisualCenter(lat, lng, 13.5);
+            if (typeof this.map.flyTo === 'function') {
+                this.map.flyTo(visualCenter, 13.5, { animate: true, duration: 1.0 });
+            } else if (typeof this.map.panTo === 'function') {
+                this.map.panTo(visualCenter);
+            }
+        } else if (targetPolygon) {
+            this.focusPolygon(targetPolygon, 13.5);
         } else if (marker) {
             this.markMarkerActive(marker);
         }
@@ -1574,7 +1633,7 @@ bindPanelControls() {
         this.map.fitBounds(b, { padding: [24, 24], maxZoom: 11 });
     }
 
-    focusKecamatan(nama, zoomLevel = 13) {
+    focusKecamatan(nama, zoomLevel = 13.5) {
         if (!this.map || !nama) return;
 
         const targetKey = normalizeKecamatanKey(nama);

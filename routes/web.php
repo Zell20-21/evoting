@@ -24,8 +24,8 @@ Route::prefix('bilik-suara')->name('voting-booth.')->group(function () {
         ->name('submit-vote');
 });
 
-// Framework fallback alias for standard auth redirects: safe redirect to landing
-Route::get('/login', fn () => redirect()->route('landing'))->name('login');
+// Framework fallback alias for standard auth redirects
+Route::get('/login', fn () => redirect()->route('admin.login'))->name('login');
 
 // Voting Endpoints (Throttled for security and anti-spam)
 Route::post('/vote/verify', [VotingController::class, 'verify'])
