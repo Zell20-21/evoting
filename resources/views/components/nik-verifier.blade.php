@@ -34,7 +34,7 @@
                                maxlength="16"
                                type="text"
                                inputmode="numeric"
-                               placeholder="16 digit NIK"
+                               placeholder="Contoh: 3201041108050005"
                                required
                                autocomplete="off"
                                aria-describedby="nikHelp"
@@ -50,7 +50,7 @@
                         </button>
                     </div>
                     <p id="nikHelp" class="text-[12px] leading-5 text-on-surface-variant">
-                        Angka saja, tanpa spasi atau tanda baca.
+                        Angka saja, tanpa spasi atau tanda baca. Contoh data dummy: <button type="button" class="underline font-mono text-primary font-semibold hover:text-primary-container cursor-pointer" onclick="document.getElementById('inputNik').value='3201041108050005'; document.getElementById('inputNik').dispatchEvent(new Event('input'));">3201041108050005</button> (a.n. Argakina Balu).
                     </p>
                     <div id="nikValidationFeedback" class="hidden mt-1 text-error font-body-sm text-body-sm flex items-center gap-1.5" role="alert">
                         <span id="nikValidationMessage">Mohon masukkan 16 digit NIK secara lengkap.</span>
@@ -87,12 +87,12 @@
                                         </span>
                                     </div>
                                     <p id="statusDescBelum" class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
-                                        NIK valid terdata pada DPT Kecamatan Cibinong, TPS 014. Hak suara Anda belum digunakan.
+                                        NIK valid terdata atas nama Argakina Balu pada DPT Kecamatan Cibinong, TPS 014. Hak suara Anda belum digunakan.
                                     </p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <a id="btnDirectBilik" href="{{ route('voting-booth.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-brand-900 text-white font-bold text-[13px] hover:bg-brand-950 transition-colors shadow-sm">
+                                <a id="btnDirectBilik" href="{{ route('voting-booth.index') }}?nik=3201041108050005" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-brand-900 text-white font-bold text-[13px] hover:bg-brand-950 transition-colors shadow-sm">
                                     <span>Masuk Bilik Suara</span> →
                                 </a>
                                 <a href="#cara-memilih" class="hidden sm:inline-flex items-center gap-1 text-[13px] font-semibold text-primary whitespace-nowrap hover:underline">

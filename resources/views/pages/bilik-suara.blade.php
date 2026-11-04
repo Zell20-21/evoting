@@ -36,7 +36,7 @@
                     Masukkan NIK KTP Elektronik
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-                    Pastikan NIK 16 digit Anda terdaftar pada DPT Kabupaten Bogor untuk mendapatkan kuota 1 suara.
+                    Pastikan NIK 16 digit Anda terdaftar pada DPT Kabupaten Bogor (Contoh data dummy: <button type="button" class="underline font-mono text-brand-900 font-semibold cursor-pointer" onclick="document.getElementById('inputBoothNik').value='3201041108050005'; document.getElementById('inputBoothNik').dispatchEvent(new Event('input'));">3201041108050005</button> a.n. Argakina Balu).
                 </p>
             </div>
 
@@ -52,7 +52,7 @@
                                inputmode="numeric"
                                maxlength="16"
                                value="{{ $prefilledNik }}"
-                               placeholder="Contoh: 3201010101010001"
+                               placeholder="Contoh: 3201041108050005"
                                class="w-full h-13 px-4 text-base sm:text-lg font-mono font-semibold tracking-wider rounded-xl border-2 border-slate-300 focus:border-brand-900 focus:ring-4 focus:ring-brand-900/10 text-slate-900 placeholder:text-slate-400 placeholder:font-sans transition-all outline-none"
                                required
                                autocomplete="off" />

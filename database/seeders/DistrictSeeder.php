@@ -137,5 +137,21 @@ class DistrictSeeder extends Seeder
                 }
             }
         }
+
+        // Primary demo voter for NIK tracking simulation: Argakina Balu
+        $cibinong = District::where('name', 'Cibinong')->first();
+        if ($cibinong) {
+            $station = $cibinong->pollingStations()->first();
+            Voter::updateOrCreate(
+                ['nik' => '3201041108050005'],
+                [
+                    'district_id' => $cibinong->id,
+                    'polling_station_id' => $station?->id,
+                    'name' => 'Argakina Balu',
+                    'has_voted' => false,
+                    'voted_at' => null,
+                ]
+            );
+        }
     }
 }
