@@ -51,12 +51,12 @@ class Tier1FeatureCoverageTest extends TestCase
         $response->assertSee('FAQ');
     }
 
-    public function test_f1_04_officer_login_cta_button_rendered(): void
+    public function test_f1_04_admin_login_cta_button_rendered(): void
     {
         $response = $this->get('/');
         $response->assertStatus(200);
 
-        $response->assertSee('Login Petugas');
+        $response->assertSee('Login Admin');
     }
 
     public function test_f1_05_portal_official_subtitle_rendered(): void

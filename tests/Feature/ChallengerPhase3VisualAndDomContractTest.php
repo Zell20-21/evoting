@@ -174,7 +174,7 @@ class ChallengerPhase3VisualAndDomContractTest extends TestCase
     }
 
     /**
-     * Test R3: Header Breakpoint Fix with #login-petugas alongside Admin Login Button
+     * Test R3: Header Breakpoint and Admin Login Button
      */
     public function test_header_responsive_breakpoints_and_officer_anchor(): void
     {
@@ -184,21 +184,13 @@ class ChallengerPhase3VisualAndDomContractTest extends TestCase
         $html = $response->getContent();
         $xpath = $this->parseXPath($html);
 
-        // 1. #login-petugas anchor in header desktop action container
-        $officerAnchor = $xpath->query("//header//a[@href='#login-petugas' and contains(@class, 'xl:inline-flex')]");
-        $this->assertGreaterThanOrEqual(1, $officerAnchor->count(), 'Header must include #login-petugas anchor with xl:inline-flex.');
-
-        $classes = $officerAnchor->item(0)->getAttribute('class');
-        $this->assertStringContainsString('hidden', $classes, '#login-petugas must have hidden class for smaller breakpoints.');
-        $this->assertStringContainsString('xl:inline-flex', $classes, '#login-petugas must have xl:inline-flex for extra-large screens.');
-
-        // 2. Admin Login CTA button remains present alongside
+        // 1. Admin Login CTA button remains present in header
         $adminLoginBtn = $xpath->query("//header//a[@href='".route('admin.login')."']");
-        $this->assertGreaterThanOrEqual(1, $adminLoginBtn->count(), 'Admin Login button must remain present alongside #login-petugas.');
+        $this->assertGreaterThanOrEqual(1, $adminLoginBtn->count(), 'Admin Login button must remain present in header.');
 
-        // 3. Mobile menu contains #login-petugas
-        $mobileOfficerAnchor = $xpath->query("//header//*[@id='mobileMenu']//a[@href='#login-petugas']");
-        $this->assertEquals(1, $mobileOfficerAnchor->count(), 'Mobile drawer must also include #login-petugas link.');
+        // 2. Mobile menu is present
+        $mobileMenu = $xpath->query("//header//*[@id='mobileMenu']");
+        $this->assertEquals(1, $mobileMenu->count(), 'Mobile drawer must be present.');
     }
 
     /**

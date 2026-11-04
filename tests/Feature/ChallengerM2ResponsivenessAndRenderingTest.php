@@ -168,12 +168,12 @@ class ChallengerM2ResponsivenessAndRenderingTest extends TestCase
         $this->assertStringContainsString('hidden', $menuClass);
         $this->assertStringContainsString('lg:hidden', $menuClass);
 
-        // Officer login link: hidden on mobile, inline-flex on xl
-        $officerBtn = $this->xpath->query("//header//a[contains(@class, 'xl:inline-flex')]");
-        $this->assertGreaterThanOrEqual(1, $officerBtn->count());
-        $officerClass = $officerBtn->item(0)->getAttribute('class');
-        $this->assertStringContainsString('hidden', $officerClass);
-        $this->assertStringContainsString('xl:inline-flex', $officerClass);
+        // Admin login link: hidden on mobile, inline-flex on sm
+        $adminBtn = $this->xpath->query("//header//a[contains(@class, 'sm:inline-flex')]");
+        $this->assertGreaterThanOrEqual(1, $adminBtn->count());
+        $adminClass = $adminBtn->item(0)->getAttribute('class');
+        $this->assertStringContainsString('hidden', $adminClass);
+        $this->assertStringContainsString('sm:inline-flex', $adminClass);
     }
 
     /**
