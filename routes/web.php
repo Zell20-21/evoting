@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CandidateController;
 use App\Http\Controllers\Admin\ElectionPhaseController;
 use App\Http\Controllers\Admin\RegionalDataController;
@@ -79,8 +78,5 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Module 5: Tabulation & Publication Governance
         Route::get('/tabulation', [VoterTabulationController::class, 'indexTabulation'])->name('tabulation.index');
         Route::post('/tabulation/toggle', [VoterTabulationController::class, 'togglePublication'])->name('tabulation.toggle');
-
-        // Module 6: Audit Logging
-        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     });
 });

@@ -122,7 +122,6 @@ class ChallengerM2DashboardStressTest extends TestCase
             'admin.regions.index',
             'admin.voters.index',
             'admin.tabulation.index',
-            'admin.audit-logs.index',
         ];
 
         foreach ($modules as $routeName) {
@@ -151,7 +150,6 @@ class ChallengerM2DashboardStressTest extends TestCase
             'admin.regions.index',
             'admin.voters.index',
             'admin.tabulation.index',
-            'admin.audit-logs.index',
         ];
 
         foreach ($modules as $routeName) {
@@ -178,7 +176,6 @@ class ChallengerM2DashboardStressTest extends TestCase
             'admin.regions.index',
             'admin.voters.index',
             'admin.tabulation.index',
-            'admin.audit-logs.index',
         ];
 
         foreach ($modules as $routeName) {
@@ -257,7 +254,6 @@ class ChallengerM2DashboardStressTest extends TestCase
             'Wilayah &amp; TPS' => route('admin.regions.index'),
             'DPT &amp; Pemilih' => route('admin.voters.index'),
             'Rekapitulasi Suara' => route('admin.tabulation.index'),
-            'Audit Log' => route('admin.audit-logs.index'),
         ];
 
         foreach ($moduleLinks as $label => $url) {
@@ -384,16 +380,16 @@ class ChallengerM2DashboardStressTest extends TestCase
         $response->assertSee('Tabulasi Publik');
         $response->assertSee('Belum Dipublikasikan');
 
-        // 6 Quick Navigation Action Cards
+        // Quick Navigation Action Cards
         $response->assertSee('Buka Modul Fase');
         $response->assertSee('Kelola Paslon');
         $response->assertSee('Data Wilayah');
         $response->assertSee('Kelola Pemilih');
         $response->assertSee('Buka Rekapitulasi');
-        $response->assertSee('Inspeksi Log');
+        $response->assertDontSee('Inspeksi Log');
 
         // Dual-panel recent activity & system status
-        $response->assertSee('Aktivitas Sistem &amp; Audit Terakhir', false);
+        $response->assertSee('Aktivitas Sistem Terakhir');
         $response->assertSee('Integritas Server &amp; Layanan', false);
         $response->assertSee('MySQL Terhubung');
         $response->assertSee('5 req / 1 m');

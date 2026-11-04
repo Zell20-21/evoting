@@ -45,7 +45,6 @@ class ElectionManagementTest extends TestCase
             route('admin.regions.index'),
             route('admin.voters.index'),
             route('admin.tabulation.index'),
-            route('admin.audit-logs.index'),
         ];
 
         foreach ($routes as $url) {
@@ -68,7 +67,6 @@ class ElectionManagementTest extends TestCase
             route('admin.regions.index'),
             route('admin.voters.index'),
             route('admin.tabulation.index'),
-            route('admin.audit-logs.index'),
         ];
 
         foreach ($routes as $url) {
@@ -407,25 +405,19 @@ class ElectionManagementTest extends TestCase
     /**
      * Test Super Admin can view audit logs trail and filter.
      */
-    public function test_super_admin_can_view_audit_logs_trail_and_filter(): void
+    public function test_super_admin_can_record_audit_log_silently(): void
     {
-        AuditLog::record(
+        $log = AuditLog::record(
             action: 'test.action',
             description: 'Uji coba aksi audit logging khusus.',
             target: null,
             userId: $this->admin->id
         );
 
-        $response = $this->actingAs($this->admin)->get(route('admin.audit-logs.index'));
-
-        $response->assertStatus(200);
-        $response->assertSee('Log Audit &amp; Jejak Aktivitas Admin', false);
-        $response->assertSee('test.action');
-        $response->assertSee('Uji coba aksi audit logging khusus.');
-
-        // Test filter by action
-        $filterResponse = $this->actingAs($this->admin)->get(route('admin.audit-logs.index', ['action' => 'test.action']));
-        $filterResponse->assertStatus(200);
-        $filterResponse->assertSee('test.action');
+        $this->assertDatabaseHas('audit_logs', [
+            'id' => $log->id,
+            'action' => 'test.action',
+            'description' => 'Uji coba aksi audit logging khusus.',
+        ]);
     }
 }

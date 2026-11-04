@@ -115,7 +115,7 @@ class ChallengerPhase3VisualAndDomContractTest extends TestCase
             $this->assertEquals(1, $node->count(), "Element with id='{$id}' must exist in the admin layout.");
         }
 
-        // 4. All 7 module navigation links
+        // 4. All active module navigation links
         $modules = [
             route('admin.dashboard') => 'Dashboard Overview',
             route('admin.phases.index') => 'Fase Pemilihan',
@@ -123,7 +123,6 @@ class ChallengerPhase3VisualAndDomContractTest extends TestCase
             route('admin.regions.index') => 'Wilayah &amp; TPS',
             route('admin.voters.index') => 'DPT &amp; Pemilih',
             route('admin.tabulation.index') => 'Rekapitulasi Suara',
-            route('admin.audit-logs.index') => 'Audit Log',
         ];
         foreach ($modules as $url => $label) {
             $link = $xpath->query("//aside[@id='admin-sidebar']//nav//a[@href='{$url}']");
@@ -165,12 +164,12 @@ class ChallengerPhase3VisualAndDomContractTest extends TestCase
         $response->assertSee('Tabulasi Publik');
         $response->assertSee('Belum Dipublikasikan');
 
-        // 4. Exactly 6 quick module cards, each with a quiet text CTA
+        // 4. Quick module cards, each with a quiet text CTA
         $moduleGrid = $xpath->query("//main//div[contains(@class, 'xl:grid-cols-3')]");
         $this->assertEquals(1, $moduleGrid->count(), 'Dashboard must feature one 3-up module grid container.');
 
         $moduleCtas = $xpath->query("//main//div[contains(@class, 'xl:grid-cols-3')]//a[contains(@class, 'text-brand-700')]");
-        $this->assertEquals(6, $moduleCtas->count(), 'All 6 module cards must expose a text CTA link.');
+        $this->assertEquals(5, $moduleCtas->count(), 'All 5 module cards must expose a text CTA link.');
     }
 
     /**
