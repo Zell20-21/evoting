@@ -93,16 +93,25 @@
         title="Daftar Pemilih Tetap (DPT Terproteksi)"
         subtitle="Identitas NIK dan nama lengkap disamarkan sebagian (masked) untuk kepatuhan perlindungan data pribadi.">
         <x-slot:actions>
-            <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-600">
-                Menampilkan {{ $voters->count() }} dari {{ number_format($voters->total(), 0, ',', '.') }} record
-            </span>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button"
+                        id="toggleAllNikBtn"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:border-slate-400 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors">
+                    <x-admin.icon name="eye" id="toggleAllNikIconShow" class="size-3.5 text-slate-600" />
+                    <x-admin.icon name="eye-off" id="toggleAllNikIconHide" class="hidden size-3.5 text-slate-600" />
+                    <span id="toggleAllNikLabel">Tampilkan NIK</span>
+                </button>
+                <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-600">
+                    Menampilkan {{ $voters->count() }} dari {{ number_format($voters->total(), 0, ',', '.') }} record
+                </span>
+            </div>
         </x-slot:actions>
 
         <div class="overflow-x-auto">
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th>NIK Terproteksi</th>
+                        <th class="w-60">NIK Terproteksi</th>
                         <th>Identitas Pemilih</th>
                         <th>Kecamatan</th>
                         <th>Kode TPS</th>
@@ -114,10 +123,23 @@
                     @forelse($voters as $voter)
                         <tr>
                             <td>
-                                <span class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[12.5px] font-semibold text-slate-800">
-                                    <x-admin.icon name="lock" class="size-3 text-brand-700" />
-                                    {{ $voter->masked_nik }}
-                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="nik-badge inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[12.5px] font-semibold text-slate-800 transition-colors"
+                                          data-masked="{{ $voter->masked_nik }}"
+                                          data-full="{{ $voter->nik }}"
+                                          data-revealed="false">
+                                        <x-admin.icon name="lock" class="nik-lock-icon size-3 text-brand-700" />
+                                        <x-admin.icon name="identification" class="nik-unlocked-icon hidden size-3 text-emerald-600" />
+                                        <span class="nik-text">{{ $voter->masked_nik }}</span>
+                                    </span>
+                                    <button type="button"
+                                            class="nik-row-toggle inline-flex size-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-1 focus:ring-brand-500 shadow-2xs transition-colors"
+                                            title="Tampilkan / Sembunyikan NIK ini"
+                                            aria-label="Tampilkan NIK">
+                                        <x-admin.icon name="eye" class="row-icon-show size-3.5 text-slate-500" />
+                                        <x-admin.icon name="eye-off" class="row-icon-hide hidden size-3.5 text-slate-700" />
+                                    </button>
+                                </div>
                             </td>
                             <td>
                                 <div class="font-bold text-slate-900">{{ $voter->masked_name }}</div>
@@ -161,4 +183,107 @@
     </x-admin.card>
 
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const toggleAllBtn = document.getElementById('toggleAllNikBtn');
+        const toggleAllLabel = document.getElementById('toggleAllNikLabel');
+        const iconShow = document.getElementById('toggleAllNikIconShow');
+        const iconHide = document.getElementById('toggleAllNikIconHide');
+        let allRevealed = false;
+
+        function setRowState(row, reveal) {
+            const badge = row.querySelector('.nik-badge');
+            const text = row.querySelector('.nik-text');
+            const lockIcon = row.querySelector('.nik-lock-icon');
+            const unlockedIcon = row.querySelector('.nik-unlocked-icon');
+            const rowBtn = row.querySelector('.nik-row-toggle');
+            const rowShow = rowBtn ? rowBtn.querySelector('.row-icon-show') : null;
+            const rowHide = rowBtn ? rowBtn.querySelector('.row-icon-hide') : null;
+
+            if (!badge || !text) return;
+
+            if (reveal) {
+                text.textContent = badge.getAttribute('data-full');
+                badge.setAttribute('data-revealed', 'true');
+                badge.classList.remove('bg-slate-50', 'text-slate-800', 'border-slate-200');
+                badge.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+                if (lockIcon) lockIcon.classList.add('hidden');
+                if (unlockedIcon) unlockedIcon.classList.remove('hidden');
+                if (rowShow) rowShow.classList.add('hidden');
+                if (rowHide) rowHide.classList.remove('hidden');
+                if (rowBtn) {
+                    rowBtn.setAttribute('title', 'Sembunyikan NIK ini');
+                    rowBtn.setAttribute('aria-label', 'Sembunyikan NIK');
+                }
+            } else {
+                text.textContent = badge.getAttribute('data-masked');
+                badge.setAttribute('data-revealed', 'false');
+                badge.classList.remove('bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+                badge.classList.add('bg-slate-50', 'text-slate-800', 'border-slate-200');
+                if (lockIcon) lockIcon.classList.remove('hidden');
+                if (unlockedIcon) unlockedIcon.classList.add('hidden');
+                if (rowShow) rowShow.classList.remove('hidden');
+                if (rowHide) rowHide.classList.add('hidden');
+                if (rowBtn) {
+                    rowBtn.setAttribute('title', 'Tampilkan NIK ini');
+                    rowBtn.setAttribute('aria-label', 'Tampilkan NIK');
+                }
+            }
+        }
+
+        if (toggleAllBtn) {
+            toggleAllBtn.addEventListener('click', function () {
+                allRevealed = !allRevealed;
+                const rows = document.querySelectorAll('tbody tr');
+                rows.forEach(function (row) {
+                    setRowState(row, allRevealed);
+                });
+
+                if (allRevealed) {
+                    toggleAllLabel.textContent = 'Sembunyikan NIK';
+                    if (iconShow) iconShow.classList.add('hidden');
+                    if (iconHide) iconHide.classList.remove('hidden');
+                    toggleAllBtn.classList.add('border-emerald-300', 'bg-emerald-50', 'text-emerald-800');
+                } else {
+                    toggleAllLabel.textContent = 'Tampilkan NIK';
+                    if (iconShow) iconShow.classList.remove('hidden');
+                    if (iconHide) iconHide.classList.add('hidden');
+                    toggleAllBtn.classList.remove('border-emerald-300', 'bg-emerald-50', 'text-emerald-800');
+                }
+            });
+        }
+
+        document.querySelectorAll('.nik-row-toggle').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const tr = btn.closest('tr');
+                const badge = tr ? tr.querySelector('.nik-badge') : null;
+                if (!badge) return;
+                const isCurrentlyRevealed = badge.getAttribute('data-revealed') === 'true';
+                setRowState(tr, !isCurrentlyRevealed);
+
+                const allBadges = document.querySelectorAll('.nik-badge');
+                if (allBadges.length > 0 && toggleAllBtn) {
+                    const revealedCount = Array.from(allBadges).filter(function (b) {
+                        return b.getAttribute('data-revealed') === 'true';
+                    }).length;
+
+                    if (revealedCount === allBadges.length) {
+                        allRevealed = true;
+                        toggleAllLabel.textContent = 'Sembunyikan NIK';
+                        if (iconShow) iconShow.classList.add('hidden');
+                        if (iconHide) iconHide.classList.remove('hidden');
+                        toggleAllBtn.classList.add('border-emerald-300', 'bg-emerald-50', 'text-emerald-800');
+                    } else if (revealedCount === 0) {
+                        allRevealed = false;
+                        toggleAllLabel.textContent = 'Tampilkan NIK';
+                        if (iconShow) iconShow.classList.remove('hidden');
+                        if (iconHide) iconHide.classList.add('hidden');
+                        toggleAllBtn.classList.remove('border-emerald-300', 'bg-emerald-50', 'text-emerald-800');
+                    }
+                }
+            });
+        });
+    });
+</script>
 @endsection

@@ -354,6 +354,10 @@ class ElectionManagementTest extends TestCase
         // Assert masked NIK and masked name are rendered
         $response->assertSee($voter->masked_nik);
         $response->assertSee($voter->masked_name);
+        $response->assertSee('Tampilkan NIK');
+        $response->assertSee('data-full="'.$voter->nik.'"', false);
+        $response->assertDontSee('Server KPUD aktif');
+        $response->assertDontSee('AES-256 / Bcrypt');
 
         // Search by NIK
         $searchResponse = $this->actingAs($this->admin)->get(route('admin.voters.index', ['q' => '3201999988880001']));
