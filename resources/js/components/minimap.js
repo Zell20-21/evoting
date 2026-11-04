@@ -442,19 +442,6 @@ bindPanelControls() {
 
         this.setKicker('Kabupaten Bogor');
 
-        const centers = COMMAND_CENTERS.map((c, idx) => `
-            <button type="button"
-                    data-mm-center="${idx}"
-                    class="group flex w-full items-start gap-2.5 rounded-lg border border-outline-variant/70 bg-surface px-3 py-2.5 text-left transition-colors hover:border-primary-fixed hover:bg-surface-container-low">
-                <span class="material-symbols-outlined mt-0.5 text-[18px] text-secondary shrink-0" aria-hidden="true">${c.icon || 'account_balance'}</span>
-                <span class="min-w-0">
-                    <span class="block text-[13px] font-semibold text-on-surface leading-snug group-hover:text-primary transition-colors">${c.nama}</span>
-                    <span class="mt-0.5 block text-[11px] leading-snug text-on-surface-variant truncate">${c.alamat}</span>
-                </span>
-                <svg class="ml-auto mt-0.5 w-4 h-4 text-outline shrink-0 group-hover:text-primary transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-        `).join('');
-
         return `
             <p class="text-[11px] font-bold uppercase tracking-[0.1em] text-outline">40 kecamatan</p>
             <h5 class="mt-1 text-xl font-bold tracking-tight text-on-surface">Kabupaten Bogor</h5>
@@ -462,12 +449,7 @@ bindPanelControls() {
                 Klik pin bernomor untuk detail kecamatan, atau pin teardrop untuk pusat administrasi.
             </p>
 
-            <div class="mt-4">
-                <p class="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-outline">Alamat pusat administrasi</p>
-                <div class="space-y-2" role="list">${centers}</div>
-            </div>
-
-            <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-outline-variant/60 pt-4">
+            <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
                 <div>
                     <dt class="text-[11px] font-semibold text-on-surface-variant">DPT</dt>
                     <dd class="text-[15px] font-bold tracking-tight text-on-surface">${fmt(totalDpt)}</dd>
@@ -485,6 +467,16 @@ bindPanelControls() {
                     <dd class="text-[15px] font-bold tracking-tight text-secondary">${fmtPartisipasi}%</dd>
                 </div>
             </dl>
+
+            <div class="mt-4">
+                <div class="flex items-center justify-between text-[11px] text-on-surface-variant mb-1.5">
+                    <span>Kemajuan pemungutan</span>
+                    <span class="font-semibold text-on-surface">${fmtPartisipasi}%</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-surface-container-highest overflow-hidden">
+                    <div class="h-full rounded-full bg-secondary transition-all duration-700" style="width: ${Math.min(100, Math.max(0, partisipasi))}%"></div>
+                </div>
+            </div>
         `;
     }
 
