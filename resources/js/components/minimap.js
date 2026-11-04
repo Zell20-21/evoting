@@ -228,11 +228,8 @@ class BogorMinimapController {
             // Bi-directional sync with table & filters
             this.setupBiDirectionalSync();
 
-            // Default panel state
-            this.openPanel(this.renderOverviewHtml(), false);
-            if (this.isMobileViewport()) {
-                this.closePanel(false);
-            }
+            // Default panel state: closed initially until a kecamatan or village is selected
+            this.closePanel(false);
 
             // Responsive map resize invalidation
             window.addEventListener('resize', () => {
@@ -396,6 +393,7 @@ bindPanelControls() {
         if (this.btnOpenPanel) {
             this.btnOpenPanel.classList.add('hidden');
             this.btnOpenPanel.classList.remove('flex');
+            this.btnOpenPanel.style.display = 'none';
         }
 
         if (animate) {
@@ -408,16 +406,13 @@ bindPanelControls() {
     closePanel(animated = true) {
         if (!this.panel) return;
 
-        if (animated) {
-            this.panel.classList.add('hidden');
-        } else {
-            this.panel.classList.add('hidden');
-        }
+        this.panel.classList.add('hidden');
         this.panel.style.display = 'none';
 
         if (this.btnOpenPanel) {
-            this.btnOpenPanel.classList.remove('hidden');
-            this.btnOpenPanel.classList.add('flex');
+            this.btnOpenPanel.classList.add('hidden');
+            this.btnOpenPanel.classList.remove('flex');
+            this.btnOpenPanel.style.display = 'none';
         }
     }
 

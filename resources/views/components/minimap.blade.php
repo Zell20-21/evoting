@@ -243,7 +243,8 @@
         <button type="button"
                 id="btnOpenInfoPanel"
                 aria-label="Buka panel info peta"
-                class="hidden absolute right-3 bottom-3 md:top-3 md:right-3 md:bottom-auto z-[500] items-center gap-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur border border-outline-variant px-3.5 py-2 text-[12px] font-bold text-primary shadow-md hover:bg-surface-container transition-all active:scale-95 cursor-pointer mm-reopen-enter">
+                class="hidden absolute right-3 bottom-3 md:top-3 md:right-3 md:bottom-auto z-[500] items-center gap-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur border border-outline-variant px-3.5 py-2 text-[12px] font-bold text-primary shadow-md hover:bg-surface-container transition-all active:scale-95 cursor-pointer mm-reopen-enter"
+                style="display: none;">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
             <span>Info Peta</span>
         </button>
