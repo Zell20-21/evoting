@@ -298,15 +298,7 @@
             </div>
 
             <!-- Right Header Telemetry & Public Portal Link -->
-            <div class="flex items-center gap-2.5">
-                <div class="hidden items-center gap-2 rounded-lg bg-emerald-700 px-2.5 py-1.5 text-[10.5px] font-bold tracking-[0.06em] text-white uppercase md:inline-flex">
-                    <span class="relative flex size-2">
-                        <span class="absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75 motion-safe:animate-ping"></span>
-                        <span class="relative inline-flex size-2 rounded-full bg-emerald-200"></span>
-                    </span>
-                    Server KPUD aktif
-                </div>
-
+            <div class="flex items-center gap-3">
                 <a href="{{ route('landing') }}"
                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-console-ink transition-colors hover:border-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon">
                     <x-admin.icon name="globe" class="size-3.5 text-console-maroon" />
@@ -344,10 +336,6 @@
             <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-xs text-console-label sm:flex-row">
                 <p class="font-medium">&copy; {{ date('Y') }} Pemerintah Kabupaten Bogor &bull; Komisi Pemilihan Umum Daerah</p>
                 <p class="flex items-center gap-3">
-                    <span class="inline-flex items-center gap-1.5 rounded-md border border-emerald-700 bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold text-white">
-                        <x-admin.icon name="lock" class="size-3 text-emerald-200" />
-                        AES-256 / Bcrypt
-                    </span>
                     <span class="text-console-label">Konsol Eksekutif v2.0</span>
                 </p>
             </div>

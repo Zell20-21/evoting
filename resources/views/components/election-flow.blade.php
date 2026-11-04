@@ -37,7 +37,7 @@
         </div>
 
         <div id="tahapan" role="list" aria-label="Tahapan pemilihan" class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y border-outline-variant/50 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant/50">
-            <article role="listitem" class="py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
+            <article role="listitem" class="group py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
                 <div class="flex items-center justify-between gap-3">
                     <span class="text-[13px] font-bold tracking-[0.08em] text-primary">01</span>
                     <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] {{ $s1Status === 'Berlangsung' ? 'text-primary' : ($s1Status === 'Selesai' ? 'text-primary' : 'text-on-surface-variant') }}">
@@ -45,11 +45,18 @@
                         {{ $s1Status }}
                     </span>
                 </div>
-                <h3 class="mt-4 text-[15px] font-bold text-on-surface">Pendataan DPT</h3>
+                <div class="mt-4 mb-2 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface-container-low border border-outline-variant/50 text-primary transition-all duration-200 group-hover:bg-primary-container group-hover:text-white group-hover:border-transparent">
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                        <path d="m9 14 2 2 4-4"/>
+                    </svg>
+                </div>
+                <h3 class="text-[15px] font-bold text-on-surface">Pendataan DPT</h3>
                 <p class="mt-2 text-[13px] leading-relaxed text-on-surface-variant">Pemutakhiran data pemilih dan sosialisasi di seluruh kecamatan.</p>
             </article>
 
-            <article role="listitem" class="py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
+            <article role="listitem" class="group py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
                 <div class="flex items-center justify-between gap-3">
                     <span class="text-[13px] font-bold tracking-[0.08em] text-primary">02</span>
                     <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] {{ $s2Status === 'Berlangsung' ? 'text-primary' : ($s2Status === 'Selesai' ? 'text-primary' : 'text-on-surface-variant') }}">
@@ -57,11 +64,17 @@
                         {{ $s2Status }}
                     </span>
                 </div>
-                <h3 class="mt-4 text-[15px] font-bold text-on-surface">Pemungutan suara</h3>
+                <div class="mt-4 mb-2 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface-container-low border border-outline-variant/50 text-primary transition-all duration-200 group-hover:bg-primary-container group-hover:text-white group-hover:border-transparent">
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                        <path d="m9 11 3 3L22 4"/>
+                    </svg>
+                </div>
+                <h3 class="text-[15px] font-bold text-on-surface">Pemungutan suara</h3>
                 <p class="mt-2 text-[13px] leading-relaxed text-on-surface-variant">Verifikasi NIK dan pemungutan suara di bilik resmi.</p>
             </article>
 
-            <article role="listitem" class="py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
+            <article role="listitem" class="group py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
                 <div class="flex items-center justify-between gap-3">
                     <span class="text-[13px] font-bold tracking-[0.08em] text-primary">03</span>
                     <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] {{ $s3Status === 'Berlangsung' ? 'text-primary' : ($s3Status === 'Selesai' ? 'text-primary' : 'text-on-surface-variant') }}">
@@ -69,11 +82,19 @@
                         {{ $s3Status }}
                     </span>
                 </div>
-                <h3 class="mt-4 text-[15px] font-bold text-on-surface">Penghitungan suara</h3>
+                <div class="mt-4 mb-2 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface-container-low border border-outline-variant/50 text-primary transition-all duration-200 group-hover:bg-primary-container group-hover:text-white group-hover:border-transparent">
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 3v18h18"/>
+                        <path d="M18 17V9"/>
+                        <path d="M13 17V5"/>
+                        <path d="M8 17v-3"/>
+                    </svg>
+                </div>
+                <h3 class="text-[15px] font-bold text-on-surface">Penghitungan suara</h3>
                 <p class="mt-2 text-[13px] leading-relaxed text-on-surface-variant">Rekapitulasi suara dari seluruh TPS.</p>
             </article>
 
-            <article role="listitem" class="py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
+            <article role="listitem" class="group py-6 sm:px-6 sm:first:pl-0 sm:last:pr-0">
                 <div class="flex items-center justify-between gap-3">
                     <span class="text-[13px] font-bold tracking-[0.08em] text-primary">04</span>
                     <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] {{ $s4Status === 'Berlangsung' ? 'text-primary' : ($s4Status === 'Selesai' ? 'text-primary' : 'text-on-surface-variant') }}">
@@ -81,7 +102,14 @@
                         {{ $s4Status }}
                     </span>
                 </div>
-                <h3 class="mt-4 text-[15px] font-bold text-on-surface">Pengumuman hasil</h3>
+                <div class="mt-4 mb-2 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface-container-low border border-outline-variant/50 text-primary transition-all duration-200 group-hover:bg-primary-container group-hover:text-white group-hover:border-transparent">
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                </div>
+                <h3 class="text-[15px] font-bold text-on-surface">Pengumuman hasil</h3>
                 <p class="mt-2 text-[13px] leading-relaxed text-on-surface-variant">Penetapan dan publikasi hasil resmi.</p>
             </article>
         </div>
