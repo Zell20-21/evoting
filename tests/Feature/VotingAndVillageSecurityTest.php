@@ -173,60 +173,58 @@ class VotingAndVillageSecurityTest extends TestCase
     }
 
     /**
-     * Requirement 4: Voter verification workflow.
+     * Requirement 4: Booth NIK verification workflow.
      */
-    public function test_voter_verification_returns_eligible_status_and_village_candidates(): void
+    public function test_booth_verification_returns_eligible_status_and_binds_session(): void
     {
-        $response = $this->postJson(route('vote.verify'), [
-            'nik' => '3201010101010001',
+        $response = $this->postJson(route('voting-booth.verify-nik'), [
+            'nik' => $this->voterA->nik,
         ]);
 
         $response->assertStatus(200);
         $response->assertJson([
             'success' => true,
-            'status' => 'belum_memilih',
+            'state' => 'eligible',
             'voter' => [
-                'village_name' => 'Kelurahan Cibinong',
-                'district_name' => 'Cibinong',
+                'name' => 'Rian Pratama',
+                'quota' => 1,
             ],
         ]);
 
-        $this->assertNotEmpty($response->json('voting_token'));
-        $candidates = $response->json('candidates');
-        $this->assertCount(2, $candidates);
-        $this->assertEquals('Calon Kades A1', $candidates[0]['kades_name']);
+        // The verified session is bound server-side to the exact NIK verified.
+        $this->assertSame($this->voterA->nik, session('verified_voter.nik'));
     }
 
-    public function test_voter_verification_rejects_unknown_nik(): void
+    public function test_booth_verification_rejects_unknown_nik(): void
     {
         // Bogor-prefix (3201) so the region gate passes and the DPT lookup misses:
-        // out-of-region prefixes are now rejected earlier by the region gate (422).
-        $response = $this->postJson(route('vote.verify'), [
+        // out-of-region prefixes are rejected earlier by the region gate (422).
+        $response = $this->postJson(route('voting-booth.verify-nik'), [
             'nik' => '3201999999999999',
         ]);
 
         $response->assertStatus(404);
         $response->assertJson([
             'success' => false,
-            'status' => 'tidak_ditemukan',
+            'state' => 'not_found',
         ]);
     }
 
-    public function test_voter_verification_rejects_already_voted_nik(): void
+    public function test_booth_verification_rejects_already_voted_nik(): void
     {
         $this->voterA->update([
             'has_voted' => true,
             'voted_at' => now()->subHours(2),
         ]);
 
-        $response = $this->postJson(route('vote.verify'), [
+        $response = $this->postJson(route('voting-booth.verify-nik'), [
             'nik' => $this->voterA->nik,
         ]);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
         $response->assertJson([
             'success' => false,
-            'status' => 'sudah_memilih',
+            'state' => 'already_voted',
         ]);
     }
 
@@ -235,13 +233,13 @@ class VotingAndVillageSecurityTest extends TestCase
      */
     public function test_voter_can_cast_vote_securely_and_anonymously(): void
     {
-        // 1. Verify and obtain token
-        $verifyRes = $this->postJson(route('vote.verify'), ['nik' => $this->voterA->nik]);
-        $token = $verifyRes->json('voting_token');
+        // 1. Verify NIK and open the server-bound booth session
+        $verifyRes = $this->postJson(route('voting-booth.verify-nik'), ['nik' => $this->voterA->nik]);
+        $verifyRes->assertStatus(200);
 
-        // 2. Cast vote
-        $castRes = $this->postJson(route('vote.cast'), [
-            'voting_token' => $token,
+        // 2. Cast vote through the same session
+        $castRes = $this->postJson(route('voting-booth.submit-vote'), [
+            'nik' => $this->voterA->nik,
             'candidate_id' => $this->candidateA1->id,
         ]);
 
@@ -250,7 +248,7 @@ class VotingAndVillageSecurityTest extends TestCase
             'success' => true,
         ]);
 
-        $this->assertNotEmpty($castRes->json('receipt.ballot_hash'));
+        $this->assertNotEmpty($castRes->json('receipt.code'));
 
         // 3. Voter marked as voted
         $this->voterA->refresh();
@@ -282,14 +280,23 @@ class VotingAndVillageSecurityTest extends TestCase
      */
     public function test_double_voting_is_strictly_prevented(): void
     {
+        $session = [
+            'verified_voter' => [
+                'nik' => $this->voterA->nik,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ];
+
         // First vote
-        $this->postJson(route('vote.cast'), [
+        $this->withSession($session)->postJson(route('voting-booth.submit-vote'), [
             'nik' => $this->voterA->nik,
             'candidate_id' => $this->candidateA1->id,
         ])->assertStatus(200);
 
-        // Attempting second vote with same NIK
-        $secondAttempt = $this->postJson(route('vote.cast'), [
+        // Second attempt with a freshly restored session for the same NIK:
+        // the DPT lock inside the transaction must refuse it.
+        $secondAttempt = $this->withSession($session)->postJson(route('voting-booth.submit-vote'), [
             'nik' => $this->voterA->nik,
             'candidate_id' => $this->candidateA2->id,
         ]);
@@ -307,7 +314,13 @@ class VotingAndVillageSecurityTest extends TestCase
 
     public function test_voter_cannot_vote_for_candidate_from_different_village(): void
     {
-        $response = $this->postJson(route('vote.cast'), [
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => $this->voterA->nik,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->postJson(route('voting-booth.submit-vote'), [
             'nik' => $this->voterA->nik,
             'candidate_id' => $this->candidateB1->id, // Belongs to village B
         ]);
@@ -325,10 +338,16 @@ class VotingAndVillageSecurityTest extends TestCase
     public function test_village_recapitulation_returns_accurate_breakdown(): void
     {
         // Cast 1 vote for candidate A1
-        $this->postJson(route('vote.cast'), [
+        $this->withSession([
+            'verified_voter' => [
+                'nik' => $this->voterA->nik,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->postJson(route('voting-booth.submit-vote'), [
             'nik' => $this->voterA->nik,
             'candidate_id' => $this->candidateA1->id,
-        ]);
+        ])->assertStatus(200);
 
         $response = $this->getJson(route('api.village.rekapitulasi', $this->villageA->id));
 
@@ -366,31 +385,37 @@ class VotingAndVillageSecurityTest extends TestCase
     /**
      * Requirement 7: Rate limiting protection.
      */
-    public function test_vote_verification_endpoint_is_throttled(): void
+    public function test_voter_verification_endpoint_is_throttled(): void
     {
-        // Route has throttle:15,1
-        for ($i = 1; $i <= 15; $i++) {
-            $this->postJson(route('vote.verify'), ['nik' => '1111222233334444']);
+        // voting-booth.verify-nik has throttle:30,1
+        for ($i = 1; $i <= 30; $i++) {
+            $this->postJson(route('voting-booth.verify-nik'), ['nik' => '1111222233334444']);
         }
 
-        // 16th attempt within same minute must be throttled (HTTP 429)
-        $response = $this->postJson(route('vote.verify'), ['nik' => '1111222233334444']);
+        // 31st attempt within same minute must be throttled (HTTP 429)
+        $response = $this->postJson(route('voting-booth.verify-nik'), ['nik' => '1111222233334444']);
         $response->assertStatus(429);
     }
 
     /**
-     * Security: vote casting and verification are blocked outside the Berlangsung phase.
+     * Security: booth casting and verification are blocked outside the Berlangsung phase.
      */
     public function test_vote_endpoints_are_rejected_when_election_is_closed(): void
     {
         ElectionSetting::current()->update(['current_phase' => ElectionSetting::PHASE_SELESAI]);
 
-        $verify = $this->postJson(route('vote.verify'), ['nik' => '3201010101010001']);
+        $verify = $this->postJson(route('voting-booth.verify-nik'), ['nik' => $this->voterA->nik]);
         $verify->assertStatus(422);
-        $verify->assertJson(['success' => false, 'status' => 'tidak_aktif']);
+        $verify->assertJson(['success' => false, 'state' => 'inactive']);
 
-        $cast = $this->postJson(route('vote.cast'), [
-            'nik' => '3201010101010001',
+        $cast = $this->withSession([
+            'verified_voter' => [
+                'nik' => $this->voterA->nik,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->postJson(route('voting-booth.submit-vote'), [
+            'nik' => $this->voterA->nik,
             'candidate_id' => $this->candidateA1->id,
         ]);
         $cast->assertStatus(422);
@@ -408,8 +433,14 @@ class VotingAndVillageSecurityTest extends TestCase
     {
         $this->candidateA1->update(['is_active' => false]);
 
-        $response = $this->postJson(route('vote.cast'), [
-            'nik' => '3201010101010001',
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => $this->voterA->nik,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->postJson(route('voting-booth.submit-vote'), [
+            'nik' => $this->voterA->nik,
             'candidate_id' => $this->candidateA1->id,
         ]);
 
@@ -435,5 +466,68 @@ class VotingAndVillageSecurityTest extends TestCase
             'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
             $response->headers->get('Permissions-Policy')
         );
+    }
+
+    /**
+     * Security regression (KRITIS fix): booth ballot submission is bound to the
+     * server-side verified session. No session, a mismatched NIK, or an expired
+     * session must all be refused before any DPT write happens.
+     */
+    public function test_submit_vote_is_rejected_without_a_matching_verified_session(): void
+    {
+        $secondVoter = Voter::create([
+            'district_id' => $this->district->id,
+            'village_id' => $this->villageA->id,
+            'nik' => '3201010101010002',
+            'name' => 'Warga Kedua',
+            'has_voted' => false,
+        ]);
+
+        $session = [
+            'verified_voter' => [
+                'nik' => $this->voterA->nik,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ];
+
+        // 1. No verified session at all → refused
+        $this->postJson(route('voting-booth.submit-vote'), [
+            'nik' => $this->voterA->nik,
+            'candidate_id' => $this->candidateA1->id,
+        ])->assertStatus(422)->assertJson([
+            'success' => false,
+            'state' => 'session_expired',
+        ]);
+
+        // 2. Session verified for voter A, ballot claims voter B's NIK → refused
+        $this->withSession($session)->postJson(route('voting-booth.submit-vote'), [
+            'nik' => $secondVoter->nik,
+            'candidate_id' => $this->candidateA1->id,
+        ])->assertStatus(422)->assertJson([
+            'success' => false,
+            'state' => 'session_expired',
+        ]);
+
+        // 3. Expired session → refused
+        $this->withSession([
+            'verified_voter' => [
+                'nik' => $this->voterA->nik,
+                'verified_at' => now()->subMinutes(20)->timestamp,
+                'expires_at' => now()->subMinutes(5)->timestamp,
+            ],
+        ])->postJson(route('voting-booth.submit-vote'), [
+            'nik' => $this->voterA->nik,
+            'candidate_id' => $this->candidateA1->id,
+        ])->assertStatus(422)->assertJson([
+            'success' => false,
+            'state' => 'session_expired',
+        ]);
+
+        // No vote was recorded anywhere
+        $this->assertFalse($this->voterA->fresh()->has_voted);
+        $this->assertFalse($secondVoter->fresh()->has_voted);
+        $this->assertEquals(0, $this->candidateA1->fresh()->votes_count);
+        $this->assertEquals(0, Vote::count());
     }
 }

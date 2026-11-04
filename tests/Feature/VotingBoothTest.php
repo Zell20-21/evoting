@@ -231,7 +231,14 @@ class VotingBoothTest extends TestCase
 
         $initialCandidateVotes = $this->candidate1->votes_count;
 
-        $response = $this->postJson(route('voting-booth.submit-vote'), [
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => '3201010101010003',
+                'voter_id' => $voter->id,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->postJson(route('voting-booth.submit-vote'), [
             'nik' => '3201010101010003',
             'candidate_id' => $this->candidate1->id,
         ]);
@@ -272,7 +279,13 @@ class VotingBoothTest extends TestCase
 
         $initialCandidateVotes = $this->candidate1->votes_count;
 
-        $response = $this->postJson(route('voting-booth.submit-vote'), [
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => '3201010101010004',
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->postJson(route('voting-booth.submit-vote'), [
             'nik' => '3201010101010004',
             'candidate_id' => $this->candidate1->id,
         ]);
@@ -302,7 +315,13 @@ class VotingBoothTest extends TestCase
             'has_voted' => false,
         ]);
 
-        $response = $this->postJson(route('voting-booth.submit-vote'), [
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => '3201010101010005',
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->postJson(route('voting-booth.submit-vote'), [
             'nik' => '3201010101010005',
             'candidate_id' => $this->candidate1->id,
         ]);
@@ -479,5 +498,111 @@ class VotingBoothTest extends TestCase
         ]);
 
         $this->assertNull(session('verified_voter'), 'Booth session must not be stored while voting is inactive.');
+    }
+
+    /**
+     * Security regression: a ballot may only be cast from a server-verified
+     * booth session; direct POSTs without verification must be refused.
+     */
+    public function test_submit_vote_rejects_requests_without_verified_session(): void
+    {
+        Voter::create([
+            'district_id' => $this->district->id,
+            'polling_station_id' => $this->pollingStation->id,
+            'nik' => '3201010101010007',
+            'name' => 'Warga Tanpa Sesi',
+            'has_voted' => false,
+        ]);
+
+        $response = $this->postJson(route('voting-booth.submit-vote'), [
+            'nik' => '3201010101010007',
+            'candidate_id' => $this->candidate1->id,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson([
+            'success' => false,
+            'state' => 'session_expired',
+        ]);
+        $this->assertDatabaseHas('voters', [
+            'nik' => '3201010101010007',
+            'has_voted' => false,
+        ]);
+    }
+
+    /**
+     * Security regression: a session verified for one NIK must not be reusable
+     * to cast a ballot for a different NIK.
+     */
+    public function test_submit_vote_rejects_session_bound_to_a_different_nik(): void
+    {
+        $verifiedVoter = Voter::create([
+            'district_id' => $this->district->id,
+            'polling_station_id' => $this->pollingStation->id,
+            'nik' => '3201010101010008',
+            'name' => 'Warga Terverifikasi',
+            'has_voted' => false,
+        ]);
+
+        $victim = Voter::create([
+            'district_id' => $this->district->id,
+            'polling_station_id' => $this->pollingStation->id,
+            'nik' => '3201010101010009',
+            'name' => 'Warga Korban',
+            'has_voted' => false,
+        ]);
+
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => $verifiedVoter->nik,
+                'voter_id' => $verifiedVoter->id,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->postJson(route('voting-booth.submit-vote'), [
+            'nik' => $victim->nik,
+            'candidate_id' => $this->candidate1->id,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson([
+            'success' => false,
+            'state' => 'session_expired',
+        ]);
+        $this->assertFalse($victim->fresh()->has_voted);
+        $this->assertFalse($verifiedVoter->fresh()->has_voted);
+    }
+
+    /**
+     * Security regression: an expired verification session must not accept a ballot.
+     */
+    public function test_submit_vote_rejects_expired_verified_session(): void
+    {
+        $voter = Voter::create([
+            'district_id' => $this->district->id,
+            'polling_station_id' => $this->pollingStation->id,
+            'nik' => '3201010101010010',
+            'name' => 'Warga Sesi Kedaluwarsa',
+            'has_voted' => false,
+        ]);
+
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => $voter->nik,
+                'voter_id' => $voter->id,
+                'verified_at' => now()->subMinutes(20)->timestamp,
+                'expires_at' => now()->subMinutes(5)->timestamp,
+            ],
+        ])->postJson(route('voting-booth.submit-vote'), [
+            'nik' => $voter->nik,
+            'candidate_id' => $this->candidate1->id,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson([
+            'success' => false,
+            'state' => 'session_expired',
+        ]);
+        $this->assertFalse($voter->fresh()->has_voted);
     }
 }

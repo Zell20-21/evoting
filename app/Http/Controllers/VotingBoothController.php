@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Candidate;
 use App\Models\District;
 use App\Models\ElectionSetting;
+use App\Models\Village;
+use App\Models\Vote;
 use App\Models\Voter;
 use App\Support\NikBogorValidator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class VotingBoothController extends Controller
@@ -168,6 +172,10 @@ class VotingBoothController extends Controller
 
     /**
      * Submit an anonymous ballot vote and lock the citizen's quota.
+     *
+     * The ballot is bound to the server-side verified session: a vote may only
+     * be cast for the NIK that this session actually verified, while the
+     * verification window is still open. Direct POSTs for arbitrary NIKs fail.
      */
     public function submitVote(Request $request): JsonResponse
     {
@@ -195,24 +203,27 @@ class VotingBoothController extends Controller
             ], 422);
         }
 
+        // Session binding: the NIK on the ballot must be the NIK this session
+        // verified, inside its validity window (15 minutes).
+        $sessionVoter = $request->session()->get('verified_voter');
+        $sessionValid = is_array($sessionVoter)
+            && ! empty($sessionVoter['nik'])
+            && (! isset($sessionVoter['expires_at']) || now()->timestamp <= $sessionVoter['expires_at']);
+
+        if (! $sessionValid || $sessionVoter['nik'] !== $validated['nik']) {
+            return response()->json([
+                'success' => false,
+                'state' => 'session_expired',
+                'message' => 'Sesi verifikasi NIK tidak ditemukan, telah berakhir, atau tidak sesuai. Silakan verifikasi ulang NIK Anda.',
+            ], 422);
+        }
+
         return DB::transaction(function () use ($validated, $request) {
             /** @var Voter|null $voter */
             $voter = Voter::query()
                 ->where('nik', $validated['nik'])
                 ->lockForUpdate()
                 ->first();
-
-            if (! $voter && $this->demoProvisioningEnabled() && $validated['nik'] === self::DEMO_NIK) {
-                $cibinongDistrict = District::where('name', 'Cibinong')->first() ?? District::first();
-                $cibinongStation = $cibinongDistrict?->pollingStations()?->first();
-                $voter = Voter::create([
-                    'nik' => self::DEMO_NIK,
-                    'name' => 'Argakina Balu',
-                    'district_id' => $cibinongDistrict?->id,
-                    'polling_station_id' => $cibinongStation?->id,
-                    'has_voted' => false,
-                ]);
-            }
 
             if (! $voter) {
                 return response()->json([
@@ -242,6 +253,15 @@ class VotingBoothController extends Controller
                 ], 422);
             }
 
+            // Village scope guard: village-scoped pairs only accept voters of
+            // the same village (same rule as the previous voting API).
+            if ($candidate->village_id && $voter->village_id && $candidate->village_id !== $voter->village_id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pasangan calon tidak sesuai dengan desa tempat Anda terdaftar.',
+                ], 422);
+            }
+
             // 1. Lock voter quota (Luber Jurdil: voter table does NOT store candidate_id)
             $voter->has_voted = true;
             $voter->voted_at = now();
@@ -250,15 +270,50 @@ class VotingBoothController extends Controller
             // 2. Increment candidate vote count atomically
             $candidate->increment('votes_count');
 
-            // 3. Increment regional aggregation counters if voter has district or TPS assigned
-            if ($voter->polling_station_id && $voter->pollingStation) {
-                $voter->pollingStation->increment('votes_count');
+            // 3. Increment all aggregation counters so tabulation stays consistent
+            if ($voter->village_id) {
+                $village = Village::find($voter->village_id);
+                if ($village) {
+                    $village->increment('votes_count');
+                    $dpt = max(1, (int) $village->total_dpt);
+                    $village->update([
+                        'persentase' => round(($village->votes_count / $dpt) * 100, 2),
+                        'status' => 'Sedang Berlangsung',
+                    ]);
+                }
             }
             if ($voter->district_id && $voter->district) {
                 $voter->district->increment('votes_count');
             }
+            if ($voter->polling_station_id && $voter->pollingStation) {
+                $voter->pollingStation->increment('votes_count');
+            }
 
-            // 4. Generate anonymous cryptographic receipt code
+            // 4. Anonymous per-ballot trail for recount and audit
+            $ballotHash = hash('sha256', Str::uuid()->toString().'|'.microtime(true).'|'.(string) $candidate->id);
+            $vote = Vote::create([
+                'district_id' => $voter->district_id ?? $candidate->village?->district_id,
+                'village_id' => $voter->village_id ?? $candidate->village_id,
+                'polling_station_id' => $voter->polling_station_id,
+                'candidate_id' => $candidate->id,
+                'ballot_hash' => $ballotHash,
+                'created_at' => now(),
+            ]);
+
+            // 5. Immutable audit trail (no NIK or other PII recorded)
+            AuditLog::record(
+                action: 'vote.cast',
+                description: 'Suara sah pemilih berhasil disimpan secara aman dan anonim.',
+                target: $vote,
+                details: [
+                    'ballot_hash' => $ballotHash,
+                    'district_id' => $voter->district_id,
+                    'village_id' => $voter->village_id,
+                    'timestamp' => now()->toIso8601String(),
+                ]
+            );
+
+            // 6. Generate anonymous cryptographic receipt code
             $rawSecret = (string) $voter->id.(string) $voter->voted_at?->timestamp.(string) config('app.key');
             $receiptCode = strtoupper(substr(hash('sha256', $rawSecret), 0, 12));
 
@@ -266,7 +321,7 @@ class VotingBoothController extends Controller
                 ? $voter->voted_at->timezone('Asia/Jakarta')->format('d M Y, H:i:s').' WIB'
                 : now()->timezone('Asia/Jakarta')->format('d M Y, H:i:s').' WIB';
 
-            // 5. Invalidate verification session to prevent reuse
+            // 7. Invalidate verification session to prevent reuse
             $request->session()->forget('verified_voter');
 
             return response()->json([

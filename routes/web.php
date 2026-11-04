@@ -27,15 +27,6 @@ Route::prefix('bilik-suara')->name('voting-booth.')->group(function () {
 // Framework fallback alias for standard auth redirects
 Route::get('/login', fn () => redirect()->route('admin.login'))->name('login');
 
-// Voting Endpoints (Throttled for security and anti-spam)
-Route::post('/vote/verify', [VotingController::class, 'verify'])
-    ->middleware('throttle:15,1')
-    ->name('vote.verify');
-
-Route::post('/vote/cast', [VotingController::class, 'cast'])
-    ->middleware('throttle:10,1')
-    ->name('vote.cast');
-
 // Geospatial and Tabulation API Endpoints
 Route::prefix('api')->name('api.')->group(function () {
     Route::get('/districts/{district}/villages', [VotingController::class, 'getDistrictVillages'])

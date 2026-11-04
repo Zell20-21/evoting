@@ -93,14 +93,14 @@ class AdminParameterHardeningTest extends TestCase
             $this->assertStringNotContainsString('QS-2026', $auditLogs->getContent(), 'Payload must not match the audit record.');
         }
 
-        $voteVerify = $this->postJson(route('vote.verify'), ['nik' => "' OR '1'='1"]);
+        $voteVerify = $this->postJson(route('voting-booth.verify-nik'), ['nik' => "' OR '1'='1"]);
         $voteVerify->assertStatus(422);
 
         $boothVerify = $this->postJson(route('voting-booth.verify-nik'), ['nik' => "3201041108050005'--"]);
         $boothVerify->assertStatus(422);
 
         // 16-char payload passes size:16 and must still be rejected by the digits regex.
-        $payloadSized = $this->postJson(route('vote.verify'), ['nik' => "1234567890123'or"]);
+        $payloadSized = $this->postJson(route('voting-booth.verify-nik'), ['nik' => "1234567890123'or"]);
         $payloadSized->assertStatus(422);
     }
 
