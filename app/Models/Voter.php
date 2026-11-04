@@ -13,6 +13,7 @@ class Voter extends Model
 
     protected $fillable = [
         'district_id',
+        'village_id',
         'polling_station_id',
         'nik',
         'name',
@@ -22,6 +23,7 @@ class Voter extends Model
 
     protected $casts = [
         'district_id' => 'integer',
+        'village_id' => 'integer',
         'polling_station_id' => 'integer',
         'has_voted' => 'boolean',
         'voted_at' => 'datetime',
@@ -33,6 +35,14 @@ class Voter extends Model
     public function district(): BelongsTo
     {
         return $this->belongsTo(District::class);
+    }
+
+    /**
+     * Village that this voter belongs to.
+     */
+    public function village(): BelongsTo
+    {
+        return $this->belongsTo(Village::class);
     }
 
     /**

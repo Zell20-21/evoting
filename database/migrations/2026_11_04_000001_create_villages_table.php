@@ -1,0 +1,39 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('villages', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('district_id')->constrained('districts')->cascadeOnDelete();
+            $table->string('name');
+            $table->string('code', 50)->nullable();
+            $table->decimal('lat', 10, 7)->default(0);
+            $table->decimal('lng', 10, 7)->default(0);
+            $table->unsignedInteger('total_dpt')->default(0);
+            $table->unsignedInteger('votes_count')->default(0);
+            $table->decimal('persentase', 5, 2)->default(0.00);
+            $table->string('status', 50)->default('Belum Dimulai');
+            $table->timestamps();
+
+            $table->index(['district_id', 'name']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('villages');
+    }
+};
+

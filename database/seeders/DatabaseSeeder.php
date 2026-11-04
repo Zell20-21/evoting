@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             ElectionSettingSeeder::class,
             DistrictSeeder::class,
             CandidateSeeder::class,
+            VillageSeeder::class,
         ]);
     }
 }

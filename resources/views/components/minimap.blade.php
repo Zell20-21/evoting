@@ -86,39 +86,52 @@
 
     <!-- Map Viewport -->
     <div class="relative w-full h-96 md:h-[520px] min-h-[420px] bg-surface-container-high overflow-hidden" id="minimapViewport">
-        <!-- Modal Detail Paslon -->
-<div id="modalDetailPaslon"
-     class="hidden fixed inset-0 z-[9999] items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <!-- Modal Detail Paslon (Animatif & Interaktif) -->
+        <div id="modalDetailPaslon"
+             class="hidden fixed inset-0 z-[9999] items-center justify-center bg-black/65 backdrop-blur-md p-3 sm:p-5"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="modalTitlePaslon">
 
-    <div class="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white shadow-2xl">
+            <div id="modalDetailPaslonDialog"
+                 class="relative w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-gray-100 flex flex-col">
 
-        <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white border-b">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-[#7B0E1E]">
-                    Pemilihan Kepala Daerah
-                </p>
+                <!-- Vibrant Top Accent Gradient Bar -->
+                <div class="h-1.5 w-full bg-gradient-to-r from-[#7B0E1E] via-[#A01528] to-[#D97706] shrink-0 rounded-t-3xl"></div>
 
-                <h3 class="text-xl font-bold text-gray-900">
-                    Daftar Pasangan Calon
-                </h3>
+                <!-- Sticky Header with Glassmorphism -->
+                <div class="sticky top-0 z-20 flex items-center justify-between px-6 py-4 bg-white/95 backdrop-blur-md border-b border-gray-100 shrink-0">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#7B0E1E] animate-ping"></span>
+                            <p id="modalKickerPaslon" class="text-[11px] font-extrabold uppercase tracking-widest text-[#7B0E1E]">
+                                Pemilihan Kepala Desa (Pilkades)
+                            </p>
+                        </div>
 
-                <p id="modalNamaKecamatan" class="text-sm text-gray-500 mt-1"></p>
+                        <h3 id="modalTitlePaslon" class="text-lg sm:text-xl font-black text-gray-900 tracking-tight mt-0.5">
+                            Daftar Pasangan Calon Kades &amp; Wakades
+                        </h3>
+
+                        <p id="modalNamaKecamatan" class="text-xs text-gray-500 font-medium mt-0.5 flex items-center gap-1"></p>
+                    </div>
+
+                    <button type="button"
+                            id="btnCloseModalPaslon"
+                            class="w-9 h-9 rounded-full bg-gray-100/80 hover:bg-[#7B0E1E]/10 hover:text-[#7B0E1E] text-gray-500 flex items-center justify-center transition-all duration-200 hover:rotate-90 active:scale-95 cursor-pointer shrink-0"
+                            aria-label="Tutup modal">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div id="modalPaslonContent" class="p-5 sm:p-6 overflow-y-auto">
+                    <!-- Konten paslon diisi JavaScript -->
+                </div>
+
             </div>
-
-            <button type="button"
-                    id="btnCloseModalPaslon"
-                    class="w-9 h-9 rounded-full hover:bg-gray-100 text-gray-600"
-                    aria-label="Tutup modal">
-                ✕
-            </button>
         </div>
-
-        <div id="modalPaslonContent" class="p-6">
-            <!-- Konten paslon diisi JavaScript -->
-        </div>
-
-    </div>
-</div>
         <!-- Leaflet Mount Target -->
         <div id="bogor-minimap"
              class="w-full h-full z-0"
@@ -201,21 +214,30 @@
             </div>
 
             <!-- Quick Actions -->
-            <div class="grid grid-cols-2 md:grid-cols-1 gap-2 border-t border-outline-variant/60 px-4 py-3 bg-surface-container-low/60 shrink-0">
+            <div class="grid grid-cols-1 gap-2 border-t border-outline-variant/60 px-4 py-3 bg-surface-container-low/60 shrink-0">
                 <button type="button"
-                        id="btnFocusCibinong"
-                        title="Fokus ke Pusat Pemerintahan di Cibinong"
-                        class="w-full inline-flex items-center justify-center gap-1.5 min-h-9 h-auto py-1.5 rounded-lg bg-primary-container text-on-primary text-[11px] font-bold shadow-sm hover:bg-primary transition-all active:scale-[0.98] cursor-pointer">
-                    <span class="material-symbols-outlined text-[14px] text-secondary-fixed">account_balance</span>
-                    <span>Pusat Tegar Beriman</span>
+                        id="btnShowAllVillages"
+                        title="Tampilkan Seluruh Desa se-Kabupaten Bogor di Peta"
+                        class="w-full inline-flex items-center justify-center gap-1.5 min-h-9 h-auto py-1.5 rounded-lg bg-[#7B0E1E] text-white text-[11px] font-bold shadow-sm hover:bg-[#600B18] transition-all active:scale-[0.98] cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">holiday_village</span>
+                    <span>Tampilkan Semua Desa (438 Desa)</span>
                 </button>
-                <button type="button"
-                        id="btnResetBogorBounds"
-                        title="Tampilkan Seluruh Wilayah Kabupaten Bogor"
-                        class="w-full inline-flex items-center justify-center gap-1.5 min-h-9 h-auto py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[11px] font-semibold hover:bg-surface-container transition-all active:scale-[0.98] cursor-pointer">
-                    <span class="material-symbols-outlined text-[14px]">crop_free</span>
-                    <span>Seluruh Wilayah (40 Kec)</span>
-                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button"
+                            id="btnFocusCibinong"
+                            title="Fokus ke Pusat Pemerintahan Tegar Beriman di Cibinong"
+                            class="w-full inline-flex items-center justify-center gap-1.5 min-h-9 h-auto py-1.5 rounded-lg bg-primary-container text-on-primary text-[11px] font-bold shadow-sm hover:bg-primary transition-all active:scale-[0.98] cursor-pointer">
+                        <span class="material-symbols-outlined text-[14px] text-secondary-fixed">account_balance</span>
+                        <span>Pusat Tegar Beriman</span>
+                    </button>
+                    <button type="button"
+                            id="btnResetBogorBounds"
+                            title="Tampilkan Seluruh Wilayah Kabupaten Bogor"
+                            class="w-full inline-flex items-center justify-center gap-1.5 min-h-9 h-auto py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[11px] font-semibold hover:bg-surface-container transition-all active:scale-[0.98] cursor-pointer">
+                        <span class="material-symbols-outlined text-[14px]">crop_free</span>
+                        <span>Seluruh Wilayah (40 Kec)</span>
+                    </button>
+                </div>
             </div>
         </aside>
 
@@ -247,7 +269,7 @@
     <div class="px-5 py-3 border-t border-outline-variant/60 bg-surface-container-lowest flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] text-on-surface-variant">
         <p class="flex items-center gap-2 min-w-0">
             <svg class="w-4 h-4 text-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5l2.5 2.5L22 3.5M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            <span class="truncate"><strong class="text-on-surface font-semibold">Petunjuk:</strong> Klik pin bernomor untuk detail kecamatan di panel informasi.</span>
+            <span class="truncate"><strong class="text-on-surface font-semibold">Petunjuk:</strong> Klik kecamatan untuk zoom in &amp; melihat seluruh desa, lalu klik desa untuk melihat paslon Kades &amp; Wakades.</span>
         </p>
         <p class="flex items-center gap-1.5 text-[11px] text-outline shrink-0">
             <span>Provider: {{ strtoupper($provider) }} (OpenStreetMap)</span>

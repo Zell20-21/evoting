@@ -346,6 +346,28 @@ section[id] {
     box-shadow: none;
 }
 
+/* Village Leaflet marker pill container */
+.village-leaflet-marker {
+    background: transparent !important;
+    border: none !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    pointer-events: auto !important;
+    z-index: 900;
+}
+
+.village-map-pin-pill {
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms ease;
+    box-shadow: 0 2px 6px -1px rgba(0, 0, 0, 0.16), 0 1px 3px -1px rgba(0, 0, 0, 0.1);
+}
+
+.village-map-pin-pill:hover {
+    transform: scale(1.08) translateY(-2px);
+    box-shadow: 0 4px 12px -2px rgba(123, 14, 30, 0.35);
+}
+
 /* Numbered kecamatan pins */
 .pin-marker {
     position: relative;
@@ -574,6 +596,63 @@ section[id] {
     .leaflet-tile-pane {
         filter: none;
     }
+}
+
+/* -----------------------------------------------------------------
+ * Animated Modal Detail Paslon (F8/F9 UX Enhancement)
+ * ----------------------------------------------------------------- */
+#modalDetailPaslon {
+    transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), backdrop-filter 280ms ease;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#modalDetailPaslon.modal-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#modalDetailPaslonDialog {
+    transform: scale(0.92) translateY(24px);
+    opacity: 0;
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease;
+    will-change: transform, opacity;
+}
+
+#modalDetailPaslon.modal-open #modalDetailPaslonDialog {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+/* Staggered entry animation for paslon candidate cards */
+@keyframes paslonCardFadeUp {
+    0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.paslon-card-enter {
+    animation: paslonCardFadeUp 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Custom sleek scrollbar for modal dialog */
+#modalDetailPaslonDialog::-webkit-scrollbar {
+    width: 6px;
+}
+#modalDetailPaslonDialog::-webkit-scrollbar-track {
+    background: transparent;
+}
+#modalDetailPaslonDialog::-webkit-scrollbar-thumb {
+    background: rgba(123, 14, 30, 0.25);
+    border-radius: 9999px;
+}
+#modalDetailPaslonDialog::-webkit-scrollbar-thumb:hover {
+    background: rgba(123, 14, 30, 0.5);
 }
 
 /* -----------------------------------------------------------------

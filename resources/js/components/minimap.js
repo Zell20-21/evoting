@@ -86,6 +86,12 @@ class BogorMinimapController {
         this.btnOpenPanel = document.getElementById('btnOpenInfoPanel');
         this.btnClosePanel = document.getElementById('btnCloseInfoPanel');
 
+        // Village-level data & markers
+        this.villageMarkers = new Map();
+        this.activeVillages = [];
+        this.activeVillage = null;
+        this.currentKecamatanName = null;
+
         // Milestone M5: GeoJSON boundary layers and polygon styling
         this.geojsonUrl = this.container.dataset.geojsonUrl || this.container.dataset.boundaryUrl || '/geojson/bogor-kecamatan.geojson';
         this.geoJsonLayer = null;
@@ -277,6 +283,35 @@ bindPanelControls() {
                 return;
             }
 
+            // Tombol detail pasangan calon per desa (Kades & Wakades)
+            const villagePaslonEl = e.target.closest('[data-mm-village-paslon]');
+            if (villagePaslonEl) {
+                const vId = villagePaslonEl.getAttribute('data-mm-village-paslon');
+                const vName = villagePaslonEl.getAttribute('data-mm-village-name');
+                const kName = villagePaslonEl.getAttribute('data-mm-kecamatan-name') || this.currentKecamatanName;
+                this.openVillagePaslonModalById(vId, vName, kName);
+                return;
+            }
+
+            // Tombol pilih desa dari list panel
+            const selectVillageEl = e.target.closest('[data-mm-select-village]');
+            if (selectVillageEl) {
+                const vId = selectVillageEl.getAttribute('data-mm-select-village');
+                this.focusVillageById(vId);
+                return;
+            }
+
+            // Tombol kembali ke info kecamatan
+            const backKecamatanEl = e.target.closest('[data-mm-back-kecamatan]');
+            if (backKecamatanEl) {
+                const kNama = backKecamatanEl.getAttribute('data-mm-back-kecamatan');
+                const data = this.findKecamatanData(kNama);
+                if (data) {
+                    this.openPanel(this.renderKecamatanHtml(data));
+                }
+                return;
+            }
+
             // Tombol detail pasangan calon
             const detailPaslonEl = e.target.closest('[data-mm-detail-paslon]');
 
@@ -298,7 +333,9 @@ bindPanelControls() {
             const backEl = e.target.closest('[data-mm-back-overview]');
 
             if (backEl) {
+                this.clearVillageMarkers();
                 this.clearActiveMarker();
+                this.resetPolygonStyles();
                 this.openPanel(this.renderOverviewHtml());
             }
         });
@@ -506,164 +543,562 @@ bindPanelControls() {
                 </div>
             </dl>
 
+            ${this.renderVillagePillsSection(k)}
+
             <button type="button"
                     data-mm-sync-table="${k.nama}"
-                    class="mt-5 inline-flex w-full items-center justify-center gap-2 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-[12px] font-bold text-primary hover:bg-surface-container transition-all active:scale-[0.98] cursor-pointer">
+                    class="mt-4 inline-flex w-full items-center justify-center gap-2 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-[12px] font-bold text-primary hover:bg-surface-container transition-all active:scale-[0.98] cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
                 Sorot di Tabel Rekapitulasi
             </button>
 
             <button type="button"
-        data-mm-detail-paslon="${this.escapeHtml(k.nama)}"
-        class="mt-3 inline-flex w-full items-center justify-center gap-2 h-10 rounded-lg bg-[#7B0E1E] text-white text-[12px] font-bold hover:bg-[#600B18] transition-all active:scale-[0.98] cursor-pointer">
-
-    <span class="material-symbols-outlined text-[17px]">
-        groups
-    </span>
-
-    Lihat Detail Paslon
-</button>
+                    data-mm-detail-paslon="${this.escapeHtml(k.nama)}"
+                    class="mt-2.5 inline-flex w-full items-center justify-center gap-2 h-10 rounded-lg bg-[#7B0E1E] text-white text-[12px] font-bold hover:bg-[#600B18] transition-all active:scale-[0.98] cursor-pointer">
+                <span class="material-symbols-outlined text-[17px]">groups</span>
+                Lihat Paslon Kades &amp; Wakades
+            </button>
         `;
     }
 
-    escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
-    })[char]);
-}
+    renderVillagePillsSection(k) {
+        const villages = (k.villages && Array.isArray(k.villages)) ? k.villages : (this.activeVillages || []);
+        if (!villages || villages.length === 0) return '';
 
-openPaslonModal(namaKecamatan) {
-    const modal = document.getElementById('modalDetailPaslon');
-    const content = document.getElementById('modalPaslonContent');
-    const title = document.getElementById('modalNamaKecamatan');
-
-    if (!modal || !content || !title) return;
-
-    title.textContent = `Kecamatan ${namaKecamatan}`;
-
-    if (!Array.isArray(this.paslonList) || this.paslonList.length === 0) {
-        content.innerHTML = `
-            <div class="py-10 text-center">
-                <p class="font-semibold text-gray-700">
-                    Data pasangan calon belum tersedia.
-                </p>
-                <p class="text-sm text-gray-500 mt-2">
-                    Silakan hubungi administrator.
-                </p>
-            </div>
-        `;
-    } else {
-        content.innerHTML = this.paslonList.map((paslon) => {
-            const escape = (value) => this.escapeHtml(value);
-            const foto = escape(paslon.photo_url || '');
-            const nomor = escape(paslon.ballot_number);
-            const bupati = escape(paslon.bupati_name);
-            const wakil = escape(paslon.vice_bupati_name);
-            const partai = escape(paslon.party_endorsements || '-');
-            const visi = escape(paslon.vision || '-');
-            const misi = escape(paslon.mission || '-');
+        const pills = villages.map((v) => {
+            const isFin = v.status === 'Selesai';
+            const isOng = v.status === 'Sedang Berlangsung';
+            const bgDot = isFin ? '#10B981' : (isOng ? '#D97706' : '#6B7280');
+            const vShort = (v.name || '').replace(/^Desa\s+|^Kelurahan\s+/i, '');
 
             return `
-                <article class="mb-5 overflow-hidden rounded-xl border border-gray-200 bg-white">
+                <button type="button"
+                        data-mm-select-village="${v.id || v.name}"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-highest/80 hover:bg-[#7B0E1E] hover:text-white text-[11px] font-medium text-on-surface transition-all cursor-pointer">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${bgDot}"></span>
+                    <span class="truncate max-w-[120px]">${this.escapeHtml(vShort)}</span>
+                </button>
+            `;
+        }).join('');
 
-                    <div class="flex items-center justify-between px-5 py-3 bg-gray-50 border-b">
-                        <h4 class="font-bold text-gray-900">
-                            Pasangan Calon Nomor Urut ${nomor}
-                        </h4>
+        return `
+            <div class="mt-4 border-t border-outline-variant/60 pt-3">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-outline">Daftar Desa (${villages.length})</span>
+                    <span class="text-[10px] text-gray-500">Klik untuk melihat paslon</span>
+                </div>
+                <div class="flex flex-wrap gap-1 max-h-36 overflow-y-auto pr-1">
+                    ${pills}
+                </div>
+            </div>
+        `;
+    }
 
-                        <span class="rounded-full bg-[#7B0E1E]/10 px-3 py-1 text-xs font-bold text-[#7B0E1E]">
-                            No. ${nomor}
-                        </span>
+    renderVillageHtml(v, namaKecamatan) {
+        this.setKicker(`Desa &middot; ${namaKecamatan}`);
+
+        const isFinished = v.status === 'Selesai';
+        const isOngoing = v.status === 'Sedang Berlangsung';
+        const statusColor = isFinished ? '#10B981' : (isOngoing ? '#D97706' : '#6B7280');
+        const dptFormatted = v.total_dpt_formatted || (typeof v.total_dpt === 'number' ? v.total_dpt.toLocaleString('id-ID') : '-');
+        const suaraFormatted = v.votes_count_formatted || (typeof v.votes_count === 'number' ? v.votes_count.toLocaleString('id-ID') : '-');
+        const pct = parseFloat(v.persentase || 0);
+
+        return `
+            <div class="flex items-start gap-2.5">
+                <span class="inline-flex h-8 min-w-8 items-center justify-center rounded-full px-1.5 text-[12px] font-extrabold text-white shrink-0 bg-[#7B0E1E]">
+                    <span class="material-symbols-outlined text-[16px]">holiday_village</span>
+                </span>
+                <div class="min-w-0">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.1em] text-outline">KECAMATAN ${this.escapeHtml(namaKecamatan.toUpperCase())}</p>
+                    <h5 class="text-lg font-bold tracking-tight text-on-surface leading-tight truncate">${this.escapeHtml(v.name)}</h5>
+                </div>
+            </div>
+
+            <span class="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-surface-container-high/70 px-2.5 py-1 text-[11px] font-bold text-on-surface whitespace-nowrap">
+                <span class="w-2 h-2 rounded-full" style="background:${statusColor}"></span>
+                ${this.escapeHtml(v.status || 'Berlangsung')}
+            </span>
+
+            <div class="mt-4">
+                <div class="flex items-end justify-between">
+                    <span class="text-[12px] font-semibold text-on-surface-variant">Partisipasi Desa</span>
+                    <span class="text-2xl font-extrabold tracking-tight text-[#7B0E1E]">${pct}%</span>
+                </div>
+                <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-container-highest" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="h-full rounded-full transition-all duration-700 bg-[#7B0E1E]" style="width:${Math.min(100, Math.max(0, pct))}%"></div>
+                </div>
+            </div>
+
+            <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
+                <div>
+                    <dt class="text-[11px] font-semibold text-on-surface-variant">Suara Masuk</dt>
+                    <dd class="text-[15px] font-bold tracking-tight text-on-surface tabular-nums">${this.escapeHtml(suaraFormatted)}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-semibold text-on-surface-variant">DPT Desa</dt>
+                    <dd class="text-[15px] font-bold tracking-tight text-on-surface tabular-nums">${this.escapeHtml(dptFormatted)}</dd>
+                </div>
+            </dl>
+
+            <button type="button"
+                    data-mm-village-paslon="${v.id}"
+                    data-mm-village-name="${this.escapeHtml(v.name)}"
+                    data-mm-kecamatan-name="${this.escapeHtml(namaKecamatan)}"
+                    class="mt-4 inline-flex w-full items-center justify-center gap-2 h-11 rounded-lg bg-[#7B0E1E] text-white text-[13px] font-bold hover:bg-[#600B18] shadow-md transition-all active:scale-[0.98] cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]">groups</span>
+                <span>Lihat Paslon Kades &amp; Wakades</span>
+            </button>
+
+            <button type="button"
+                    data-mm-back-kecamatan="${this.escapeHtml(namaKecamatan)}"
+                    class="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 h-8 rounded-lg border border-outline-variant bg-surface-container-lowest text-[11px] font-semibold text-on-surface-variant hover:bg-surface-container transition-all cursor-pointer">
+                <span class="material-symbols-outlined text-[14px]">arrow_back</span>
+                <span>Kembali ke Wilayah Kecamatan</span>
+            </button>
+        `;
+    }
+
+    loadVillagesForKecamatan(namaKecamatan, data) {
+        this.currentKecamatanName = namaKecamatan;
+        this.clearVillageMarkers();
+
+        let villages = [];
+        if (data && data.k && Array.isArray(data.k.villages) && data.k.villages.length > 0) {
+            villages = data.k.villages;
+        } else {
+            const found = this.findKecamatanData(namaKecamatan);
+            if (found && found.k && Array.isArray(found.k.villages) && found.k.villages.length > 0) {
+                villages = found.k.villages;
+            }
+        }
+
+        if (villages.length > 0) {
+            this.activeVillages = villages;
+            this.renderVillageMarkers(villages, namaKecamatan);
+            return Promise.resolve(villages);
+        }
+
+        return fetch(`/api/districts/${encodeURIComponent(namaKecamatan)}/villages`)
+            .then((res) => (res.ok ? res.json() : null))
+            .then((json) => {
+                if (json && Array.isArray(json.villages)) {
+                    this.activeVillages = json.villages;
+                    if (data && data.k) {
+                        data.k.villages = json.villages;
+                    }
+                    this.renderVillageMarkers(json.villages, namaKecamatan);
+                    if (this.panelContent && document.querySelector('[data-mm-select-village]') === null) {
+                        this.openPanel(this.renderKecamatanHtml(data));
+                    }
+                    return json.villages;
+                }
+                return [];
+            })
+            .catch((err) => {
+                console.warn('[BogorMinimap] Failed loading villages:', err);
+                return [];
+            });
+    }
+
+    renderVillageMarkers(villages, namaKecamatan) {
+        const L = window.L;
+        if (!L || !this.map || !Array.isArray(villages)) return;
+
+        this.clearVillageMarkers();
+
+        villages.forEach((v) => {
+            if (!v.lat || !v.lng) return;
+
+            const isFinished = v.status === 'Selesai';
+            const isOngoing = v.status === 'Sedang Berlangsung';
+            const dotColor = isFinished ? '#10B981' : (isOngoing ? '#D97706' : '#6B7280');
+            const shortName = (v.name || '').replace(/^Desa\s+|^Kelurahan\s+/i, '');
+            const kName = namaKecamatan || v.district_name || 'Kabupaten Bogor';
+
+            const iconHtml = `
+                <div class="village-map-pin-pill inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/95 text-gray-800 text-[11px] font-bold shadow-md border border-[#7B0E1E]/30 hover:border-[#7B0E1E] hover:scale-105 transition-all cursor-pointer whitespace-nowrap">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${dotColor}"></span>
+                    <span class="truncate max-w-[120px]">${this.escapeHtml(shortName)}</span>
+                </div>
+            `;
+
+            const marker = L.marker([parseFloat(v.lat), parseFloat(v.lng)], {
+                icon: L.divIcon({
+                    className: 'village-leaflet-marker',
+                    html: iconHtml,
+                    iconAnchor: [30, 14],
+                    iconSize: null
+                }),
+                zIndexOffset: 1000
+            });
+
+            marker.bindTooltip(`
+                <div class="text-xs">
+                    <strong>${this.escapeHtml(v.name)}</strong><br>
+                    <span class="text-[10px] text-gray-500">Kecamatan ${this.escapeHtml(kName)}</span><br>
+                    <span>Partisipasi: ${v.persentase || 0}%</span><br>
+                    <span class="text-[10px] text-gray-500">${this.escapeHtml(v.status || '')}</span>
+                </div>
+            `, {
+                direction: 'top',
+                offset: [0, -10]
+            });
+
+            marker.on('click', (e) => {
+                if (L.DomEvent) L.DomEvent.stopPropagation(e);
+                this.selectVillage(v, kName);
+            });
+
+            marker.addTo(this.map);
+            this.villageMarkers.set(String(v.id || v.name), marker);
+        });
+    }
+
+    clearVillageMarkers() {
+        if (this.villageMarkers && this.map) {
+            this.villageMarkers.forEach((marker) => {
+                if (typeof marker.remove === 'function') {
+                    marker.remove();
+                } else if (this.map.hasLayer(marker)) {
+                    this.map.removeLayer(marker);
+                }
+            });
+            this.villageMarkers.clear();
+        }
+        this.activeVillages = [];
+        this.activeVillage = null;
+    }
+
+    selectVillage(v, namaKecamatan) {
+        this.activeVillage = v;
+        if (this.map && v.lat && v.lng) {
+            this.map.panTo([parseFloat(v.lat), parseFloat(v.lng)], { animate: true, duration: 0.8 });
+        }
+        this.openPanel(this.renderVillageHtml(v, namaKecamatan));
+    }
+
+    focusVillageById(vId) {
+        if (!Array.isArray(this.activeVillages)) return;
+        const v = this.activeVillages.find((item) => String(item.id || item.name) === String(vId));
+        if (v) {
+            this.selectVillage(v, this.currentKecamatanName || 'Kabupaten Bogor');
+        }
+    }
+
+    openVillagePaslonModalById(vId, vName, kName) {
+        const v = (this.activeVillages || []).find((item) => String(item.id) === String(vId))
+            || { id: vId, name: vName, candidates: [] };
+        this.openVillagePaslonModal(v, kName || this.currentKecamatanName || 'Kabupaten Bogor');
+    }
+
+    openVillagePaslonModal(village, namaKecamatan) {
+        const modal = document.getElementById('modalDetailPaslon');
+        const content = document.getElementById('modalPaslonContent');
+        const title = document.getElementById('modalNamaKecamatan');
+        const titleH3 = document.getElementById('modalTitlePaslon');
+        const kickerP = document.getElementById('modalKickerPaslon');
+
+        if (!modal || !content) return;
+
+        if (kickerP) kickerP.textContent = 'Pemilihan Kepala Desa (Pilkades)';
+        if (titleH3) titleH3.textContent = 'Daftar Pasangan Calon Kades & Wakades';
+        if (title) {
+            title.innerHTML = `
+                <span class="inline-flex items-center gap-1 font-semibold text-gray-700">
+                    <span class="material-symbols-outlined text-[15px] text-[#7B0E1E]">holiday_village</span>
+                    ${this.escapeHtml(village.name)}
+                </span>
+                <span class="text-gray-300">&bull;</span>
+                <span>Kecamatan ${this.escapeHtml(namaKecamatan)}</span>
+            `;
+        }
+
+        const candidates = village.candidates || [];
+        if (!Array.isArray(candidates) || candidates.length === 0) {
+            content.innerHTML = `
+                <div class="py-12 px-4 text-center flex flex-col items-center justify-center">
+                    <div class="relative w-14 h-14 mb-4">
+                        <div class="absolute inset-0 rounded-full border-4 border-[#7B0E1E]/20"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-[#7B0E1E] border-t-transparent animate-spin"></div>
+                        <span class="material-symbols-outlined text-xl text-[#7B0E1E] absolute inset-0 flex items-center justify-center">how_to_vote</span>
+                    </div>
+                    <h5 class="font-bold text-gray-800 text-base">Memuat Pasangan Calon...</h5>
+                    <p class="text-xs text-gray-500 mt-1">Mengambil data resmi untuk ${this.escapeHtml(village.name)}</p>
+                </div>
+            `;
+
+            if (village.id) {
+                fetch(`/api/villages/${village.id}/rekapitulasi`)
+                    .then((res) => (res.ok ? res.json() : null))
+                    .then((json) => {
+                        if (json && Array.isArray(json.candidates) && json.candidates.length > 0) {
+                            village.candidates = json.candidates;
+                            content.innerHTML = this.renderVillagePaslonCards(json.candidates, village);
+                        } else {
+                            content.innerHTML = `
+                                <div class="py-12 px-4 text-center flex flex-col items-center justify-center">
+                                    <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200/60 flex items-center justify-center text-amber-600 mb-3 shadow-xs">
+                                        <span class="material-symbols-outlined text-2xl">campaign</span>
+                                    </div>
+                                    <h5 class="font-bold text-gray-800 text-base">Paslon Belum Ditetapkan</h5>
+                                    <p class="text-xs text-gray-500 mt-1 max-w-sm">
+                                        Data pasangan calon untuk ${this.escapeHtml(village.name)} sedang dalam proses validasi panitia pilkades.
+                                    </p>
+                                </div>
+                            `;
+                        }
+                    })
+                    .catch(() => {
+                        content.innerHTML = `
+                            <div class="py-10 text-center">
+                                <span class="material-symbols-outlined text-3xl text-gray-400 mb-2">error</span>
+                                <p class="font-semibold text-gray-700">Gagal memuat data paslon.</p>
+                            </div>
+                        `;
+                    });
+            }
+        } else {
+            content.innerHTML = this.renderVillagePaslonCards(candidates, village);
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        void modal.offsetWidth; // Force reflow for smooth CSS entrance
+        modal.classList.add('modal-open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    renderVillagePaslonCards(candidates, village) {
+        return candidates.map((paslon, index) => {
+            const escape = (val) => this.escapeHtml(val);
+            const nomor = escape(paslon.ballot_number);
+            const kades = escape(paslon.kades_name || paslon.bupati_name);
+            const wakades = escape(paslon.wakades_name || paslon.vice_bupati_name);
+            const partai = escape(paslon.party_endorsements || 'Jalur Independen / Warga Guyub');
+            const visi = escape(paslon.vision || '-');
+            const misi = escape(paslon.mission || '-');
+            const suara = escape(paslon.votes_count_formatted || (typeof paslon.votes_count === 'number' ? paslon.votes_count.toLocaleString('id-ID') : '0'));
+            const persen = escape(paslon.vote_percentage || 0);
+            const foto = escape(paslon.photo_url || `/images/candidates/paslon-${nomor}.svg`);
+            const delayMs = index * 80;
+
+            return `
+                <article class="paslon-card-enter group mb-5 overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-sm hover:shadow-lg hover:border-[#7B0E1E]/40 transition-all duration-300"
+                         style="animation-delay: ${delayMs}ms">
+
+                    <!-- Card Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-gradient-to-r from-gray-50 via-gray-50/80 to-[#7B0E1E]/5 border-b border-gray-100">
+                        <div class="flex items-center gap-2.5">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-[#7B0E1E] to-[#9E1B2D] text-white text-xs font-black shadow-sm tracking-tight">
+                                ${nomor}
+                            </span>
+                            <div>
+                                <h4 class="font-bold text-gray-900 text-sm sm:text-base leading-tight">
+                                    Pasangan Calon Nomor Urut ${nomor}
+                                </h4>
+                                <p class="text-[11px] text-gray-500 font-medium">Pilkades ${escape(village.name)}</p>
+                            </div>
+                        </div>
+
+                        <div class="inline-flex items-center gap-2 bg-white px-3 py-1 rounded-full border border-gray-200/80 shadow-xs">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="text-xs font-semibold text-gray-700">
+                                Perolehan: <strong class="text-[#7B0E1E] font-bold">${suara} suara</strong> <span class="text-gray-400">(${persen}%)</span>
+                            </span>
+                        </div>
                     </div>
 
-                    <div class="p-5">
+                    <!-- Vote Percentage Mini Bar -->
+                    <div class="h-1.5 w-full bg-gray-100 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-[#7B0E1E] to-[#D97706] rounded-r-full transition-all duration-1000 ease-out"
+                             style="width: ${Math.min(100, Math.max(0, parseFloat(persen)))}%"></div>
+                    </div>
 
-                        <div class="flex flex-col sm:flex-row items-center gap-5">
-
-                            <img
-                                src="${foto}"
-                                alt="Foto pasangan calon nomor ${nomor}"
-                                class="w-32 h-32 rounded-xl object-cover bg-gray-100"
-                                loading="lazy"
-                            >
-
-                            <div class="flex-1 text-center sm:text-left">
-                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                    Calon Bupati
-                                </p>
-
-                                <h5 class="text-lg font-bold text-gray-900">
-                                    ${bupati}
-                                </h5>
-
-                                <p class="mt-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                    Calon Wakil Bupati
-                                </p>
-
-                                <h5 class="text-lg font-bold text-gray-900">
-                                    ${wakil}
-                                </h5>
+                    <!-- Main Candidate Details -->
+                    <div class="p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
+                            <!-- Photo Container with Hover Effect -->
+                            <div class="relative shrink-0 overflow-hidden rounded-2xl ring-4 ring-gray-100/90 group-hover:ring-[#7B0E1E]/25 transition-all duration-300 shadow-xs">
+                                <img src="${foto}"
+                                     alt="Foto Paslon ${nomor}"
+                                     class="w-28 h-28 sm:w-32 sm:h-32 object-cover object-top bg-gray-100 group-hover:scale-105 transition-transform duration-500"
+                                     onerror="this.src='/images/logo-diskominfo.png'">
                             </div>
 
+                            <div class="flex-1 text-center sm:text-left min-w-0 w-full">
+                                <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#7B0E1E]/10 text-[#7B0E1E] text-[10px] font-bold uppercase tracking-wider mb-2">
+                                    <span class="material-symbols-outlined text-[12px]">how_to_reg</span>
+                                    <span>Kandidat Kepala &amp; Wakil Kepala Desa</span>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mt-1">
+                                    <div class="p-3 rounded-xl bg-gray-50/80 border border-gray-100 hover:bg-white hover:border-gray-200 transition-colors">
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                                            Calon Kepala Desa (Kades)
+                                        </p>
+                                        <h5 class="text-base font-bold text-gray-900 mt-0.5 truncate">${kades}</h5>
+                                    </div>
+
+                                    <div class="p-3 rounded-xl bg-gray-50/80 border border-gray-100 hover:bg-white hover:border-gray-200 transition-colors">
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                                            Calon Wakil Kades (Wakades)
+                                        </p>
+                                        <h5 class="text-base font-bold text-gray-800 mt-0.5 truncate">${wakades}</h5>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="mt-5 space-y-4 border-t pt-4">
-
-                            <div>
-                                <h6 class="text-sm font-bold text-[#7B0E1E]">
-                                    Partai Pengusung
-                                </h6>
-                                <p class="mt-1 text-sm text-gray-600 whitespace-pre-line">
-                                    ${partai}
-                                </p>
+                        <!-- Vision, Mission & Supporting Parties -->
+                        <div class="mt-4 pt-4 border-t border-gray-100 space-y-2.5 text-xs">
+                            <div class="flex items-start gap-2">
+                                <span class="font-bold text-[#7B0E1E] shrink-0 uppercase tracking-wide text-[10px] mt-0.5 w-24">Pendukung:</span>
+                                <span class="text-gray-700 font-medium">${partai}</span>
                             </div>
-
-                            <div>
-                                <h6 class="text-sm font-bold text-[#7B0E1E]">
-                                    Visi
-                                </h6>
-                                <p class="mt-1 text-sm leading-relaxed text-gray-600 whitespace-pre-line">
-                                    ${visi}
-                                </p>
+                            <div class="flex items-start gap-2">
+                                <span class="font-bold text-[#7B0E1E] shrink-0 uppercase tracking-wide text-[10px] mt-0.5 w-24">Visi:</span>
+                                <span class="text-gray-600 leading-relaxed">${visi}</span>
                             </div>
-
-                            <div>
-                                <h6 class="text-sm font-bold text-[#7B0E1E]">
-                                    Misi
-                                </h6>
-                                <p class="mt-1 text-sm leading-relaxed text-gray-600 whitespace-pre-line">
-                                    ${misi}
-                                </p>
+                            <div class="flex items-start gap-2">
+                                <span class="font-bold text-[#7B0E1E] shrink-0 uppercase tracking-wide text-[10px] mt-0.5 w-24">Misi:</span>
+                                <span class="text-gray-600 leading-relaxed whitespace-pre-line">${misi}</span>
                             </div>
-
                         </div>
-
                     </div>
                 </article>
             `;
         }).join('');
     }
 
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
+    escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        })[char]);
+    }
 
-    document.body.style.overflow = 'hidden';
-}
+    openPaslonModal(namaKecamatan) {
+        const modal = document.getElementById('modalDetailPaslon');
+        const content = document.getElementById('modalPaslonContent');
+        const title = document.getElementById('modalNamaKecamatan');
+        const titleH3 = document.getElementById('modalTitlePaslon');
+        const kickerP = document.getElementById('modalKickerPaslon');
 
-closePaslonModal() {
-    const modal = document.getElementById('modalDetailPaslon');
+        if (!modal || !content || !title) return;
 
-    if (!modal) return;
+        if (kickerP) kickerP.textContent = 'Pemilihan Kabupaten Bogor';
+        if (titleH3) titleH3.textContent = 'Daftar Pasangan Calon Bupati & Wakil Bupati';
+        title.textContent = `Wilayah Kecamatan ${namaKecamatan}`;
 
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
+        if (!Array.isArray(this.paslonList) || this.paslonList.length === 0) {
+            content.innerHTML = `
+                <div class="py-12 px-4 text-center flex flex-col items-center justify-center">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200/60 flex items-center justify-center text-amber-600 mb-3 shadow-xs">
+                        <span class="material-symbols-outlined text-2xl">info</span>
+                    </div>
+                    <h5 class="font-bold text-gray-800 text-base">Data Paslon Belum Tersedia</h5>
+                    <p class="text-xs text-gray-500 mt-1 max-w-sm">
+                        Silakan hubungi administrator KPU Kabupaten Bogor.
+                    </p>
+                </div>
+            `;
+        } else {
+            content.innerHTML = this.paslonList.map((paslon, index) => {
+                const escape = (value) => this.escapeHtml(value);
+                const foto = escape(paslon.photo_url || '');
+                const nomor = escape(paslon.ballot_number);
+                const bupati = escape(paslon.bupati_name);
+                const wakil = escape(paslon.vice_bupati_name);
+                const partai = escape(paslon.party_endorsements || '-');
+                const visi = escape(paslon.vision || '-');
+                const misi = escape(paslon.mission || '-');
+                const delayMs = index * 80;
 
-    document.body.style.overflow = '';
-}
+                return `
+                    <article class="paslon-card-enter group mb-5 overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-sm hover:shadow-lg hover:border-[#7B0E1E]/40 transition-all duration-300"
+                             style="animation-delay: ${delayMs}ms">
+
+                        <div class="flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-gray-50 via-gray-50/80 to-[#7B0E1E]/5 border-b border-gray-100">
+                            <h4 class="font-bold text-gray-900 text-sm sm:text-base">
+                                Pasangan Calon Nomor Urut ${nomor}
+                            </h4>
+
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-[#7B0E1E] to-[#9E1B2D] text-white text-xs font-black shadow-sm">
+                                ${nomor}
+                            </span>
+                        </div>
+
+                        <div class="p-5 sm:p-6">
+                            <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
+                                <div class="relative shrink-0 overflow-hidden rounded-2xl ring-4 ring-gray-100/90 group-hover:ring-[#7B0E1E]/25 transition-all duration-300 shadow-xs">
+                                    <img src="${foto}"
+                                         alt="Foto pasangan calon nomor ${nomor}"
+                                         class="w-28 h-28 sm:w-32 sm:h-32 object-cover object-top bg-gray-100 group-hover:scale-105 transition-transform duration-500"
+                                         loading="lazy">
+                                </div>
+
+                                <div class="flex-1 text-center sm:text-left min-w-0 w-full">
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                                        Calon Bupati
+                                    </p>
+                                    <h5 class="text-base font-bold text-gray-900 mt-0.5">
+                                        ${bupati}
+                                    </h5>
+
+                                    <p class="mt-3 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                                        Calon Wakil Bupati
+                                    </p>
+                                    <h5 class="text-base font-bold text-gray-800 mt-0.5">
+                                        ${wakil}
+                                    </h5>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 pt-4 border-t border-gray-100 space-y-2.5 text-xs">
+                                <div>
+                                    <h6 class="text-[10px] font-bold uppercase tracking-wider text-[#7B0E1E]">Partai Pengusung</h6>
+                                    <p class="mt-0.5 text-xs text-gray-700">${partai}</p>
+                                </div>
+                                <div>
+                                    <h6 class="text-[10px] font-bold uppercase tracking-wider text-[#7B0E1E]">Visi</h6>
+                                    <p class="mt-0.5 text-xs text-gray-600 leading-relaxed">${visi}</p>
+                                </div>
+                                <div>
+                                    <h6 class="text-[10px] font-bold uppercase tracking-wider text-[#7B0E1E]">Misi</h6>
+                                    <p class="mt-0.5 text-xs text-gray-600 leading-relaxed whitespace-pre-line">${misi}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        void modal.offsetWidth; // Force reflow
+        modal.classList.add('modal-open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    closePaslonModal() {
+        const modal = document.getElementById('modalDetailPaslon');
+        if (!modal) return;
+
+        modal.classList.remove('modal-open');
+        document.body.style.overflow = '';
+
+        setTimeout(() => {
+            if (!modal.classList.contains('modal-open')) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }, 280);
+    }
 
     renderCommandCenterHtml(c) {
         this.setKicker(c.kategori || 'Pusat Komando');
@@ -1062,6 +1497,9 @@ closePaslonModal() {
             this.markMarkerActive(marker);
         }
 
+        // 3. Load and render villages for this kecamatan on the map
+        this.loadVillagesForKecamatan(k.nama, data);
+
         if (openPanel) {
             this.openPanel(this.renderKecamatanHtml(data));
         }
@@ -1083,10 +1521,109 @@ closePaslonModal() {
         if (btnReset) {
             btnReset.addEventListener('click', () => this.resetBounds(bounds));
         }
+
+        const btnShowAll = document.getElementById('btnShowAllVillages');
+        if (btnShowAll) {
+            btnShowAll.addEventListener('click', () => this.showAllVillages());
+        }
+    }
+
+    showAllVillages() {
+        if (!this.map) return;
+
+        const allVillages = [];
+        this.kecamatanList.forEach((k) => {
+            if (Array.isArray(k.villages)) {
+                k.villages.forEach((v) => {
+                    const villageWithDistrict = { ...v };
+                    if (!villageWithDistrict.district_name) {
+                        villageWithDistrict.district_name = k.nama;
+                    }
+                    allVillages.push(villageWithDistrict);
+                });
+            }
+        });
+
+        if (allVillages.length === 0) {
+            console.warn('[BogorMinimap] No village data available to render.');
+            return;
+        }
+
+        this.currentKecamatanName = null;
+        this.activeVillages = allVillages;
+        this.clearActiveMarker();
+        this.resetPolygonStyles();
+
+        this.renderVillageMarkers(allVillages, null);
+
+        const bounds = this.config.bounds || [[-6.80, 106.45], [-6.30, 107.15]];
+        this.map.fitBounds(bounds, { padding: [24, 24], maxZoom: 11 });
+
+        this.openPanel(this.renderAllVillagesOverviewHtml(allVillages));
+    }
+
+    renderAllVillagesOverviewHtml(villages) {
+        this.setKicker('Sebaran Seluruh Desa');
+        const count = villages.length;
+        let totalDpt = 0;
+        let totalVotes = 0;
+        let finishedCount = 0;
+
+        villages.forEach((v) => {
+            totalDpt += parseInt(v.total_dpt || 0, 10);
+            totalVotes += parseInt(v.votes_count || 0, 10);
+            if (v.status === 'Selesai') finishedCount++;
+        });
+
+        const pct = totalDpt > 0 ? ((totalVotes / totalDpt) * 100).toFixed(1) : '0,0';
+        const fmt = (n) => (n || 0).toLocaleString('id-ID');
+
+        return `
+            <div class="flex items-start gap-2.5">
+                <span class="inline-flex h-8 min-w-8 items-center justify-center rounded-full px-1.5 text-[12px] font-extrabold text-white shrink-0 bg-[#7B0E1E]">
+                    <span class="material-symbols-outlined text-[16px]">holiday_village</span>
+                </span>
+                <div class="min-w-0">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.1em] text-outline">KABUPATEN BOGOR</p>
+                    <h5 class="text-lg font-bold tracking-tight text-on-surface leading-tight">Seluruh Desa &amp; Kelurahan</h5>
+                </div>
+            </div>
+
+            <p class="mt-2 text-[12px] text-on-surface-variant leading-relaxed">
+                Menampilkan <strong>${count} desa/kelurahan</strong> di seluruh 40 kecamatan. Klik salah satu pin desa pada peta untuk melihat detail perolehan suara dan paslon Kades &amp; Wakades.
+            </p>
+
+            <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
+                <div>
+                    <dt class="text-[11px] font-semibold text-on-surface-variant">Total Desa</dt>
+                    <dd class="text-[15px] font-bold tracking-tight text-on-surface">${count} Desa</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-semibold text-on-surface-variant">Desa Selesai</dt>
+                    <dd class="text-[15px] font-bold tracking-tight text-secondary">${finishedCount} Desa</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-semibold text-on-surface-variant">Total Suara Masuk</dt>
+                    <dd class="text-[15px] font-bold tracking-tight text-on-surface tabular-nums">${fmt(totalVotes)}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-semibold text-on-surface-variant">Rata-rata Partisipasi</dt>
+                    <dd class="text-[15px] font-bold tracking-tight text-secondary">${pct}%</dd>
+                </div>
+            </dl>
+
+            <button type="button"
+                    data-mm-back-overview
+                    class="mt-4 inline-flex w-full items-center justify-center gap-1.5 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-[11px] font-semibold text-on-surface hover:bg-surface-container transition-all cursor-pointer">
+                <span class="material-symbols-outlined text-[14px]">arrow_back</span>
+                <span>Kembali ke Tampilan Kecamatan</span>
+            </button>
+        `;
     }
 
     focusCibinong() {
         if (!this.map) return;
+        this.clearVillageMarkers();
         this.resetPolygonStyles();
         this.map.flyTo([-6.4845, 106.8340], 13, { duration: 1.2 });
 
@@ -1099,6 +1636,7 @@ closePaslonModal() {
     resetBounds(bounds) {
         if (!this.map) return;
         const b = bounds || this.config.bounds || [[-6.80, 106.45], [-6.30, 107.15]];
+        this.clearVillageMarkers();
         this.resetPolygonStyles();
         this.clearActiveMarker();
         this.openPanel(this.renderOverviewHtml());

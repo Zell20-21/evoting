@@ -43,6 +43,14 @@ class District extends Model
     }
 
     /**
+     * Villages in this district.
+     */
+    public function villages(): HasMany
+    {
+        return $this->hasMany(Village::class);
+    }
+
+    /**
      * Registered voters in this district.
      */
     public function voters(): HasMany

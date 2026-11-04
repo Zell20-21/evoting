@@ -13,6 +13,7 @@ class PollingStation extends Model
 
     protected $fillable = [
         'district_id',
+        'village_id',
         'tps_code',
         'tps_number',
         'village_name',
@@ -23,6 +24,7 @@ class PollingStation extends Model
 
     protected $casts = [
         'district_id' => 'integer',
+        'village_id' => 'integer',
         'tps_number' => 'integer',
         'total_dpt' => 'integer',
         'votes_count' => 'integer',
@@ -34,6 +36,14 @@ class PollingStation extends Model
     public function district(): BelongsTo
     {
         return $this->belongsTo(District::class);
+    }
+
+    /**
+     * Village that this polling station belongs to.
+     */
+    public function village(): BelongsTo
+    {
+        return $this->belongsTo(Village::class);
     }
 
     /**

@@ -20,10 +20,35 @@ class LandingPageController extends Controller
         // Check if districts table exists before querying (for unmigrated test environments)
         if (Schema::hasTable('districts')) {
             try {
-                $districts = District::query()->orderBy('id')->get();
+                $query = District::query()->orderBy('id');
+                if (Schema::hasTable('villages')) {
+                    $query->with(['villages' => fn ($vq) => $vq->orderBy('name')]);
+                }
+
+                $districts = $query->get();
                 if ($districts->isNotEmpty()) {
                     $kecamatanList = $districts->map(function (District $d) {
+                        $villages = $d->relationLoaded('villages')
+                            ? $d->villages->map(function ($v) use ($d) {
+                                return [
+                                    'id' => $v->id,
+                                    'district_id' => $d->id,
+                                    'district_name' => $d->name,
+                                    'name' => $v->name,
+                                    'lat' => (float) $v->lat,
+                                    'lng' => (float) $v->lng,
+                                    'total_dpt' => (int) $v->total_dpt,
+                                    'total_dpt_formatted' => number_format((int) $v->total_dpt, 0, ',', '.'),
+                                    'votes_count' => (int) $v->votes_count,
+                                    'votes_count_formatted' => number_format((int) $v->votes_count, 0, ',', '.'),
+                                    'persentase' => (float) $v->participation_percentage,
+                                    'status' => $v->status,
+                                ];
+                            })->values()->all()
+                            : [];
+
                         return [
+                            'id' => $d->id,
                             'nama' => $d->name,
                             'dapil' => $d->dapil,
                             'total_tps' => (int) $d->total_tps,
@@ -33,6 +58,7 @@ class LandingPageController extends Controller
                             'lat' => (float) $d->lat,
                             'lng' => (float) $d->lng,
                             'dpt' => (int) $d->total_dpt,
+                            'villages' => $villages,
                         ];
                     })->all();
                 }
@@ -108,7 +134,11 @@ class LandingPageController extends Controller
         $candidates = collect();
         if (Schema::hasTable('candidates')) {
             try {
-                $candidates = Candidate::query()->ordered()->active()->get();
+                // Main landing page showcases Bupati & Wakil Bupati (county-wide candidates only)
+                $candidates = Candidate::query()->whereNull('village_id')->ordered()->active()->get();
+                if ($candidates->isEmpty()) {
+                    $candidates = Candidate::query()->ordered()->active()->limit(2)->get();
+                }
             } catch (\Throwable $e) {
                 $candidates = collect();
             }

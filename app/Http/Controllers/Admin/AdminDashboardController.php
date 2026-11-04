@@ -56,11 +56,84 @@ class AdminDashboardController extends Controller
             $candidateCount = Candidate::count();
             if ($candidateCount > 0) {
                 $totalCandidates = $candidateCount;
-                $candidates = Candidate::ordered()->get();
+
+                // County-wide official candidates (Bupati & Wakil Bupati)
+                $countyCandidates = Candidate::query()->whereNull('village_id')->ordered()->get();
+                if ($countyCandidates->isEmpty()) {
+                    $countyCandidates = Candidate::query()->ordered()->limit(2)->get();
+                }
+
+                $candidates = $countyCandidates;
+
                 $candidateVotesSum = (int) Candidate::sum('votes_count');
                 if ($candidateVotesSum > 0) {
                     $totalVotesCast = $candidateVotesSum;
                 }
+            }
+        }
+
+        $districtsPayload = [];
+        if (class_exists(District::class) && Schema::hasTable('districts')) {
+            if (Schema::hasTable('villages')) {
+                $districtsTree = District::query()
+                    ->with([
+                        'villages' => function ($vq) {
+                            $vq->orderBy('name')->with([
+                                'candidates' => function ($cq) {
+                                    $cq->ordered();
+                                }
+                            ]);
+                        }
+                    ])
+                    ->orderBy('name')
+                    ->get();
+
+                $districtsPayload = $districtsTree->map(function ($d) {
+                    $villages = $d->villages ?? collect();
+                    $totalCandidates = 0;
+                    $villageList = $villages->map(function ($v) use (&$totalCandidates) {
+                        $candidates = $v->candidates ?? collect();
+                        $totalCandidates += $candidates->count();
+                        $villageVotes = max(1, $candidates->sum('votes_count'));
+
+                        return [
+                            'id' => $v->id,
+                            'nama' => $v->name,
+                            'status' => $v->status ?? 'Berlangsung',
+                            'dpt' => (int) $v->total_dpt,
+                            'suara_masuk' => (int) $v->votes_count,
+                            'persentase' => (float) $v->participation_percentage,
+                            'candidates_count' => $candidates->count(),
+                            'candidates' => $candidates->map(function ($c) use ($villageVotes) {
+                                $cVotes = (int) $c->votes_count;
+                                $pct = round(($cVotes / $villageVotes) * 100, 1);
+
+                                return [
+                                    'id' => $c->id,
+                                    'nomor' => (int) $c->ballot_number,
+                                    'kades' => $c->kades_name ?: $c->bupati_name,
+                                    'wakades' => $c->wakades_name ?: $c->vice_bupati_name,
+                                    'foto' => $c->photo_url ?: ('/images/candidates/paslon-' . $c->ballot_number . '.svg'),
+                                    'suara' => $cVotes,
+                                    'suara_formatted' => number_format($cVotes, 0, ',', '.'),
+                                    'persentase' => $pct,
+                                    'partai' => $c->party_endorsements ?: 'Jalur Independen / Warga Guyub',
+                                    'visi' => $c->vision ?: '-',
+                                    'misi' => $c->mission ?: '-',
+                                ];
+                            })->values()->all(),
+                        ];
+                    })->values()->all();
+
+                    return [
+                        'id' => $d->id,
+                        'nama' => $d->name,
+                        'dapil' => $d->dapil ?? 'Kabupaten Bogor',
+                        'total_desa' => $villages->count(),
+                        'total_candidates' => $totalCandidates,
+                        'villages' => $villageList,
+                    ];
+                })->values()->all();
             }
         }
 
@@ -128,6 +201,6 @@ class AdminDashboardController extends Controller
             ],
         ];
 
-        return view('admin.dashboard', compact('metrics', 'recentActivities', 'candidates'));
+        return view('admin.dashboard', compact('metrics', 'recentActivities', 'candidates', 'districtsPayload'));
     }
 }

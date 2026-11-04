@@ -8,12 +8,33 @@ use App\Http\Controllers\Admin\ElectionPhaseController;
 use App\Http\Controllers\Admin\RegionalDataController;
 use App\Http\Controllers\Admin\VoterTabulationController;
 use App\Http\Controllers\LandingPageController;
+use App\Http\Controllers\VotingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingPageController::class, 'index'])->name('landing');
 
 // Framework fallback alias for standard auth redirects
 Route::get('/login', fn () => redirect()->route('admin.login'))->name('login');
+
+// Voting Endpoints (Throttled for security and anti-spam)
+Route::post('/vote/verify', [VotingController::class, 'verify'])
+    ->middleware('throttle:15,1')
+    ->name('vote.verify');
+
+Route::post('/vote/cast', [VotingController::class, 'cast'])
+    ->middleware('throttle:10,1')
+    ->name('vote.cast');
+
+// Geospatial and Tabulation API Endpoints
+Route::prefix('api')->name('api.')->group(function () {
+    Route::get('/districts/{district}/villages', [VotingController::class, 'getDistrictVillages'])
+        ->middleware('throttle:60,1')
+        ->name('district.villages');
+
+    Route::get('/villages/{village}/rekapitulasi', [VotingController::class, 'getVillageRecapitulation'])
+        ->middleware('throttle:60,1')
+        ->name('village.rekapitulasi');
+});
 
 // Admin Authentication Routes
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -22,8 +43,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->middleware('throttle:5,1')
         ->name('login.submit');
 
-    // Protected Admin Routes
-    Route::middleware(['auth', 'superadmin'])->group(function () {
+    // Protected Admin Routes (Throttled at 120 req/min for operational safety)
+    Route::middleware(['auth', 'superadmin', 'throttle:120,1'])->group(function () {
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
         // Super Admin Dashboard Overview

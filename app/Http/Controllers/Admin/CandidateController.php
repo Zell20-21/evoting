@@ -39,8 +39,18 @@ class CandidateController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $villageId = $request->input('village_id');
+
         $validated = $request->validate([
-            'ballot_number' => ['required', 'integer', 'min:1', 'unique:candidates,ballot_number'],
+            'village_id' => ['nullable', 'exists:villages,id'],
+            'ballot_number' => [
+                'required',
+                'integer',
+                'min:1',
+                Rule::unique('candidates', 'ballot_number')->where(function ($query) use ($villageId) {
+                    return $villageId ? $query->where('village_id', $villageId) : $query->whereNull('village_id');
+                }),
+            ],
             'bupati_name' => ['required', 'string', 'max:255'],
             'vice_bupati_name' => ['required', 'string', 'max:255'],
             'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
@@ -56,6 +66,7 @@ class CandidateController extends Controller
         }
 
         $candidate = Candidate::create([
+            'village_id' => $validated['village_id'] ?? null,
             'ballot_number' => $validated['ballot_number'],
             'bupati_name' => $validated['bupati_name'],
             'vice_bupati_name' => $validated['vice_bupati_name'],
@@ -94,8 +105,18 @@ class CandidateController extends Controller
      */
     public function update(Request $request, Candidate $candidate): RedirectResponse
     {
+        $villageId = $request->has('village_id') ? $request->input('village_id') : $candidate->village_id;
+
         $validated = $request->validate([
-            'ballot_number' => ['required', 'integer', 'min:1', Rule::unique('candidates')->ignore($candidate->id)],
+            'village_id' => ['nullable', 'exists:villages,id'],
+            'ballot_number' => [
+                'required',
+                'integer',
+                'min:1',
+                Rule::unique('candidates', 'ballot_number')->where(function ($query) use ($villageId) {
+                    return $villageId ? $query->where('village_id', $villageId) : $query->whereNull('village_id');
+                })->ignore($candidate->id),
+            ],
             'bupati_name' => ['required', 'string', 'max:255'],
             'vice_bupati_name' => ['required', 'string', 'max:255'],
             'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
@@ -105,7 +126,11 @@ class CandidateController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
-        $oldValues = $candidate->only(['ballot_number', 'bupati_name', 'vice_bupati_name', 'photo_path', 'is_active']);
+        $oldValues = $candidate->only(['village_id', 'ballot_number', 'bupati_name', 'vice_bupati_name', 'photo_path', 'is_active']);
+
+        if ($request->has('village_id')) {
+            $candidate->village_id = $validated['village_id'] ?? null;
+        }
 
         if ($request->hasFile('photo')) {
             // Delete old photo if it exists on public disk
