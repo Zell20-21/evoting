@@ -79,10 +79,6 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-[#8B7170] shrink-0"></span>
                     <span>Rendah <span class="text-outline">(&lt;60%)</span></span>
                 </span>
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary-fixed/60 text-on-secondary-fixed font-semibold">
-                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h6M9 13h6"/></svg>
-                    Pusat Komando
-                </span>
                 <span class="inline-flex items-center gap-1.5">
                     <span class="w-3 h-3 rounded-sm border-2 border-[#1D4ED8] bg-[#2563EB]/20 shrink-0" aria-hidden="true"></span>
                     <span>Wilayah terpilih</span>
@@ -186,7 +182,7 @@
                     <p class="text-[11px] font-bold uppercase tracking-[0.1em] text-outline">40 kecamatan</p>
                     <h5 class="mt-1 text-xl font-bold tracking-tight text-on-surface">Kabupaten Bogor</h5>
                     <p class="mt-1.5 text-[13px] leading-relaxed text-on-surface-variant">
-                        Klik pin bernomor pada peta untuk melihat detail kecamatan, atau pin teardrop untuk pusat administrasi.
+                        Klik pin bernomor pada peta untuk melihat detail kecamatan.
                     </p>
 
                     <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">

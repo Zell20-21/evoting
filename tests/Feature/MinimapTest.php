@@ -146,7 +146,7 @@ class MinimapTest extends TestCase
         $response->assertSee('Tinggi');
         $response->assertSee('Sedang');
         $response->assertSee('Rendah');
-        $response->assertSee('Pusat Komando');
+        $response->assertSee('Wilayah terpilih');
     }
 
     /**

@@ -441,7 +441,7 @@ bindPanelControls() {
             <p class="text-[11px] font-bold uppercase tracking-[0.1em] text-outline">40 kecamatan</p>
             <h5 class="mt-1 text-xl font-bold tracking-tight text-on-surface">Kabupaten Bogor</h5>
             <p class="mt-1.5 text-[13px] leading-relaxed text-on-surface-variant">
-                Klik pin bernomor untuk detail kecamatan, atau pin teardrop untuk pusat administrasi.
+                Klik pin bernomor untuk detail kecamatan.
             </p>
 
             <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
@@ -1153,69 +1153,18 @@ bindPanelControls() {
     }
 
     renderRegionAnchor() {
-        const L = window.L;
-        const [lat, lng] = this.computeCentroid();
-
-            const iconHtml = `
-            <div class="anchor-pin" title="Kabupaten Bogor — Pusat Administrasi" style="animation-delay: 0ms">
-                <div class="anchor-pin-body">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h6M9 13h6"/></svg>
-                </div>
-                <div class="anchor-pin-halo"></div>
-            </div>
-        `;
-
-        const icon = L.divIcon({
-            className: 'region-anchor-marker-icon',
-            html: iconHtml,
-            iconSize: [34, 40],
-            iconAnchor: [17, 38],
-            popupAnchor: [0, -36]
-        });
-
-        this.anchorMarker = L.marker([lat, lng], { icon, zIndexOffset: 300 })
-            .addTo(this.map);
-
-        this.anchorMarker.on('click', () => this.showAnchor());
+        this.anchorMarker = null;
     }
 
     showAnchor() {
         this.clearActiveMarker();
-        this.setActiveMarkerEl(this.anchorMarker);
         this.resetPolygonStyles();
-        this.openPanel(this.renderOverviewHtml());
-
-        if (this.map && typeof this.map.fitBounds === 'function') {
-            this.map.fitBounds(
-                this.config.bounds || [[-6.80, 106.45], [-6.30, 107.15]],
-                { padding: [24, 24], maxZoom: 11 }
-            );
-        }
+        this.closePanel();
     }
 
     renderCommandCenters() {
-        const L = window.L;
         COMMAND_CENTERS.forEach((center) => {
-            const iconHtml = `
-                <div class="relative flex h-8 w-8 items-center justify-center rounded-lg border-2 border-secondary bg-primary-container text-white shadow-md transition-transform hover:scale-110" title="${center.nama}">
-                    <span class="material-symbols-outlined text-[16px] text-secondary">${center.icon || 'account_balance'}</span>
-                </div>
-            `;
-
-            const icon = L.divIcon({
-                className: 'command-center-marker-icon',
-                html: iconHtml,
-                iconSize: [32, 32],
-                iconAnchor: [16, 16],
-                popupAnchor: [0, -18]
-            });
-
-            const marker = L.marker([center.lat, center.lng], { icon })
-                .addTo(this.map);
-
-            marker.on('click', () => this.showCommandCenter(center));
-
-            this.commandCenterMarkers.push({ data: center, marker });
+            this.commandCenterMarkers.push({ data: center, marker: null });
         });
     }
 
@@ -1613,11 +1562,6 @@ bindPanelControls() {
         this.clearVillageMarkers();
         this.resetPolygonStyles();
         this.map.flyTo([-6.4845, 106.8340], 13, { duration: 1.2 });
-
-        const bupatiCenter = this.commandCenterMarkers.find((item) => item.data.nama.includes('Bupati'));
-        if (bupatiCenter) {
-            setTimeout(() => this.showCommandCenter(bupatiCenter.data), 900);
-        }
     }
 
     resetBounds(bounds) {
