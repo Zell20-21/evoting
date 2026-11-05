@@ -50,15 +50,57 @@ class VotingBoothController extends Controller
             return redirect()->route('landing')->with('warning', 'Silakan verifikasi NIK Anda terlebih dahulu sebelum masuk ke bilik suara.');
         }
 
-        $electionSetting = ElectionSetting::current();
+        $voter = null;
+        if (! empty($sessionVoter['voter_id'])) {
+            $voter = Voter::with(['district', 'village', 'pollingStation'])->find($sessionVoter['voter_id']);
+        }
+        if (! $voter && ! empty($sessionVoter['nik'])) {
+            $voter = Voter::with(['district', 'village', 'pollingStation'])->where('nik', $sessionVoter['nik'])->first();
+        }
+
+        $villageId = $voter?->village_id ?? ($sessionVoter['village_id'] ?? null);
+
         $candidates = Candidate::query()
+            ->when($villageId, function ($query, $villageId) {
+                $query->where('village_id', $villageId);
+            }, function ($query) {
+                $query->whereNull('village_id');
+            })
             ->ordered()
             ->active()
             ->get();
 
+        if ($candidates->isEmpty()) {
+            $candidates = Candidate::query()
+                ->whereNull('village_id')
+                ->ordered()
+                ->active()
+                ->get();
+        }
+
+        $initialCandidates = $candidates->map(function (Candidate $c) {
+            return [
+                'id' => $c->id,
+                'ballot_number' => $c->ballot_number,
+                'ballot_number_formatted' => sprintf('%02d', $c->ballot_number),
+                'bupati_name' => $c->bupati_name,
+                'vice_bupati_name' => $c->vice_bupati_name,
+                'kades_name' => $c->kades_name,
+                'wakades_name' => $c->wakades_name,
+                'pair_title' => $c->pair_title,
+                'photo_url' => $c->photo_url,
+                'party_endorsements' => $c->party_endorsements ?: 'Jalur Independen / Non-Partai',
+                'vision' => $c->vision,
+                'mission' => $c->mission,
+                'village_id' => $c->village_id,
+                'is_village_level' => ! empty($c->village_id),
+            ];
+        })->values()->all();
+
+        $electionSetting = ElectionSetting::current();
         $prefilledNik = '';
 
-        return view('pages.bilik-suara', compact('electionSetting', 'candidates', 'prefilledNik'));
+        return view('pages.bilik-suara', compact('electionSetting', 'candidates', 'initialCandidates', 'prefilledNik', 'voter'));
     }
 
     /**
@@ -91,21 +133,23 @@ class VotingBoothController extends Controller
 
         /** @var Voter|null $voter */
         $voter = Voter::query()
-            ->with(['district', 'pollingStation'])
+            ->with(['district', 'village', 'pollingStation'])
             ->where('nik', $validated['nik'])
             ->first();
 
         if (! $voter && $this->demoProvisioningEnabled() && $validated['nik'] === self::DEMO_NIK) {
             $cibinongDistrict = District::where('name', 'Cibinong')->first() ?? District::first();
+            $cibinongVillage = $cibinongDistrict?->villages()?->first();
             $cibinongStation = $cibinongDistrict?->pollingStations()?->first();
             $voter = Voter::create([
                 'nik' => self::DEMO_NIK,
                 'name' => 'Argakina Balu',
                 'district_id' => $cibinongDistrict?->id,
+                'village_id' => $cibinongVillage?->id,
                 'polling_station_id' => $cibinongStation?->id,
                 'has_voted' => false,
             ]);
-            $voter->load(['district', 'pollingStation']);
+            $voter->load(['district', 'village', 'pollingStation']);
         }
 
         if (! $voter) {
@@ -143,6 +187,7 @@ class VotingBoothController extends Controller
                     'name' => $voter->name,
                     'masked_nik' => substr($voter->nik, 0, 6).'******'.substr($voter->nik, -4),
                     'district' => $voter->district?->name ?? 'Kabupaten Bogor',
+                    'village' => $voter->village?->name ?? 'Semua Desa',
                     'tps' => $tpsLabel,
                     'quota' => 1,
                 ],
@@ -152,9 +197,48 @@ class VotingBoothController extends Controller
         $request->session()->put('verified_voter', [
             'nik' => $voter->nik,
             'voter_id' => $voter->id,
+            'district_id' => $voter->district_id,
+            'village_id' => $voter->village_id,
             'verified_at' => now()->timestamp,
             'expires_at' => now()->addMinutes(15)->timestamp,
         ]);
+
+        $candidates = Candidate::query()
+            ->when($voter->village_id, function ($query, $villageId) {
+                $query->where('village_id', $villageId);
+            }, function ($query) {
+                $query->whereNull('village_id');
+            })
+            ->ordered()
+            ->active()
+            ->get();
+
+        if ($candidates->isEmpty()) {
+            $candidates = Candidate::query()
+                ->whereNull('village_id')
+                ->ordered()
+                ->active()
+                ->get();
+        }
+
+        $candidateData = $candidates->map(function (Candidate $c) {
+            return [
+                'id' => $c->id,
+                'ballot_number' => $c->ballot_number,
+                'ballot_number_formatted' => sprintf('%02d', $c->ballot_number),
+                'bupati_name' => $c->bupati_name,
+                'vice_bupati_name' => $c->vice_bupati_name,
+                'kades_name' => $c->kades_name,
+                'wakades_name' => $c->wakades_name,
+                'pair_title' => $c->pair_title,
+                'photo_url' => $c->photo_url,
+                'party_endorsements' => $c->party_endorsements ?: 'Jalur Independen / Non-Partai',
+                'vision' => $c->vision,
+                'mission' => $c->mission,
+                'village_id' => $c->village_id,
+                'is_village_level' => ! empty($c->village_id),
+            ];
+        });
 
         return response()->json([
             'success' => true,
@@ -164,9 +248,11 @@ class VotingBoothController extends Controller
                 'name' => $voter->name,
                 'masked_nik' => substr($voter->nik, 0, 6).'******'.substr($voter->nik, -4),
                 'district' => $voter->district?->name ?? 'Kabupaten Bogor',
+                'village' => $voter->village?->name ?? 'Semua Desa',
                 'tps' => $tpsLabel,
                 'quota' => 1,
             ],
+            'candidates' => $candidateData,
         ]);
     }
 
@@ -254,7 +340,7 @@ class VotingBoothController extends Controller
             }
 
             // Village scope guard: village-scoped pairs only accept voters of
-            // the same village (same rule as the previous voting API).
+            // the same village.
             if ($candidate->village_id && $voter->village_id && $candidate->village_id !== $voter->village_id) {
                 return response()->json([
                     'success' => false,
@@ -331,6 +417,7 @@ class VotingBoothController extends Controller
                     'code' => $receiptCode,
                     'timestamp' => $formattedTime,
                     'district' => $voter->district?->name ?? 'Kabupaten Bogor',
+                    'village' => $voter->village?->name ?? '-',
                     'tps' => $voter->pollingStation ? 'TPS '.str_pad((string) $voter->pollingStation->tps_number, 3, '0', STR_PAD_LEFT) : 'TPS Khusus',
                 ],
             ]);

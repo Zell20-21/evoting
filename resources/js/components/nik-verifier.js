@@ -288,7 +288,8 @@
                     btnBilik.setAttribute('href', '/bilik-suara');
                 }
                 if (descBelum && customData && customData.name) {
-                    descBelum.textContent = 'NIK valid terdata atas nama ' + customData.name + ' pada DPT Kecamatan ' + (customData.district || 'Cibinong') + ', ' + (customData.tps || 'TPS 014') + '. Hak suara Anda belum digunakan (Kuota: 1 suara).';
+                    const villageText = customData.village && customData.village !== 'Semua Desa' ? (customData.village + ', ') : '';
+                    descBelum.textContent = 'NIK valid terdata atas nama ' + customData.name + ' pada DPT ' + villageText + 'Kecamatan ' + (customData.district || 'Cibinong') + ', ' + (customData.tps || 'TPS 014') + '. Hak suara Anda belum digunakan (Kuota: 1 suara).';
                 }
             } else if (finalState === 'sudah' && customData && customData.message && descSudah) {
                 descSudah.textContent = customData.message + ' Terima kasih atas partisipasi Anda.';

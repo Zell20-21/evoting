@@ -321,5 +321,22 @@ class VillageSeeder extends Seeder
                     ->update(['village_id' => $firstVillage->id]);
             }
         }
+
+        // Sample voter for Desa Setu Sari / Situsari (Cileungsi) for testing
+        $setuSari = Village::where('name', 'like', '%Setu Sari%')->first();
+        if ($setuSari) {
+            $station = PollingStation::where('district_id', $setuSari->district_id)->first();
+            Voter::updateOrCreate(
+                ['nik' => '3201071205980001'],
+                [
+                    'district_id' => $setuSari->district_id,
+                    'village_id' => $setuSari->id,
+                    'polling_station_id' => $station?->id,
+                    'name' => 'Warga Desa Situsari (Cileungsi)',
+                    'has_voted' => false,
+                    'voted_at' => null,
+                ]
+            );
+        }
     }
 }

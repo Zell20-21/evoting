@@ -82,8 +82,8 @@
                 </button>
             </form>
 
-            <!-- Eligible / Verified Box (Hidden until valid) -->
-            <div id="voterEligibleBox" class="hidden mt-6 pt-6 border-t border-slate-100">
+            <!-- Eligible / Verified Box (Hidden until valid or prefilled) -->
+            <div id="voterEligibleBox" class="{{ $voter ? '' : 'hidden' }} mt-6 pt-6 border-t border-slate-100">
                 <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex flex-col gap-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">DATA PEMILIH DIVERIFIKASI</span>
@@ -92,22 +92,26 @@
                             Kuota: 1 Suara Aktif
                         </span>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
                         <div>
                             <span class="text-slate-500 block">Nama Pemilih:</span>
-                            <span id="voterName" class="font-bold text-slate-900 text-sm"></span>
+                            <span id="voterName" class="font-bold text-slate-900 text-sm">{{ $voter?->name ?? '' }}</span>
                         </div>
                         <div>
                             <span class="text-slate-500 block">NIK Pemilih:</span>
-                            <span id="voterMaskedNik" class="font-mono font-bold text-slate-800"></span>
-                        </div>
-                        <div>
-                            <span class="text-slate-500 block">Kecamatan:</span>
-                            <span id="voterDistrict" class="font-semibold text-slate-800"></span>
+                            <span id="voterMaskedNik" class="font-mono font-bold text-slate-800">{{ $voter ? (substr($voter->nik, 0, 6).'******'.substr($voter->nik, -4)) : '' }}</span>
                         </div>
                         <div>
                             <span class="text-slate-500 block">Alokasi TPS:</span>
-                            <span id="voterTps" class="font-semibold text-slate-800"></span>
+                            <span id="voterTps" class="font-semibold text-slate-800">{{ $voter?->pollingStation ? ('TPS ' . str_pad((string) $voter->pollingStation->tps_number, 3, '0', STR_PAD_LEFT)) : 'TPS Terdaftar' }}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Kecamatan:</span>
+                            <span id="voterDistrict" class="font-semibold text-slate-800">{{ $voter?->district?->name ?? 'Kabupaten Bogor' }}</span>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <span class="text-slate-500 block">Desa / Kelurahan:</span>
+                            <span id="voterVillage" class="font-bold text-brand-900">{{ $voter?->village?->name ?? '-' }}</span>
                         </div>
                     </div>
                 </div>
@@ -129,19 +133,27 @@
     </div>
 
     {{-- ========================================================================= --}}
-    {{-- STEP 2: DIGITAL BALLOT PAPER (SURAT SUARA ELEKTRONIK 2 KOLOM KPU)        --}}
+    {{-- STEP 2: DIGITAL BALLOT PAPER (SURAT SUARA ELEKTRONIK KPU/PILKADES)       --}}
     {{-- ========================================================================= --}}
     <div id="stepBallot" class="hidden w-full max-w-5xl flex flex-col items-center">
         <!-- Ballot Official Header Container -->
         <div class="w-full bg-white border-4 border-slate-800 rounded-t-2xl p-4 sm:p-6 text-center border-b-2">
-            <div class="inline-block px-3 py-1 bg-brand-900 text-white text-[11px] font-extrabold uppercase tracking-widest rounded mb-2">
-                SURAT SUARA PEMILIHAN BUPATI DAN WAKIL BUPATI
+            <div id="ballotHeaderBadge" class="inline-block px-3 py-1 bg-brand-900 text-white text-[11px] font-extrabold uppercase tracking-widest rounded mb-2">
+                {{ ($voter?->village_id || (isset($candidates[0]) && $candidates[0]->village_id)) ? 'SURAT SUARA PEMILIHAN KEPALA DESA' : 'SURAT SUARA PEMILIHAN BUPATI DAN WAKIL BUPATI' }}
             </div>
-            <h2 class="text-lg sm:text-2xl font-black uppercase tracking-tight text-slate-900">
-                KABUPATEN BOGOR TAHUN 2024
+            <h2 id="ballotHeaderTitle" class="text-lg sm:text-2xl font-black uppercase tracking-tight text-slate-900">
+                @if($voter?->village)
+                    {{ strtoupper($voter->village->name) }} - KECAMATAN {{ strtoupper($voter->district?->name ?? '') }}
+                @else
+                    KABUPATEN BOGOR TAHUN 2024
+                @endif
             </h2>
-            <div class="flex items-center justify-center gap-2 text-xs text-slate-600 mt-1">
-                <span>Pemilih: <strong id="ballotVoterDisplay" class="font-bold text-slate-900"></strong></span>
+            <div class="flex items-center justify-center gap-2 text-xs text-slate-600 mt-1 flex-wrap">
+                <span>Pemilih: <strong id="ballotVoterDisplay" class="font-bold text-slate-900">{{ $voter?->name ?? '' }}</strong></span>
+                <span>•</span>
+                <span id="ballotRegionDisplay" class="font-semibold text-slate-700">
+                    {{ $voter?->village?->name ?? '' }}{{ $voter?->district ? ' (' . $voter->district->name . ')' : '' }}
+                </span>
                 <span>•</span>
                 <span class="inline-flex items-center gap-1 font-bold text-emerald-700">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -153,11 +165,11 @@
             </p>
         </div>
 
-        <!-- Ballot 2-Column Grid (Paslon 1 vs Paslon 2) -->
+        <!-- Ballot Candidates Grid -->
         <div class="w-full bg-slate-100 border-x-4 border-b-4 border-slate-800 rounded-b-2xl p-4 sm:p-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-                @foreach($candidates as $candidate)
-                <div class="bg-white border-2 border-slate-300 rounded-2xl p-5 sm:p-6 flex flex-col justify-between hover:border-brand-900 transition-all shadow-sm hover:shadow-md relative group">
+            <div id="ballotCandidatesGrid" class="{{ $candidates->count() <= 2 ? 'grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8' }}">
+                @forelse($candidates as $candidate)
+                <div class="bg-white border-2 border-slate-300 rounded-2xl p-5 sm:p-6 flex flex-col justify-between hover:border-brand-900 transition-all shadow-sm hover:shadow-md relative group candidate-card">
                     <!-- Ballot Number Crest -->
                     <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-4">
                         <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -172,19 +184,20 @@
                     <div class="w-full aspect-[4/3] rounded-xl bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center p-2 mb-4">
                         <img src="{{ $candidate->photo_url }}"
                              alt="{{ $candidate->pair_title }}"
-                             class="w-full h-full object-contain filter group-hover:scale-[1.02] transition-transform duration-300" />
+                             class="w-full h-full object-contain filter group-hover:scale-[1.02] transition-transform duration-300"
+                             onerror="this.src='{{ asset('images/candidates/paslon-' . $candidate->ballot_number . '.svg') }}'" />
                     </div>
 
                     <!-- Candidate Names -->
                     <div class="space-y-3 mb-6">
                         <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                            <span class="text-[10px] uppercase font-bold text-slate-500 block">Calon Bupati:</span>
+                            <span class="text-[10px] uppercase font-bold text-slate-500 block">{{ $candidate->village_id ? 'Calon Kepala Desa:' : 'Calon Bupati:' }}</span>
                             <span class="font-extrabold text-sm sm:text-base text-slate-900 block leading-tight">
                                 {{ $candidate->bupati_name }}
                             </span>
                         </div>
                         <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                            <span class="text-[10px] uppercase font-bold text-slate-500 block">Calon Wakil Bupati:</span>
+                            <span class="text-[10px] uppercase font-bold text-slate-500 block">{{ $candidate->village_id ? 'Calon Wakil Kepala Desa:' : 'Calon Wakil Bupati:' }}</span>
                             <span class="font-extrabold text-sm sm:text-base text-slate-900 block leading-tight">
                                 {{ $candidate->vice_bupati_name }}
                             </span>
@@ -193,9 +206,9 @@
 
                     <!-- Endorsements & Quick Vision snippet -->
                     <div class="mb-6 text-xs text-slate-600 border-t border-slate-100 pt-3">
-                        <span class="font-bold text-slate-700 block mb-1">Partai Pengusung:</span>
+                        <span class="font-bold text-slate-700 block mb-1">Partai / Jalur Pengusung:</span>
                         <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-                            {{ $candidate->party_endorsements }}
+                            {{ $candidate->party_endorsements ?: 'Jalur Independen / Non-Partai' }}
                         </p>
                     </div>
 
@@ -209,7 +222,11 @@
                         <span>Coblos Paslon {{ sprintf('%02d', $candidate->ballot_number) }}</span>
                     </button>
                 </div>
-                @endforeach
+                @empty
+                <div class="col-span-full bg-white rounded-2xl p-8 text-center border-2 border-slate-300">
+                    <p class="text-slate-600 font-semibold">Belum ada pasangan calon terdaftar untuk desa ini.</p>
+                </div>
+                @endforelse
             </div>
 
             <!-- Cancel / Reset link -->
@@ -338,11 +355,24 @@
 (function() {
     'use strict';
 
-    let currentVerifiedNik = '';
+    let currentVerifiedNik = @json($voter?->nik ?? '');
+    let currentVoterVillage = @json($voter?->village?->name ?? '');
+    let currentVoterDistrict = @json($voter?->district?->name ?? '');
+    let currentCandidates = @json($initialCandidates ?? []);
     let selectedCandidateId = null;
     let selectedCandidateName = '';
     let selectedBallotNum = 1;
     let countdownInterval = null;
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
 
     const inputNik = document.getElementById('inputBoothNik');
     const charCount = document.getElementById('nikCharCount');
@@ -365,6 +395,88 @@
     if (inputNik && /^[0-9]{16}$/.test(handoffNik)) {
         inputNik.value = handoffNik;
         inputNik.dispatchEvent(new Event('input'));
+    }
+
+    // Render candidate cards dynamically into grid
+    function renderCandidateCards() {
+        const grid = document.getElementById('ballotCandidatesGrid');
+        if (!grid || !currentCandidates) return;
+
+        if (currentCandidates.length === 0) {
+            grid.className = 'grid grid-cols-1 gap-6';
+            grid.innerHTML = `
+                <div class="col-span-full bg-white rounded-2xl p-8 text-center border-2 border-slate-300 shadow-sm">
+                    <p class="text-slate-700 font-bold text-base mb-1">Belum Ada Paslon Terdaftar</p>
+                    <p class="text-xs text-slate-500">Belum ada pasangan calon kepala desa yang ditetapkan untuk desa ini.</p>
+                </div>
+            `;
+            return;
+        }
+
+        if (currentCandidates.length <= 2) {
+            grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto';
+        } else {
+            grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8';
+        }
+
+        grid.innerHTML = currentCandidates.map(function(c) {
+            const ballotNum = c.ballot_number_formatted || String(c.ballot_number).padStart(2, '0');
+            const roleKades = c.is_village_level ? 'Calon Kepala Desa:' : 'Calon Bupati:';
+            const roleWakades = c.is_village_level ? 'Calon Wakil Kepala Desa:' : 'Calon Wakil Bupati:';
+            const candidatePairEscaped = escapeHtml(c.bupati_name) + ' &amp; ' + escapeHtml(c.vice_bupati_name || '');
+            const safeJsCandidateName = (c.bupati_name + (c.vice_bupati_name ? ' & ' + c.vice_bupati_name : '')).replace(/'/g, "\\'");
+
+            return `
+                <div class="bg-white border-2 border-slate-300 rounded-2xl p-5 sm:p-6 flex flex-col justify-between hover:border-brand-900 transition-all shadow-sm hover:shadow-md relative group candidate-card">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-4">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                            Pasangan Calon
+                        </span>
+                        <div class="w-12 h-12 rounded-full bg-brand-900 text-white flex items-center justify-center font-black text-2xl shadow-sm">
+                            ${ballotNum}
+                        </div>
+                    </div>
+
+                    <div class="w-full aspect-[4/3] rounded-xl bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center p-2 mb-4">
+                        <img src="${escapeHtml(c.photo_url)}"
+                             alt="${candidatePairEscaped}"
+                             class="w-full h-full object-contain filter group-hover:scale-[1.02] transition-transform duration-300"
+                             onerror="this.src='/images/candidates/paslon-${c.ballot_number}.svg'" />
+                    </div>
+
+                    <div class="space-y-3 mb-6">
+                        <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                            <span class="text-[10px] uppercase font-bold text-slate-500 block">${roleKades}</span>
+                            <span class="font-extrabold text-sm sm:text-base text-slate-900 block leading-tight">
+                                ${escapeHtml(c.bupati_name)}
+                            </span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                            <span class="text-[10px] uppercase font-bold text-slate-500 block">${roleWakades}</span>
+                            <span class="font-extrabold text-sm sm:text-base text-slate-900 block leading-tight">
+                                ${escapeHtml(c.vice_bupati_name || '-')}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mb-6 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                        <span class="font-bold text-slate-700 block mb-1">Partai / Jalur Pengusung:</span>
+                        <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
+                            ${escapeHtml(c.party_endorsements || 'Jalur Independen / Non-Partai')}
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            onclick="window.boothPromptVote(${c.id}, '${safeJsCandidateName}', ${c.ballot_number});"
+                            class="w-full h-13 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-extrabold text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-md active:scale-[0.98] transition-all cursor-pointer">
+                        <svg class="w-5 h-5 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span>Coblos Paslon ${ballotNum}</span>
+                    </button>
+                </div>
+            `;
+        }).join('');
     }
 
     // Verify NIK eligibility
@@ -431,11 +543,18 @@
                 return;
             }
 
-            // Success: Display eligible voter summary
+            // Success: Display eligible voter summary and store candidate data scoped to village
             currentVerifiedNik = nik;
+            currentVoterVillage = data.voter.village || '';
+            currentVoterDistrict = data.voter.district || '';
+            currentCandidates = data.candidates || [];
+
             document.getElementById('voterName').textContent = data.voter.name;
             document.getElementById('voterMaskedNik').textContent = data.voter.masked_nik;
             document.getElementById('voterDistrict').textContent = data.voter.district;
+            if (document.getElementById('voterVillage')) {
+                document.getElementById('voterVillage').textContent = data.voter.village;
+            }
             document.getElementById('voterTps').textContent = data.voter.tps;
             eligibleBox.classList.remove('hidden');
 
@@ -453,11 +572,35 @@
     window.boothProceedToBallot = function() {
         document.getElementById('stepVerification').classList.add('hidden');
         document.getElementById('stepBallot').classList.remove('hidden');
+
         const voterDisplay = document.getElementById('ballotVoterDisplay');
         const voterName = document.getElementById('voterName')?.textContent || '';
         if (voterDisplay) {
             voterDisplay.textContent = voterName;
         }
+
+        const village = document.getElementById('voterVillage')?.textContent || currentVoterVillage || '';
+        const district = document.getElementById('voterDistrict')?.textContent || currentVoterDistrict || '';
+        const regionDisplay = document.getElementById('ballotRegionDisplay');
+        if (regionDisplay) {
+            regionDisplay.textContent = (village && village !== '-' && village !== 'Semua Desa')
+                ? (village + ' (' + district + ')')
+                : district;
+        }
+
+        const headerBadge = document.getElementById('ballotHeaderBadge');
+        const headerTitle = document.getElementById('ballotHeaderTitle');
+        if (village && village !== '-' && village !== 'Semua Desa') {
+            if (headerBadge) headerBadge.textContent = 'SURAT SUARA PEMILIHAN KEPALA DESA';
+            if (headerTitle) headerTitle.textContent = (village + ' - KECAMATAN ' + district).toUpperCase();
+        } else {
+            if (headerBadge) headerBadge.textContent = 'SURAT SUARA PEMILIHAN BUPATI DAN WAKIL BUPATI';
+            if (headerTitle) headerTitle.textContent = 'KABUPATEN BOGOR TAHUN 2024';
+        }
+
+        // Render candidates matching the voter's village
+        renderCandidateCards();
+
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -529,7 +672,8 @@
 
             document.getElementById('receiptCode').textContent = data.receipt.code;
             document.getElementById('receiptTime').textContent = data.receipt.timestamp;
-            document.getElementById('receiptRegion').textContent = data.receipt.district + ' (' + data.receipt.tps + ')';
+            const receiptVillage = data.receipt.village && data.receipt.village !== '-' ? data.receipt.village + ', ' : '';
+            document.getElementById('receiptRegion').textContent = receiptVillage + data.receipt.district + ' (' + data.receipt.tps + ')';
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
 

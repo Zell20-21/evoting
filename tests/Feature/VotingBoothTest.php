@@ -6,6 +6,7 @@ use App\Models\Candidate;
 use App\Models\District;
 use App\Models\ElectionSetting;
 use App\Models\PollingStation;
+use App\Models\Village;
 use App\Models\Voter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -604,5 +605,200 @@ class VotingBoothTest extends TestCase
             'state' => 'session_expired',
         ]);
         $this->assertFalse($voter->fresh()->has_voted);
+    }
+
+    /**
+     * Test that voting booth only presents candidates matching the verified citizen's village.
+     */
+    public function test_voting_booth_scopes_candidates_to_voters_registered_village(): void
+    {
+        $villageSitusari = Village::create([
+            'district_id' => $this->district->id,
+            'name' => 'Desa Situsari',
+            'code' => 'VIL-CLS-001',
+            'lat' => -6.40,
+            'lng' => 106.98,
+            'total_dpt' => 5000,
+            'votes_count' => 0,
+            'persentase' => 0.0,
+            'status' => 'Sedang Berlangsung',
+        ]);
+
+        $villageDayeuh = Village::create([
+            'district_id' => $this->district->id,
+            'name' => 'Desa Dayeuh',
+            'code' => 'VIL-CLS-002',
+            'lat' => -6.41,
+            'lng' => 106.99,
+            'total_dpt' => 4000,
+            'votes_count' => 0,
+            'persentase' => 0.0,
+            'status' => 'Sedang Berlangsung',
+        ]);
+
+        // Candidates for Desa Situsari
+        $candidateSitusari1 = Candidate::create([
+            'village_id' => $villageSitusari->id,
+            'ballot_number' => 1,
+            'bupati_name' => 'H. Suherman Sasmita (Desa Situsari)',
+            'vice_bupati_name' => 'Drs. Mulyadi Saputra',
+            'vision' => 'Visi Situsari',
+            'mission' => 'Misi Situsari',
+            'party_endorsements' => 'Koalisi Warga Guyub',
+            'votes_count' => 0,
+            'is_active' => true,
+        ]);
+
+        $candidateSitusari2 = Candidate::create([
+            'village_id' => $villageSitusari->id,
+            'ballot_number' => 2,
+            'bupati_name' => 'Agus Hendrawan, S.P. (Desa Situsari)',
+            'vice_bupati_name' => 'Rahmat Hidayat, M.Si.',
+            'vision' => 'Visi Situsari 2',
+            'mission' => 'Misi Situsari 2',
+            'party_endorsements' => 'Aspirasi Desa Berdaulat',
+            'votes_count' => 0,
+            'is_active' => true,
+        ]);
+
+        // Candidate for Desa Dayeuh
+        $candidateDayeuh = Candidate::create([
+            'village_id' => $villageDayeuh->id,
+            'ballot_number' => 1,
+            'bupati_name' => 'Calon Kepala Desa Dayeuh',
+            'vice_bupati_name' => 'Calon Wakil Desa Dayeuh',
+            'vision' => 'Visi Dayeuh',
+            'mission' => 'Misi Dayeuh',
+            'party_endorsements' => 'Partai Dayeuh Bersatu',
+            'votes_count' => 0,
+            'is_active' => true,
+        ]);
+
+        // Voter registered in Desa Situsari
+        $voterSitusari = Voter::create([
+            'district_id' => $this->district->id,
+            'village_id' => $villageSitusari->id,
+            'polling_station_id' => $this->pollingStation->id,
+            'nik' => '3201071205980002',
+            'name' => 'Budi Santoso (Situsari)',
+            'has_voted' => false,
+        ]);
+
+        // 1. Verify NIK: JSON response must contain ONLY candidates for Desa Situsari
+        $responseVerify = $this->postJson(route('voting-booth.verify-nik'), [
+            'nik' => '3201071205980002',
+        ]);
+
+        $responseVerify->assertStatus(200);
+        $responseVerify->assertJson([
+            'success' => true,
+            'state' => 'eligible',
+            'voter' => [
+                'village' => 'Desa Situsari',
+            ],
+        ]);
+
+        $candidatesPayload = $responseVerify->json('candidates');
+        $this->assertCount(2, $candidatesPayload);
+        $candidateNames = array_column($candidatesPayload, 'bupati_name');
+        $this->assertContains('H. Suherman Sasmita (Desa Situsari)', $candidateNames);
+        $this->assertContains('Agus Hendrawan, S.P. (Desa Situsari)', $candidateNames);
+        $this->assertNotContains('Calon Kepala Desa Dayeuh', $candidateNames);
+        $this->assertNotContains('H. Rudy Susmanto, S.Si.', $candidateNames);
+
+        // 2. Load Booth Page with session: Blade HTML must render ONLY Desa Situsari candidates
+        $responseBooth = $this->withSession([
+            'verified_voter' => [
+                'nik' => '3201071205980002',
+                'voter_id' => $voterSitusari->id,
+                'village_id' => $villageSitusari->id,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->get(route('voting-booth.index'));
+
+        $responseBooth->assertStatus(200);
+        $responseBooth->assertSee('Desa Situsari');
+        $responseBooth->assertSee('H. Suherman Sasmita (Desa Situsari)');
+        $responseBooth->assertSee('Agus Hendrawan, S.P. (Desa Situsari)');
+        $responseBooth->assertDontSee('Calon Kepala Desa Dayeuh');
+        $responseBooth->assertDontSee('H. Rudy Susmanto, S.Si.');
+    }
+
+    /**
+     * Test that citizen cannot submit vote for candidate from a different village.
+     */
+    public function test_submit_vote_blocks_candidate_from_different_village(): void
+    {
+        $villageSitusari = Village::create([
+            'district_id' => $this->district->id,
+            'name' => 'Desa Situsari',
+            'code' => 'VIL-CLS-001',
+            'lat' => -6.40,
+            'lng' => 106.98,
+            'total_dpt' => 5000,
+            'votes_count' => 0,
+            'persentase' => 0.0,
+            'status' => 'Sedang Berlangsung',
+        ]);
+
+        $villageDayeuh = Village::create([
+            'district_id' => $this->district->id,
+            'name' => 'Desa Dayeuh',
+            'code' => 'VIL-CLS-002',
+            'lat' => -6.41,
+            'lng' => 106.99,
+            'total_dpt' => 4000,
+            'votes_count' => 0,
+            'persentase' => 0.0,
+            'status' => 'Sedang Berlangsung',
+        ]);
+
+        $candidateDayeuh = Candidate::create([
+            'village_id' => $villageDayeuh->id,
+            'ballot_number' => 1,
+            'bupati_name' => 'Calon Kepala Desa Dayeuh',
+            'vice_bupati_name' => 'Calon Wakil Desa Dayeuh',
+            'vision' => 'Visi Dayeuh',
+            'mission' => 'Misi Dayeuh',
+            'votes_count' => 0,
+            'is_active' => true,
+        ]);
+
+        $voterSitusari = Voter::create([
+            'district_id' => $this->district->id,
+            'village_id' => $villageSitusari->id,
+            'polling_station_id' => $this->pollingStation->id,
+            'nik' => '3201071205980003',
+            'name' => 'Ahmad (Situsari)',
+            'has_voted' => false,
+        ]);
+
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => '3201071205980003',
+                'voter_id' => $voterSitusari->id,
+                'village_id' => $villageSitusari->id,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->postJson(route('voting-booth.submit-vote'), [
+            'nik' => '3201071205980003',
+            'candidate_id' => $candidateDayeuh->id,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson([
+            'success' => false,
+            'message' => 'Pasangan calon tidak sesuai dengan desa tempat Anda terdaftar.',
+        ]);
+
+        // Voter quota must NOT be used
+        $voterSitusari->refresh();
+        $this->assertFalse($voterSitusari->has_voted);
+
+        // Candidate votes count must NOT be incremented
+        $candidateDayeuh->refresh();
+        $this->assertSame(0, $candidateDayeuh->votes_count);
     }
 }
