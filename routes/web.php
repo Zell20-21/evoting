@@ -40,6 +40,15 @@ Route::prefix('api')->name('api.')->group(function () {
         ->name('village.rekapitulasi');
 });
 
+// Public Storage Static Fallback (guarantees uploaded candidate photos and media are accessible even if symlink is unavailable)
+Route::get('/storage/{path}', function (string $path) {
+    if (str_contains($path, '..') || ! Storage::disk('public')->exists($path)) {
+        abort(404);
+    }
+
+    return Storage::disk('public')->response($path);
+})->where('path', '.*')->name('storage.local');
+
 // Admin Authentication Routes (Secret path via config/app.php: admin_login_path)
 // SECURITY: routes are only registered when ADMIN_LOGIN_PATH is explicitly set
 // in .env. No default fallback: unset environment means no login endpoint (404).
