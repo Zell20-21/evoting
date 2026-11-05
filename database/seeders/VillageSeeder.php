@@ -229,6 +229,44 @@ class VillageSeeder extends Seeder
 
         $districts = District::all()->keyBy('name');
 
+        // Load authentic Kemendagri / Google Maps village coordinates dataset
+        $coordsFile = database_path('data/bogor_villages_coordinates.json');
+        $realCoords = [];
+        if (file_exists($coordsFile)) {
+            $rawList = json_decode((string) file_get_contents($coordsFile), true) ?: [];
+            foreach ($rawList as $item) {
+                $distKey = $this->cleanGeoKey($item['district_name'] ?? '');
+                $vilKey = $this->cleanGeoKey($item['village_name'] ?? '');
+                $realCoords[$distKey.'_'.$vilKey] = [
+                    'lat' => round((float) $item['lat'], 6),
+                    'lng' => round((float) $item['lng'], 6),
+                ];
+            }
+        }
+
+        // Aliases mapping [district_clean + '_' + village_clean] => [official_village_clean]
+        $aliases = [
+            'cileungsi_setusari' => 'situsari',
+            'babakanmadang_kadumangu' => 'kadumanggu',
+            'cariu_cikutamukti' => 'cikutamahi',
+            'cibungbulang_situgede' => 'situilir',
+            'cibungbulang_gunungpicung' => 'cemplang',
+            'jasinga_kalangsari' => 'kalongsawah',
+            'jasinga_setiawangi' => 'setu',
+            'parung_pamagersari' => 'pamegarsari',
+            'ciawi_seuseupan' => 'banjarsari',
+            'nanggung_sukamaju' => 'parakanmuncang',
+            'nanggung_cisaruahilir' => 'batutulis',
+            'cigudeg_tarikolot' => 'cintamanik',
+            'sukajaya_sukamulya' => 'sukamulih',
+            'sukajaya_jayarahaja' => 'jayaraharja',
+            'ciseeng_cihoe' => 'cihowe',
+            'jonggol_sukamulya' => 'sukamanah',
+            'tenjolaya_tenjolaya' => 'situdaun',
+            'megamendung_cipayungdatar' => 'cipayung',
+            'tenjo_bojongbaru' => 'singabangsa',
+        ];
+
         foreach ($villagesByKecamatan as $kecamatanName => $villageNames) {
             $district = $districts->get($kecamatanName);
             if (! $district) {
@@ -241,14 +279,28 @@ class VillageSeeder extends Seeder
             $avgDptPerVillage = $count > 0 ? (int) round($kecDpt / $count) : 5000;
             $avgVotesPerVillage = $count > 0 ? (int) round($kecVotes / $count) : 3800;
 
-            // Generate offset coordinates around district lat/lng
+            // Generate offset coordinates around district lat/lng as fallback
             $angleStep = 360 / max(1, $count);
 
             foreach ($villageNames as $idx => $vName) {
                 $angleRad = deg2rad($idx * $angleStep);
-                $radius = 0.015 + (0.005 * ($idx % 3)); // ~1.5 - 2.5 km offset
-                $vLat = round($district->lat + ($radius * sin($angleRad)), 6);
-                $vLng = round($district->lng + ($radius * cos($angleRad)), 6);
+                $radius = 0.015 + (0.005 * ($idx % 3)); // ~1.5 - 2.5 km offset fallback
+
+                // Check real coordinates from Google Maps / Kemendagri dataset
+                $distKey = $this->cleanGeoKey($kecamatanName);
+                $vilKey = $this->cleanGeoKey($vName);
+                $lookupKey = $distKey.'_'.$vilKey;
+                if (! isset($realCoords[$lookupKey]) && isset($aliases[$lookupKey])) {
+                    $lookupKey = $distKey.'_'.$this->cleanGeoKey($aliases[$lookupKey]);
+                }
+
+                if (isset($realCoords[$lookupKey])) {
+                    $vLat = $realCoords[$lookupKey]['lat'];
+                    $vLng = $realCoords[$lookupKey]['lng'];
+                } else {
+                    $vLat = round($district->lat + ($radius * sin($angleRad)), 6);
+                    $vLng = round($district->lng + ($radius * cos($angleRad)), 6);
+                }
 
                 $villageDpt = (int) round($avgDptPerVillage * (0.85 + (0.05 * ($idx % 5))));
                 $villageVotes = (int) round($avgVotesPerVillage * (0.85 + (0.05 * ($idx % 5))));
@@ -338,5 +390,15 @@ class VillageSeeder extends Seeder
                 ]
             );
         }
+    }
+
+    /**
+     * Normalize district or village name for robust geospatial dataset lookup.
+     */
+    private function cleanGeoKey(string $name): string
+    {
+        $clean = preg_replace('/^(desa|kelurahan)\s+/i', '', trim($name));
+
+        return strtolower((string) preg_replace('/[^a-z0-9]/i', '', (string) $clean));
     }
 }
