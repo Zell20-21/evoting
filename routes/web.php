@@ -24,8 +24,10 @@ Route::prefix('bilik-suara')->name('voting-booth.')->group(function () {
         ->name('submit-vote');
 });
 
-// Framework fallback alias for standard auth redirects
-Route::get('/login', fn () => redirect()->route('admin.login'))->name('login');
+// Framework fallback name placeholder: the standard /login stays opaque and
+// answers 404 like a nonexistent page. The only admin entry is the secret
+// path linked from the header button.
+Route::get('/login', fn () => abort(404))->name('login');
 
 // Geospatial and Tabulation API Endpoints
 Route::prefix('api')->name('api.')->group(function () {
@@ -38,17 +40,26 @@ Route::prefix('api')->name('api.')->group(function () {
         ->name('village.rekapitulasi');
 });
 
-// Admin Authentication Routes (Obscured path via config/app.php: admin_login_path)
-$adminLoginPath = config('app.admin_login_path', 'panel-kpu-bogor-2026/login');
+// Admin Authentication Routes (Secret path via config/app.php: admin_login_path)
+// SECURITY: routes are only registered when ADMIN_LOGIN_PATH is explicitly set
+// in .env. No default fallback: unset environment means no login endpoint (404).
+$adminLoginPath = trim((string) config('app.admin_login_path', ''), " \t\n\r/");
 Route::name('admin.')->group(function () use ($adminLoginPath) {
+    if ($adminLoginPath === '') {
+        return;
+    }
+
     Route::get($adminLoginPath, [AdminAuthController::class, 'showLoginForm'])->name('login');
     Route::post($adminLoginPath, [AdminAuthController::class, 'login'])
         ->middleware('throttle:5,1')
         ->name('login.submit');
 });
 
-// Protected Admin Routes (Throttled at 120 req/min for operational safety)
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'superadmin', 'throttle:120,1'])->group(function () {
+// Protected Admin Routes (throttled at 120 req/min for operational safety).
+// Uniform 404 policy: no separate "auth" middleware here — Authenticate would
+// leak a 401/302 for guests. EnsureSuperAdmin alone denies guests and
+// non-superadmin users with an identical, indistinguishable 404.
+Route::prefix('admin')->name('admin.')->middleware(['superadmin', 'throttle:120,1'])->group(function () {
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
     // Super Admin Dashboard Overview

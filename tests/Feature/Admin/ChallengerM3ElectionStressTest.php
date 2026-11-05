@@ -574,8 +574,7 @@ class ChallengerM3ElectionStressTest extends TestCase
             'vision' => 'Visi',
             'mission' => 'Misi',
         ]);
-        $resStore->assertStatus(302);
-        $resStore->assertRedirect(route('admin.login'));
+        $resStore->assertNotFound();
         $this->assertDatabaseMissing('candidates', ['ballot_number' => 11]);
 
         // Update attempt
@@ -586,19 +585,17 @@ class ChallengerM3ElectionStressTest extends TestCase
             'vision' => 'Visi',
             'mission' => 'Misi',
         ]);
-        $resUpdate->assertStatus(302);
-        $resUpdate->assertRedirect(route('admin.login'));
+        $resUpdate->assertNotFound();
         $this->assertEquals('Target Guest', $candidate->fresh()->bupati_name);
 
         // Delete attempt
         $resDelete = $this->delete(route('admin.candidates.destroy', $candidate));
-        $resDelete->assertStatus(302);
-        $resDelete->assertRedirect(route('admin.login'));
+        $resDelete->assertNotFound();
         $this->assertDatabaseHas('candidates', ['id' => $candidate->id]);
     }
 
     /**
-     * Stress-Test 3.2: Non-admin regular user receives 403 Forbidden on candidate/phase mutations.
+     * Stress-Test 3.2: Non-admin regular user gets the uniform 404 on candidate/phase mutations.
      */
     public function test_regular_user_cannot_mutate_candidates_or_phases(): void
     {
@@ -612,31 +609,31 @@ class ChallengerM3ElectionStressTest extends TestCase
             'mission' => 'Misi',
         ]);
 
-        // Store candidate -> 403
+        // Store candidate -> uniform 404
         $this->actingAs($user)->post(route('admin.candidates.store'), [
             'ballot_number' => 13,
             'bupati_name' => 'Forbidden Store',
             'vice_bupati_name' => 'Forbidden Vice',
             'vision' => 'Visi',
             'mission' => 'Misi',
-        ])->assertStatus(403);
+        ])->assertNotFound();
 
-        // Update candidate -> 403
+        // Update candidate -> uniform 404
         $this->actingAs($user)->put(route('admin.candidates.update', $candidate), [
             'ballot_number' => 12,
             'bupati_name' => 'Forbidden Update',
             'vice_bupati_name' => 'Forbidden Vice',
             'vision' => 'Visi',
             'mission' => 'Misi',
-        ])->assertStatus(403);
+        ])->assertNotFound();
 
-        // Delete candidate -> 403
+        // Delete candidate -> uniform 404
         $this->actingAs($user)->delete(route('admin.candidates.destroy', $candidate))
-            ->assertStatus(403);
+            ->assertNotFound();
 
-        // Update phase -> 403
+        // Update phase -> uniform 404
         $this->actingAs($user)->put(route('admin.phases.update'), [
             'current_phase' => 'Selesai',
-        ])->assertStatus(403);
+        ])->assertNotFound();
     }
 }

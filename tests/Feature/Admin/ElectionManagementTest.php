@@ -34,9 +34,9 @@ class ElectionManagementTest extends TestCase
     }
 
     /**
-     * Test that unauthenticated users are redirected from all M3 admin modules.
+     * Test that unauthenticated users get the uniform 404 on all M3 admin modules.
      */
-    public function test_unauthenticated_users_are_redirected_from_all_m3_modules(): void
+    public function test_unauthenticated_users_get_uniform_404_on_all_m3_modules(): void
     {
         $routes = [
             route('admin.phases.index'),
@@ -48,15 +48,14 @@ class ElectionManagementTest extends TestCase
 
         foreach ($routes as $url) {
             $response = $this->get($url);
-            $response->assertStatus(302);
-            $response->assertRedirect(route('admin.login'));
+            $response->assertNotFound();
         }
     }
 
     /**
-     * Test that non-admin users receive 403 Forbidden.
+     * Test that non-admin users get the same uniform 404.
      */
-    public function test_non_admin_users_receive_403_on_m3_modules(): void
+    public function test_non_admin_users_get_uniform_404_on_m3_modules(): void
     {
         $user = User::factory()->create(['role' => User::ROLE_USER]);
 
@@ -69,7 +68,7 @@ class ElectionManagementTest extends TestCase
 
         foreach ($routes as $url) {
             $response = $this->actingAs($user)->get($url);
-            $response->assertStatus(403);
+            $response->assertNotFound();
         }
     }
 

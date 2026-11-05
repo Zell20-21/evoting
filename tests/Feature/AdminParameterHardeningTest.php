@@ -55,6 +55,38 @@ class AdminParameterHardeningTest extends TestCase
     }
 
     /**
+     * Security: UNION SELECT, boolean-based and stacked payloads are inert in
+     * admin search, NIK verification, and geospatial path parameters.
+     */
+    public function test_union_select_and_boolean_payloads_are_inert(): void
+    {
+        // Admin search (regions) must treat the payload as literal text.
+        $regions = $this->actingAs($this->admin)->get(route('admin.regions.index', ['q' => "1' UNION SELECT nik, name FROM voters--"]));
+        $regions->assertStatus(200);
+        $this->assertStringNotContainsString('Alpha', $regions->getContent(), 'UNION payload must not match any row.');
+
+        // Admin search (voters) must survive a boolean payload and leak nothing.
+        $voters = $this->actingAs($this->admin)->get(route('admin.voters.index', ['q' => '1 OR 1=1']));
+        $voters->assertStatus(200);
+        $this->assertStringNotContainsString('R*** P******', $voters->getContent(), 'Boolean payload must not expose the registered voter.');
+        $this->assertDatabaseHas('voters', ['nik' => '3201010101010001'], 'sqlite', 'voters table must be untouched.');
+
+        // NIK endpoint rejects the boolean payload at the validation layer.
+        $nikPayload = $this->postJson(route('voting-booth.verify-nik'), ['nik' => '1 OR 1=1']);
+        $nikPayload->assertStatus(422);
+
+        // Geospatial path parameter fails closed into a clean 404.
+        $districtPayload = $this->getJson(route('api.district.villages', ['district' => "1 OR 1=1 UNION SELECT 'x'"]));
+        $districtPayload->assertStatus(404);
+
+        // Unknown sort input is ignored: HTTP 200, data intact, no SQL error.
+        $sortPayload = $this->actingAs($this->admin)->get(route('admin.regions.index', ['sort' => 'name; DROP TABLE districts;--', 'direction' => 'desc']));
+        $sortPayload->assertStatus(200);
+        $sortPayload->assertSee('Alpha', false, 'Sort parameters must be ignored, not honored.');
+        $this->assertDatabaseHas('districts', ['name' => 'Alpha'], 'sqlite', 'districts table must be untouched.');
+    }
+
+    /**
      * Security: LIKE wildcards in admin search must be matched literally, not honored.
      */
     public function test_wildcards_in_admin_search_are_matched_literally(): void

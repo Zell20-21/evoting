@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -21,6 +23,10 @@ class AdminAuthController extends Controller
         if (Auth::check() && Auth::user()->isSuperAdmin()) {
             return redirect()->route('admin.dashboard');
         }
+
+        // Uniform 404: a logged-in non-superadmin must not learn the admin entry
+        // point exists; only guests arriving via the header button proceed.
+        abort_if(Auth::check(), 404);
 
         return view('admin.auth.login');
     }
@@ -44,6 +50,11 @@ class AdminAuthController extends Controller
         $remember = $request->boolean('remember');
 
         if (! Auth::attempt($credentials, $remember)) {
+            AuditLog::record(
+                action: 'admin.login.failed',
+                description: 'Upaya masuk admin gagal.'
+            );
+
             RateLimiter::hit($this->throttleKey($request), 60);
 
             throw ValidationException::withMessages([
@@ -53,6 +64,12 @@ class AdminAuthController extends Controller
 
         // Verify that the authenticated user possesses the Super Admin role
         if (! Auth::user()->isSuperAdmin()) {
+            AuditLog::record(
+                action: 'admin.login.denied',
+                description: 'Akses admin ditolak karena peran tidak memadai.',
+                target: Auth::user()
+            );
+
             Auth::logout();
 
             $request->session()->invalidate();
@@ -73,6 +90,12 @@ class AdminAuthController extends Controller
 
         $request->session()->regenerate();
 
+        AuditLog::record(
+            action: 'admin.login',
+            description: 'Super Admin berhasil masuk.',
+            target: Auth::user()
+        );
+
         return redirect()->intended(route('admin.dashboard'));
     }
 
@@ -81,10 +104,21 @@ class AdminAuthController extends Controller
      */
     public function logout(Request $request): RedirectResponse
     {
+        AuditLog::record(
+            action: 'admin.logout',
+            description: 'Super Admin keluar dari konsol admin.',
+            target: Auth::user()
+        );
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        // Fail closed when the admin login path is not configured.
+        if (! Route::has('admin.login')) {
+            return redirect('/');
+        }
 
         return redirect()->route('admin.login');
     }

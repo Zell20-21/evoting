@@ -236,34 +236,34 @@ class ChallengerM1SecurityStressTest extends TestCase
     /**
      * 3. NON-ADMIN USER ACCESS (AUTHORIZATION & ROLE REJECTION)
      */
-    public function test_regular_user_cannot_access_admin_dashboard_receives_403(): void
+    public function test_regular_user_cannot_access_admin_dashboard_receives_uniform_404(): void
     {
         $regularUser = User::factory()->create([
             'role' => User::ROLE_USER,
         ]);
 
         $response = $this->actingAs($regularUser)->get(route('admin.dashboard'));
-        $this->assertEquals(403, $response->getStatusCode(), 'Non-admin user hitting /admin/dashboard must receive HTTP 403 Forbidden');
+        $this->assertEquals(404, $response->getStatusCode(), 'Non-admin user hitting /admin/dashboard must receive the uniform HTTP 404');
     }
 
-    public function test_regular_user_json_request_receives_403(): void
+    public function test_regular_user_json_request_receives_uniform_404(): void
     {
         $regularUser = User::factory()->create([
             'role' => User::ROLE_USER,
         ]);
 
         $response = $this->actingAs($regularUser)->getJson(route('admin.dashboard'));
-        $this->assertEquals(403, $response->getStatusCode(), 'Non-admin user hitting /admin/dashboard via JSON must receive HTTP 403');
+        $this->assertEquals(404, $response->getStatusCode(), 'Non-admin user hitting /admin/dashboard via JSON must receive the uniform HTTP 404');
     }
 
-    public function test_user_with_arbitrary_unauthorized_role_receives_403(): void
+    public function test_user_with_arbitrary_unauthorized_role_receives_uniform_404(): void
     {
         $arbitraryRoles = ['editor', 'moderator', 'guest', 'admin', 'superuser', ''];
 
         foreach ($arbitraryRoles as $role) {
             $user = User::factory()->create(['role' => $role]);
             $response = $this->actingAs($user)->get(route('admin.dashboard'));
-            $this->assertEquals(403, $response->getStatusCode(), "User with role '{$role}' must receive HTTP 403 Forbidden");
+            $this->assertEquals(404, $response->getStatusCode(), "User with role '{$role}' must receive the uniform HTTP 404");
         }
     }
 
@@ -289,23 +289,22 @@ class ChallengerM1SecurityStressTest extends TestCase
     /**
      * 4. UNAUTHENTICATED ACCESS
      */
-    public function test_unauthenticated_guest_accessing_dashboard_redirects_to_admin_login(): void
+    public function test_unauthenticated_guest_accessing_dashboard_receives_uniform_404(): void
     {
         $response = $this->get(route('admin.dashboard'));
-        $response->assertStatus(302);
-        $response->assertRedirect(route('admin.login'));
+        $response->assertNotFound();
     }
 
-    public function test_unauthenticated_guest_accessing_dashboard_via_json_returns_401(): void
+    public function test_unauthenticated_guest_accessing_dashboard_via_json_receives_404(): void
     {
         $response = $this->getJson(route('admin.dashboard'));
-        $this->assertEquals(401, $response->getStatusCode(), 'Guest requesting JSON must receive HTTP 401 Unauthorized');
+        $this->assertEquals(404, $response->getStatusCode(), 'Guest requesting JSON must receive the uniform HTTP 404');
     }
 
-    public function test_standard_login_route_redirects_to_admin_login(): void
+    public function test_standard_login_route_fails_closed_with_404(): void
     {
         $response = $this->get(route('login'));
-        $response->assertRedirect(route('admin.login'));
+        $response->assertNotFound();
     }
 
     /**
@@ -342,13 +341,13 @@ class ChallengerM1SecurityStressTest extends TestCase
 
         // Verify protected route access is immediately blocked
         $subsequentResponse = $this->get(route('admin.dashboard'));
-        $subsequentResponse->assertRedirect(route('admin.login'));
+        $subsequentResponse->assertNotFound();
     }
 
-    public function test_unauthenticated_user_calling_logout_redirects_to_login(): void
+    public function test_unauthenticated_user_calling_logout_receives_404(): void
     {
         $response = $this->post(route('admin.logout'));
-        $response->assertRedirect(route('admin.login'));
+        $response->assertNotFound();
     }
 
     /**

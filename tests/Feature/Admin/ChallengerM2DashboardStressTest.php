@@ -16,35 +16,31 @@ class ChallengerM2DashboardStressTest extends TestCase
      * ========================================================================= */
 
     /**
-     * Stress-test: Unauthenticated guest accessing /admin/dashboard must be redirected to admin.login.
+     * Stress-test: Unauthenticated guest accessing /admin/dashboard gets the uniform 404.
      */
-    public function test_guest_cannot_access_admin_dashboard_redirects_to_login(): void
+    public function test_guest_cannot_access_admin_dashboard_receives_404(): void
     {
         $response = $this->get(route('admin.dashboard'));
 
-        $response->assertStatus(302);
-        $response->assertRedirect(route('admin.login'));
+        $response->assertNotFound();
         $this->assertGuest();
     }
 
     /**
-     * Stress-test: Unauthenticated guest sending JSON request to /admin/dashboard receives HTTP 401.
+     * Stress-test: Unauthenticated guest sending a JSON request gets the same uniform 404.
      */
-    public function test_guest_json_request_to_admin_dashboard_returns_401(): void
+    public function test_guest_json_request_to_admin_dashboard_returns_404(): void
     {
         $response = $this->getJson(route('admin.dashboard'));
 
-        $response->assertStatus(401);
-        $response->assertJson([
-            'message' => 'Unauthenticated.',
-        ]);
+        $response->assertNotFound();
         $this->assertGuest();
     }
 
     /**
-     * Stress-test: Authenticated user with role='user' receives HTTP 403 Forbidden.
+     * Stress-test: Authenticated user with role='user' gets the uniform 404.
      */
-    public function test_regular_user_cannot_access_admin_dashboard_returns_403(): void
+    public function test_regular_user_cannot_access_admin_dashboard_returns_404(): void
     {
         $user = User::factory()->create([
             'name' => 'Regular Citizen',
@@ -54,13 +50,13 @@ class ChallengerM2DashboardStressTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('admin.dashboard'));
 
-        $response->assertStatus(403);
+        $response->assertNotFound();
     }
 
     /**
-     * Stress-test: Authenticated user with role='user' sending JSON request receives HTTP 403 Forbidden.
+     * Stress-test: Authenticated user with role='user' sending a JSON request gets the uniform 404.
      */
-    public function test_regular_user_json_request_returns_403(): void
+    public function test_regular_user_json_request_returns_404(): void
     {
         $user = User::factory()->create([
             'role' => User::ROLE_USER,
@@ -68,13 +64,13 @@ class ChallengerM2DashboardStressTest extends TestCase
 
         $response = $this->actingAs($user)->getJson(route('admin.dashboard'));
 
-        $response->assertStatus(403);
+        $response->assertNotFound();
     }
 
     /**
-     * Stress-test: Authenticated user with arbitrary/invalid roles receive HTTP 403 Forbidden.
+     * Stress-test: Authenticated user with arbitrary/invalid roles get the uniform 404.
      */
-    public function test_user_with_invalid_or_non_superadmin_role_returns_403(): void
+    public function test_user_with_invalid_or_non_superadmin_role_returns_404(): void
     {
         $invalidRoles = ['operator', 'admin', 'viewer', 'guest', '', 'SUPER_ADMIN'];
 
@@ -86,9 +82,9 @@ class ChallengerM2DashboardStressTest extends TestCase
 
             $response = $this->actingAs($user)->get(route('admin.dashboard'));
             $this->assertEquals(
-                403,
+                404,
                 $response->getStatusCode(),
-                "User with role [$role] was expected to receive 403, got: ".$response->getStatusCode()
+                "User with role [$role] was expected to receive uniform 404, got: ".$response->getStatusCode()
             );
         }
     }
@@ -112,7 +108,7 @@ class ChallengerM2DashboardStressTest extends TestCase
     }
 
     /**
-     * Stress-test: All 6 auxiliary module routes are guarded against unauthenticated guests.
+     * Stress-test: All auxiliary module routes answer guests with the uniform 404.
      */
     public function test_all_auxiliary_module_routes_reject_guests(): void
     {
@@ -126,16 +122,15 @@ class ChallengerM2DashboardStressTest extends TestCase
         foreach ($modules as $routeName) {
             $response = $this->get(route($routeName));
             $this->assertEquals(
-                302,
+                404,
                 $response->getStatusCode(),
-                "Route [$routeName] should redirect guest, got: ".$response->getStatusCode()
+                "Route [$routeName] should return uniform 404 for guest, got: ".$response->getStatusCode()
             );
-            $response->assertRedirect(route('admin.login'));
         }
     }
 
     /**
-     * Stress-test: All 6 auxiliary module routes reject non-admin users with HTTP 403.
+     * Stress-test: All auxiliary module routes reject non-admin users with the same uniform 404.
      */
     public function test_all_auxiliary_module_routes_reject_regular_users(): void
     {
@@ -153,9 +148,9 @@ class ChallengerM2DashboardStressTest extends TestCase
         foreach ($modules as $routeName) {
             $response = $this->actingAs($user)->get(route($routeName));
             $this->assertEquals(
-                403,
+                404,
                 $response->getStatusCode(),
-                "Route [$routeName] should return 403 for non-admin, got: ".$response->getStatusCode()
+                "Route [$routeName] should return uniform 404 for non-admin, got: ".$response->getStatusCode()
             );
         }
     }

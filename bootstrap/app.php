@@ -24,7 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'superadmin' => EnsureSuperAdmin::class,
         ]);
 
-        $middleware->redirectGuestsTo(fn () => route('admin.login'));
+        // Uniform 404 policy: any future "auth"-guarded route fails closed with a
+        // plain 404 instead of a redirect proving the admin area exists.
+        $middleware->redirectGuestsTo(fn () => abort(404));
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

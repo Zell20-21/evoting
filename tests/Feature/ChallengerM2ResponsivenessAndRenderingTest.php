@@ -197,9 +197,10 @@ class ChallengerM2ResponsivenessAndRenderingTest extends TestCase
         $securityGrid = $this->xpath->query("//section[@id='keamanan']//*[contains(@class, 'grid-cols-1') and contains(@class, 'lg:grid-cols-12')]");
         $this->assertEquals(1, $securityGrid->count(), 'Security section must employ a 1 -> 12 column editorial layout.');
 
-        // Footer Grid: grid-cols-1 md:grid-cols-2
-        $footerGrid = $this->xpath->query("//footer[@id='site-footer']//*[contains(@class, 'grid-cols-1') and contains(@class, 'md:grid-cols-2')]");
-        $this->assertEquals(1, $footerGrid->count(), 'Footer must employ 1 -> 2 column responsive grid.');
+        // Footer Grid: single-column -> 12-column editorial grid; the contact
+        // block is a stacked list (no multi-column dl since the redesign).
+        $footerGrid = $this->xpath->query("//footer[@id='site-footer']//*[contains(@class, 'grid-cols-1') and contains(@class, 'lg:grid-cols-12')]");
+        $this->assertEquals(1, $footerGrid->count(), 'Footer must employ 1 -> 12 column responsive grid.');
     }
 
     /**

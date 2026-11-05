@@ -129,6 +129,12 @@ class VotingAndVillageSecurityTest extends TestCase
             'name' => 'Rian Pratama',
             'has_voted' => false,
         ]);
+
+        // Voting flows need an explicitly active phase since the fail-closed
+        // Draft default replaced the silent "Berlangsung" fallback.
+        ElectionSetting::create([
+            'current_phase' => ElectionSetting::PHASE_BERLANGSUNG,
+        ]);
     }
 
     /**

@@ -11,21 +11,20 @@ class SuperAdminDashboardTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * Test that an unauthenticated guest cannot access the admin dashboard and is redirected to login.
+     * Test that an unauthenticated guest accessing the admin dashboard gets the uniform 404.
      */
-    public function test_unauthenticated_user_cannot_access_dashboard_and_is_redirected_to_login(): void
+    public function test_unauthenticated_user_cannot_access_dashboard_receives_uniform_404(): void
     {
         $response = $this->get(route('admin.dashboard'));
 
-        $response->assertStatus(302);
-        $response->assertRedirect(route('admin.login'));
+        $response->assertNotFound();
         $this->assertGuest();
     }
 
     /**
-     * Test that an authenticated non-admin user cannot access the dashboard and receives a 403 Forbidden.
+     * Test that an authenticated non-admin user gets the same uniform 404.
      */
-    public function test_non_admin_user_cannot_access_dashboard_returns_403(): void
+    public function test_non_admin_user_cannot_access_dashboard_receives_uniform_404(): void
     {
         $regularUser = User::factory()->create([
             'role' => User::ROLE_USER,
@@ -33,7 +32,7 @@ class SuperAdminDashboardTest extends TestCase
 
         $response = $this->actingAs($regularUser)->get(route('admin.dashboard'));
 
-        $response->assertStatus(403);
+        $response->assertNotFound();
     }
 
     /**

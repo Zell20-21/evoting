@@ -51,7 +51,7 @@ class ElectionSetting extends Model
             ['id' => 1],
             [
                 'title' => 'Pemilihan Bupati dan Wakil Bupati Kabupaten Bogor',
-                'current_phase' => self::PHASE_BERLANGSUNG,
+                'current_phase' => self::PHASE_DRAFT,
                 'is_results_published' => false,
                 'total_dpt' => 3889441,
                 'total_tps' => 15288,

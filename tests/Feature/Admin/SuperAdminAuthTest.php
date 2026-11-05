@@ -116,7 +116,7 @@ class SuperAdminAuthTest extends TestCase
     public function test_unauthenticated_user_cannot_access_protected_admin_routes(): void
     {
         $response = $this->get(route('admin.dashboard'));
-        $response->assertRedirect(route('admin.login'));
+        $response->assertNotFound();
     }
 
     public function test_non_super_admin_cannot_access_protected_admin_routes(): void
@@ -126,7 +126,7 @@ class SuperAdminAuthTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->get(route('admin.dashboard'));
-        $response->assertStatus(403);
+        $response->assertNotFound();
     }
 
     public function test_authenticated_super_admin_can_access_protected_admin_routes(): void
@@ -137,10 +137,10 @@ class SuperAdminAuthTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_unauthenticated_json_request_returns_401(): void
+    public function test_unauthenticated_json_request_returns_404(): void
     {
         $response = $this->getJson(route('admin.dashboard'));
-        $response->assertStatus(401);
+        $response->assertNotFound();
     }
 
     public function test_authenticated_super_admin_visiting_login_redirects_to_dashboard(): void

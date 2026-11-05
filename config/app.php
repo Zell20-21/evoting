@@ -21,9 +21,12 @@ return [
     |--------------------------------------------------------------------------
     |
     | Hides the admin login endpoint from public scanners and guessing attempts.
+    | SECURITY: no default fallback. If ADMIN_LOGIN_PATH is not set, the admin
+    | login routes are not registered at all (no guessable path ever exposed).
+    | The value must only come from the local .env (never committed).
     |
     */
-    'admin_login_path' => env('ADMIN_LOGIN_PATH', 'panel-kpu-bogor-2026/login'),
+    'admin_login_path' => env('ADMIN_LOGIN_PATH'),
 
     /*
     |--------------------------------------------------------------------------
