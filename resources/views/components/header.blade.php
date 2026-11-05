@@ -58,7 +58,7 @@
                         </svg>
                     </span>
                 </a>
-            @else
+            @elseif (Route::has('admin.login'))
                 <a href="{{ route('admin.login') }}"
                    class="hidden sm:inline-flex group items-center gap-2 h-9 pl-4 pr-1.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold whitespace-nowrap hover:bg-primary/95 transition-all duration-300 shadow-sm active:scale-[0.98]">
                     <span>Login Admin</span>
@@ -102,7 +102,7 @@
                             <path d="M5 12h14M12 5l7 7-7 7"/>
                         </svg>
                     </a>
-                @else
+                @elseif (Route::has('admin.login'))
                     <a href="{{ route('admin.login') }}" class="flex items-center justify-between w-full font-semibold text-[14px] text-white bg-primary rounded-lg px-3 py-2.5 transition-colors shadow-sm">
                         <span>Login Admin</span>
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

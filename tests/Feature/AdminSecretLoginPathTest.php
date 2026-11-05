@@ -31,4 +31,11 @@ class AdminSecretLoginPathTest extends TestCase
 
         $this->get(route('admin.login'))->assertOk();
     }
+
+    public function test_landing_page_renders_successfully(): void
+    {
+        $response = $this->get('/');
+        $response->assertOk();
+        $response->assertSee('Login Admin');
+    }
 }
