@@ -107,7 +107,7 @@ class ElectionSetting extends Model
             self::PHASE_DRAFT => $normalizedTarget === self::PHASE_BERLANGSUNG,
             self::PHASE_BERLANGSUNG => in_array($normalizedTarget, [self::PHASE_SELESAI, self::PHASE_DRAFT], true),
             self::PHASE_SELESAI => in_array($normalizedTarget, [self::PHASE_HASIL_DIUMUMKAN, self::PHASE_BERLANGSUNG], true),
-            self::PHASE_HASIL_DIUMUMKAN => $normalizedTarget === self::PHASE_SELESAI,
+            self::PHASE_HASIL_DIUMUMKAN => in_array($normalizedTarget, [self::PHASE_SELESAI, self::PHASE_DRAFT], true),
             default => true,
         };
     }

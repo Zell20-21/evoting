@@ -106,6 +106,8 @@ class ElectionPhaseController extends Controller
         if ($targetPhase === ElectionSetting::PHASE_HASIL_DIUMUMKAN) {
             $setting->is_results_published = true;
             $setting->published_at = now();
+        } elseif ($targetPhase === ElectionSetting::PHASE_DRAFT) {
+            $setting->is_results_published = false;
         }
 
         $setting->save();
