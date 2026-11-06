@@ -48,25 +48,6 @@
 
         <!-- Actions -->
         <div class="flex items-center gap-2.5 shrink-0">
-            <!-- Button Ikon Report Warga Pindah Domisili (Merah & Ikon Megaphone) -->
-            <button type="button"
-                    onclick="openCitizenReportModal()"
-                    id="btnHeaderCitizenReport"
-                    class="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-red-700/20 bg-red-600 hover:bg-red-700 text-white text-[12px] font-bold transition-all shadow-2xs active:scale-95 cursor-pointer"
-                    title="Pelaporan Warga Pindah Domisili ke Kabupaten Bogor">
-                <svg class="size-4 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4.5 13.5a2.5 2.5 0 0 1 0-4.5" />
-                    <path d="M4.5 9h2.2l8-4.2a.8.8 0 0 1 1.2.7v12a.8.8 0 0 1-1.2.7l-8-4.2H4.5" />
-                    <path d="M6.7 9v6" />
-                    <path d="M15.9 9.2a2.8 2.8 0 0 1 0 5.6" />
-                    <path d="M8.5 14.8l1.2 4.2a.7.7 0 0 0 .7.5h1.2a.5.5 0 0 0 .5-.6l-.9-4.1" />
-                    <path d="M19 7l2-1.5" />
-                    <path d="M20 12h2.5" />
-                    <path d="M19 17l2 1.5" />
-                </svg>
-                <span class="hidden sm:inline">Lapor Domisili</span>
-            </button>
-
             @auth
                 <a href="{{ route('admin.dashboard') }}"
                    class="hidden sm:inline-flex group items-center gap-2 h-9 pl-4 pr-1.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold whitespace-nowrap hover:bg-primary/95 transition-all duration-300 shadow-sm active:scale-[0.98]">
@@ -113,21 +94,6 @@
             <a href="#partisipasi" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Partisipasi</a>
             <a href="#sebaran" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Sebaran Wilayah</a>
             <a href="#faq" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">FAQ</a>
-            <button type="button"
-                    onclick="openCitizenReportModal(); document.getElementById('mobileMenu').classList.add('hidden');"
-                    class="flex items-center gap-2 w-full text-left font-semibold text-[14px] text-red-700 bg-red-50 rounded-lg px-3 py-2.5 transition-colors hover:bg-red-100">
-                <svg class="size-4 text-red-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4.5 13.5a2.5 2.5 0 0 1 0-4.5" />
-                    <path d="M4.5 9h2.2l8-4.2a.8.8 0 0 1 1.2.7v12a.8.8 0 0 1-1.2.7l-8-4.2H4.5" />
-                    <path d="M6.7 9v6" />
-                    <path d="M15.9 9.2a2.8 2.8 0 0 1 0 5.6" />
-                    <path d="M8.5 14.8l1.2 4.2a.7.7 0 0 0 .7.5h1.2a.5.5 0 0 0 .5-.6l-.9-4.1" />
-                    <path d="M19 7l2-1.5" />
-                    <path d="M20 12h2.5" />
-                    <path d="M19 17l2 1.5" />
-                </svg>
-                <span>Lapor Pindah Domisili</span>
-            </button>
             <div class="pt-2 mt-1 border-t border-outline-variant/40">
                 @auth
                     <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-between w-full font-semibold text-[14px] text-white bg-primary rounded-lg px-3 py-2.5 transition-colors shadow-sm">
