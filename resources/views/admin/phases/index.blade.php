@@ -89,10 +89,16 @@
                 <h2 class="mt-0.5 text-[16px] font-bold tracking-tight text-console-ink">Linimasa Siklus Pemilihan</h2>
             </div>
 
-            <div class="inline-flex items-center gap-2 self-start rounded-lg border border-console-border bg-white px-3 py-1.5 text-[12px] shadow-2xs">
-                <span class="text-console-label">Fase Aktif:</span>
-                <span class="font-bold text-console-maroon">{{ $setting->current_phase }}</span>
-            </div>
+            <button type="button"
+                    id="btnResetPhase"
+                    onclick="openResetPhaseModal()"
+                    class="inline-flex items-center gap-2 self-start rounded-lg border border-rose-300 bg-rose-50/90 px-3.5 py-1.5 text-[12px] font-bold text-console-maroon shadow-2xs transition-all hover:bg-rose-100 hover:border-rose-400 hover:shadow-xs active:scale-95 cursor-pointer"
+                    title="Reset siklus pemilihan kembali ke Fase 1 (Persiapan &amp; Pendaftaran)">
+                <svg class="size-3.5 text-console-maroon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+                <span>Reset Fase Pemilihan</span>
+            </button>
         </div>
 
         <!-- 4-Stage Segmented Progress Tracker -->
@@ -403,6 +409,133 @@
         </div>
     </div>
 
+    <!-- ========================================================================= -->
+    <!-- MODAL POP-UP KONFIRMASI RESET FASE KE FASE 1 (TENGAH LAYAR)               -->
+    <!-- ========================================================================= -->
+    <div id="modalResetPhase"
+         class="fixed inset-0 z-[999] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto transition-opacity duration-200"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modalResetTitle">
+
+        <!-- Backdrop overlay click to dismiss -->
+        <div class="fixed inset-0" onclick="closeResetPhaseModal()" aria-hidden="true"></div>
+
+        <!-- Dialog Panel (Centered) -->
+        <div class="relative my-auto w-full max-w-lg rounded-2xl bg-white p-6 sm:p-7 shadow-2xl border border-rose-200 transition-all transform scale-100 z-10">
+            <!-- Close Button (X) -->
+            <button type="button"
+                    onclick="closeResetPhaseModal()"
+                    class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors cursor-pointer"
+                    aria-label="Tutup modal">
+                <x-admin.icon name="close" class="size-5" />
+            </button>
+
+            <!-- Icon & Header Title -->
+            <div class="flex flex-col items-center text-center">
+                <div class="flex size-14 items-center justify-center rounded-2xl bg-rose-100 border border-rose-300 text-rose-700 shadow-xs mb-3.5">
+                    <svg class="size-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                    </svg>
+                </div>
+
+                <h3 id="modalResetTitle" class="text-[19px] font-extrabold text-slate-900 tracking-tight">
+                    Reset Siklus Pemilihan ke Fase 1
+                </h3>
+
+                <p class="mt-2 text-[13.5px] leading-relaxed text-slate-600">
+                    Apakah Anda yakin ingin mereset seluruh fase pemilihan kembali ke <strong>Fase 1: Persiapan &amp; Pendaftaran</strong>?
+                </p>
+            </div>
+
+            <!-- Transition Comparison Indicator -->
+            <div class="mt-5 rounded-2xl border border-rose-200/90 bg-rose-50/50 p-4">
+                <!-- Current Phase -->
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Fase Saat Ini</span>
+                        <div class="mt-1 flex items-center gap-2">
+                            <span class="size-2 rounded-full bg-slate-400 shrink-0"></span>
+                            <span class="text-[13.5px] font-bold text-slate-700 leading-snug">
+                                {{ $setting->current_phase }}
+                            </span>
+                        </div>
+                    </div>
+                    <span class="shrink-0 rounded-md bg-slate-200/80 px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-600">
+                        Aktif
+                    </span>
+                </div>
+
+                <!-- Step Divider with Down Arrow -->
+                <div class="relative my-3.5 flex items-center justify-center">
+                    <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                        <div class="w-full border-t border-rose-200"></div>
+                    </div>
+                    <div class="relative flex size-7 items-center justify-center rounded-full border border-rose-200 bg-white text-rose-700 shadow-2xs">
+                        <x-admin.icon name="arrow-right" class="size-3.5 rotate-90" />
+                    </div>
+                </div>
+
+                <!-- Target Phase: Always Draft -->
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-700 block">Fase Target Reset</span>
+                        <div class="mt-1 flex items-center gap-2">
+                            <span class="size-2 rounded-full bg-rose-600 animate-pulse shrink-0"></span>
+                            <span class="text-[14px] font-extrabold text-rose-700 leading-snug">
+                                Fase 1: Persiapan &amp; Pendaftaran
+                            </span>
+                        </div>
+                    </div>
+                    <span class="shrink-0 rounded-md bg-rose-200 px-2.5 py-0.5 text-[10.5px] font-extrabold text-rose-800 ring-1 ring-rose-300">
+                        Reset ke Awal
+                    </span>
+                </div>
+            </div>
+
+            <!-- Audit Trail Notice -->
+            <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-[12px] leading-relaxed text-amber-900">
+                <p class="font-semibold flex items-center gap-1.5">
+                    <x-admin.icon name="alert" class="size-4 shrink-0 text-amber-600" />
+                    Perhatian Integritas:
+                </p>
+                <p class="mt-0.5 text-amber-800">
+                    Bilik suara pemilih akan dinonaktifkan sementara hingga fase pemungutan suara dibuka kembali. Aksi reset ini dicatat ke audit log permanen.
+                </p>
+            </div>
+
+            <!-- Optional Reason Sync -->
+            <div class="mt-4 text-left">
+                <label for="modalResetReason" class="block text-[12px] font-semibold text-slate-700 mb-1">
+                    Catatan Alasan Reset (Opsional):
+                </label>
+                <input type="text"
+                       id="modalResetReason"
+                       class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-[12.5px] text-slate-800 placeholder-slate-400 shadow-2xs focus:border-rose-600 focus:outline-none focus:ring-1 focus:ring-rose-600"
+                       value="Reset siklus pemilihan kembali ke Fase 1 (Persiapan &amp; Pendaftaran)"
+                       placeholder="Contoh: Rapat evaluasi KPUD untuk penjadwalan ulang...">
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-6 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+                <button type="button"
+                        onclick="closeResetPhaseModal()"
+                        class="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[13px] font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors cursor-pointer">
+                    Batal
+                </button>
+                <button type="button"
+                        id="btnConfirmResetSubmit"
+                        onclick="executeResetPhase()"
+                        class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-rose-700 hover:bg-rose-800 px-5 py-2.5 text-[13px] font-bold text-white shadow-md transition-colors cursor-pointer">
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                    </svg>
+                    <span>Ya, Reset ke Fase 1</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script>
@@ -436,21 +569,6 @@
         if (modalCurrentText) {
             modalCurrentText.textContent = currentPretty;
         }
-
-        if (modalTargetText) {
-            modalTargetText.textContent = label;
-        }
-
-        if (modalReason && formReason) {
-            modalReason.value = formReason.value || '';
-        }
-
-        if (modal) {
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-        }
-    }
 
         if (modalTargetText) {
             modalTargetText.textContent = label;
@@ -503,6 +621,56 @@
         }
     }
 
+    function openResetPhaseModal() {
+        const modal = document.getElementById('modalResetPhase');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function closeResetPhaseModal() {
+        const modal = document.getElementById('modalResetPhase');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function executeResetPhase() {
+        const form = document.getElementById('phaseTransitionForm');
+        const formSelect = document.getElementById('current_phase');
+        const formReason = document.getElementById('transition_reason');
+        const resetReason = document.getElementById('modalResetReason');
+        const submitBtn = document.getElementById('btnConfirmResetSubmit');
+
+        if (formSelect) {
+            formSelect.value = 'Draft';
+        }
+
+        if (formReason && resetReason) {
+            formReason.value = resetReason.value;
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="size-4 animate-spin mr-1.5 inline-block text-white" viewBox="0 0 24 24" fill="none">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span>Mereset...</span>
+            `;
+        }
+
+        isPhaseTransitionConfirmed = true;
+        if (form) {
+            form.submit();
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         const form = document.getElementById('phaseTransitionForm');
         if (form) {
@@ -517,6 +685,7 @@
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
                 closePhaseConfirmModal();
+                closeResetPhaseModal();
             }
         });
     });
