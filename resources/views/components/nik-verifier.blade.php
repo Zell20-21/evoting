@@ -141,9 +141,16 @@
                             <div class="flex flex-wrap items-center gap-2 shrink-0">
                                 <button type="button"
                                         onclick="if(window.openCitizenReportModal){ window.openCitizenReportModal(document.getElementById('inputNik')?.value || ''); }"
-                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-[12px] font-bold border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer">
-                                    <svg class="size-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 text-red-800 text-[12px] font-bold border border-red-200 hover:bg-red-100 transition-colors cursor-pointer">
+                                    <svg class="size-3.5 text-red-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M4.5 13.5a2.5 2.5 0 0 1 0-4.5" />
+                                        <path d="M4.5 9h2.2l8-4.2a.8.8 0 0 1 1.2.7v12a.8.8 0 0 1-1.2.7l-8-4.2H4.5" />
+                                        <path d="M6.7 9v6" />
+                                        <path d="M15.9 9.2a2.8 2.8 0 0 1 0 5.6" />
+                                        <path d="M8.5 14.8l1.2 4.2a.7.7 0 0 0 .7.5h1.2a.5.5 0 0 0 .5-.6l-.9-4.1" />
+                                        <path d="M19 7l2-1.5" />
+                                        <path d="M20 12h2.5" />
+                                        <path d="M19 17l2 1.5" />
                                     </svg>
                                     <span>Pindah Domisili? Lapor di Sini</span>
                                 </button>

@@ -12,10 +12,10 @@
     <!-- Backdrop Click to Dismiss -->
     <div class="fixed inset-0" onclick="closeCitizenReportModal()" aria-hidden="true"></div>
 
-    <!-- Main Card Container (Green Top + White Body as in reference image) -->
-    <div class="relative my-auto w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl bg-[#058c42] transition-all transform scale-100 z-10 border border-emerald-500/30">
+    <!-- Main Card Container (Red & White Theme as requested) -->
+    <div class="relative my-auto w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl bg-[#b91c1c] transition-all transform scale-100 z-10 border border-red-400/30">
 
-        <!-- Header Area (Emerald Green) -->
+        <!-- Header Area (Vibrant Red) -->
         <div class="p-5 sm:p-6 text-white relative">
             <!-- Navigation Action Buttons (Back & Close) -->
             <div class="flex items-center justify-between mb-4">
@@ -28,9 +28,19 @@
                     </svg>
                 </button>
 
-                <span class="text-xs font-bold uppercase tracking-widest text-emerald-100">
-                    Pelaporan Domisili
-                </span>
+                <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-red-100">
+                    <svg class="size-4 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4.5 13.5a2.5 2.5 0 0 1 0-4.5" />
+                        <path d="M4.5 9h2.2l8-4.2a.8.8 0 0 1 1.2.7v12a.8.8 0 0 1-1.2.7l-8-4.2H4.5" />
+                        <path d="M6.7 9v6" />
+                        <path d="M15.9 9.2a2.8 2.8 0 0 1 0 5.6" />
+                        <path d="M8.5 14.8l1.2 4.2a.7.7 0 0 0 .7.5h1.2a.5.5 0 0 0 .5-.6l-.9-4.1" />
+                        <path d="M19 7l2-1.5" />
+                        <path d="M20 12h2.5" />
+                        <path d="M19 17l2 1.5" />
+                    </svg>
+                    <span>Pelaporan Domisili</span>
+                </div>
 
                 <button type="button"
                         onclick="closeCitizenReportModal()"
@@ -44,16 +54,16 @@
 
             <!-- Operational Hours Banner (Identik dengan Gambar Acuan) -->
             <div class="text-center px-1 py-1">
-                <p class="text-[13px] sm:text-[14px] font-medium leading-relaxed text-emerald-50">
+                <p class="text-[13px] sm:text-[14px] font-medium leading-relaxed text-white">
                     Waktu Operasional Konfirmasi : Senin-Jum'at Pukul 10.00-15.30 WIB dan Sabtu pukul 10.00-12.00 WIB | Waktu Operasional Teknis : 10.00 - 18.00
                 </p>
-                <p class="mt-2 text-[11px] text-emerald-200/90 leading-normal">
+                <p class="mt-2 text-[11px] text-red-100/90 leading-normal">
                     Layanan pendaftaran hak pilih bagi warga dari luar Kabupaten Bogor yang pindah domisili agar dapat mengikuti Pemilihan Kepala Desa (Pilkades).
                 </p>
             </div>
         </div>
 
-        <!-- Body Form Card (Rounded White Card Overlay) -->
+        <!-- Body Form Card (Rounded White Card Overlay - Merah & Putih) -->
         <div class="bg-white rounded-t-3xl p-5 sm:p-7 text-slate-800 shadow-inner">
 
             <!-- Alert Notification Container -->
@@ -74,7 +84,7 @@
                                inputmode="numeric"
                                required
                                placeholder="* NIK (16 Digit KTP Asal)"
-                               class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#058c42] focus:outline-none focus:ring-2 focus:ring-[#058c42]/20 transition-all font-mono" />
+                               class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#b91c1c] focus:outline-none focus:ring-2 focus:ring-[#b91c1c]/20 transition-all font-mono" />
                     </div>
                     <p class="mt-1 text-[11px] text-slate-400 px-1">
                         Masukkan 16 digit NIK asal luar Kabupaten Bogor (misal: 3271 Kota Bogor, 317x Jakarta, 3276 Depok, dsb).
@@ -89,7 +99,7 @@
                            name="name"
                            required
                            placeholder="* Nama Lengkap Sesuai KTP"
-                           class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#058c42] focus:outline-none focus:ring-2 focus:ring-[#058c42]/20 transition-all" />
+                           class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#b91c1c] focus:outline-none focus:ring-2 focus:ring-[#b91c1c]/20 transition-all" />
                 </div>
 
                 <!-- Input Alamat Lengkap -->
@@ -100,13 +110,13 @@
                               rows="2"
                               required
                               placeholder="* Alamat Lengkap Domisili Baru di Kab. Bogor"
-                              class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:border-[#058c42] focus:outline-none focus:ring-2 focus:ring-[#058c42]/20 transition-all resize-none"></textarea>
+                              class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:border-[#b91c1c] focus:outline-none focus:ring-2 focus:ring-[#b91c1c]/20 transition-all resize-none"></textarea>
                 </div>
 
                 <!-- Input Wilayah (Kecamatan & Desa Tujuan di Kabupaten Bogor) -->
                 <div class="space-y-2 pt-1">
                     <p class="text-xs font-bold text-slate-700 px-1 uppercase tracking-wider flex items-center gap-1.5">
-                        <span class="text-[#058c42]">*</span>
+                        <span class="text-[#b91c1c]">*</span>
                         <span>Wilayah Domisili Tujuan di Kabupaten Bogor:</span>
                     </p>
 
@@ -117,7 +127,7 @@
                                     name="district_id"
                                     required
                                     onchange="onReportDistrictChange(this.value)"
-                                    class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-3 text-xs sm:text-sm text-slate-800 focus:border-[#058c42] focus:outline-none focus:ring-2 focus:ring-[#058c42]/20 transition-all cursor-pointer">
+                                    class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-3 text-xs sm:text-sm text-slate-800 focus:border-[#b91c1c] focus:outline-none focus:ring-2 focus:ring-[#b91c1c]/20 transition-all cursor-pointer">
                                 <option value="">-- Pilih Kecamatan --</option>
                                 @foreach($kecamatanList as $kec)
                                     <option value="{{ $kec['id'] ?? $kec['nama'] }}">{{ $kec['nama'] }}</option>
@@ -130,7 +140,7 @@
                             <select id="reportVillageId"
                                     name="village_id"
                                     required
-                                    class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-3 text-xs sm:text-sm text-slate-800 focus:border-[#058c42] focus:outline-none focus:ring-2 focus:ring-[#058c42]/20 transition-all cursor-pointer disabled:bg-slate-100 disabled:cursor-not-allowed">
+                                    class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-3 text-xs sm:text-sm text-slate-800 focus:border-[#b91c1c] focus:outline-none focus:ring-2 focus:ring-[#b91c1c]/20 transition-all cursor-pointer disabled:bg-slate-100 disabled:cursor-not-allowed">
                                 <option value="">-- Pilih Desa / Kelurahan --</option>
                             </select>
                         </div>
@@ -141,9 +151,16 @@
                 <div class="pt-2">
                     <button type="submit"
                             id="btnSubmitReport"
-                            class="w-full rounded-2xl bg-[#058c42] hover:bg-[#047737] text-white font-bold py-3.5 text-sm shadow-md transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2">
-                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            class="w-full rounded-2xl bg-[#b91c1c] hover:bg-[#991b1b] text-white font-bold py-3.5 text-sm shadow-md shadow-red-950/20 transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2">
+                        <svg class="size-4 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4.5 13.5a2.5 2.5 0 0 1 0-4.5" />
+                            <path d="M4.5 9h2.2l8-4.2a.8.8 0 0 1 1.2.7v12a.8.8 0 0 1-1.2.7l-8-4.2H4.5" />
+                            <path d="M6.7 9v6" />
+                            <path d="M15.9 9.2a2.8 2.8 0 0 1 0 5.6" />
+                            <path d="M8.5 14.8l1.2 4.2a.7.7 0 0 0 .7.5h1.2a.5.5 0 0 0 .5-.6l-.9-4.1" />
+                            <path d="M19 7l2-1.5" />
+                            <path d="M20 12h2.5" />
+                            <path d="M19 17l2 1.5" />
                         </svg>
                         <span id="btnSubmitReportText">Kirim Pelaporan Pindah Domisili</span>
                     </button>
@@ -152,7 +169,7 @@
 
             <!-- Success State View (Hidden by default) -->
             <div id="reportSuccessState" class="hidden text-center py-4 space-y-3">
-                <div class="flex size-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 mx-auto">
+                <div class="flex size-14 items-center justify-center rounded-full bg-red-50 text-red-600 mx-auto ring-8 ring-red-50/50">
                     <svg class="size-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -166,7 +183,7 @@
                 <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
                     <button type="button"
                             onclick="checkRegisteredNikInBooth()"
-                            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#058c42] text-white px-4 py-2.5 text-xs font-bold hover:bg-[#047737] transition-all cursor-pointer">
+                            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#b91c1c] text-white px-4 py-2.5 text-xs font-bold hover:bg-[#991b1b] transition-all cursor-pointer shadow-sm">
                         <span>Cek Status NIK Sekarang</span> &rarr;
                     </button>
                     <button type="button"
@@ -374,12 +391,12 @@
         function showAlert(msg, type) {
             const box = document.getElementById('reportAlertBox');
             if (!box) return;
-            box.classList.remove('hidden', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+            box.classList.remove('hidden', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-red-50', 'text-red-800', 'border-red-200');
 
             if (type === 'error') {
                 box.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
             } else {
-                box.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+                box.classList.add('bg-red-50', 'text-red-800', 'border', 'border-red-200');
             }
             box.textContent = msg;
         }
