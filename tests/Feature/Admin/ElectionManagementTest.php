@@ -156,7 +156,7 @@ class ElectionManagementTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Daftarkan Pasangan Calon Baru');
         $response->assertSee('Nomor Urut Paslon');
-        $response->assertSee('Nama Calon Bupati');
+        $response->assertSee('Nama Calon Kepala Desa');
     }
 
     /**

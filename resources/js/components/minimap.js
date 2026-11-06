@@ -994,8 +994,8 @@ bindPanelControls() {
 
         if (!modal || !content || !title) return;
 
-        if (kickerP) kickerP.textContent = 'Pemilihan Kabupaten Bogor';
-        if (titleH3) titleH3.textContent = 'Daftar Pasangan Calon Bupati & Wakil Bupati';
+        if (kickerP) kickerP.textContent = 'Pemilihan Kepala Desa';
+        if (titleH3) titleH3.textContent = 'Daftar Pasangan Calon Kepala Desa & Wakil Kepala Desa';
         title.textContent = `Wilayah Kecamatan ${namaKecamatan}`;
 
         if (!Array.isArray(this.paslonList) || this.paslonList.length === 0) {
@@ -1047,14 +1047,14 @@ bindPanelControls() {
 
                                 <div class="flex-1 text-center sm:text-left min-w-0 w-full">
                                     <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                                        Calon Bupati
+                                        Calon Kepala Desa
                                     </p>
                                     <h5 class="text-base font-bold text-gray-900 mt-0.5">
                                         ${bupati}
                                     </h5>
 
                                     <p class="mt-3 text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                                        Calon Wakil Bupati
+                                        Calon Wakil Kepala Desa
                                     </p>
                                     <h5 class="text-base font-bold text-gray-800 mt-0.5">
                                         ${wakil}

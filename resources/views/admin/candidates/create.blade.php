@@ -8,7 +8,7 @@
     <x-admin.page-header
         eyebrow="Kontestasi"
         title="Daftarkan Pasangan Calon Baru"
-        subtitle="Lengkapi berkas pendaftaran pasangan Calon Bupati dan Wakil Bupati Kabupaten Bogor.">
+        subtitle="Lengkapi berkas pendaftaran pasangan Calon Kepala Desa dan Wakil Kepala Desa.">
         <x-slot:actions>
             <x-admin.button :href="route('admin.candidates.index')" variant="secondary" size="sm">
                 <x-admin.icon name="arrow-left" class="size-4" />
@@ -53,12 +53,12 @@
         <x-admin.card title="Profil Pasangan Calon" subtitle="Nama resmi, berkas dukungan, dan foto resmi.">
             <div class="space-y-5">
                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <x-admin.field name="bupati_name" label="Nama Calon Bupati" required>
-                        <x-admin.input id="bupati_name" name="bupati_name" value="{{ old('bupati_name') }}" placeholder="Contoh: H. Rudy Susmanto, S.Si." required />
+                    <x-admin.field name="bupati_name" label="Nama Calon Kepala Desa" required>
+                        <x-admin.input id="bupati_name" name="bupati_name" value="{{ old('bupati_name') }}" placeholder="Contoh: H. Agus Hendrawan, S.P." required />
                     </x-admin.field>
 
-                    <x-admin.field name="vice_bupati_name" label="Nama Calon Wakil Bupati" required>
-                        <x-admin.input id="vice_bupati_name" name="vice_bupati_name" value="{{ old('vice_bupati_name') }}" placeholder="Contoh: Ade Ruhandi, S.E. (Jaro Ade)" required />
+                    <x-admin.field name="vice_bupati_name" label="Nama Calon Wakil Kepala Desa" required>
+                        <x-admin.input id="vice_bupati_name" name="vice_bupati_name" value="{{ old('vice_bupati_name') }}" placeholder="Contoh: Rahmat Hidayat, M.Si." required />
                     </x-admin.field>
                 </div>
 

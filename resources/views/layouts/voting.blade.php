@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Bilik Suara Elektronik — Pemilihan Bupati dan Wakil Bupati Kabupaten Bogor' }}</title>
+    <title>{{ $title ?? 'Bilik Suara Elektronik — Pemilihan Kepala Desa dan Wakil Kepala Desa Kabupaten Bogor' }}</title>
 
-    <meta name="description" content="Surat Suara Elektronik Resmi Pemilihan Bupati dan Wakil Bupati Kabupaten Bogor. Kedaulatan pemilih yang langsung, umum, bebas, rahasia, jujur, dan adil.">
+    <meta name="description" content="Surat Suara Elektronik Resmi Pemilihan Kepala Desa dan Wakil Kepala Desa Kabupaten Bogor. Kedaulatan pemilih yang langsung, umum, bebas, rahasia, jujur, dan adil.">
     <meta name="theme-color" content="#7B0E1E">
 
     <!-- Favicon & Brand Icons -->

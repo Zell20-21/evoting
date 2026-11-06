@@ -28,7 +28,7 @@ class ElectionPhaseController extends Controller
             [
                 'key' => ElectionSetting::PHASE_DRAFT,
                 'name' => 'Fase 1: Persiapan & Pendaftaran',
-                'description' => 'Pendaftaran pasangan calon bupati & wakil bupati, verifikasi berkas, dan sinkronisasi baseline DPT.',
+                'description' => 'Pendaftaran pasangan calon kepala desa & wakil kepala desa, verifikasi berkas, dan sinkronisasi baseline DPT.',
                 'badge' => 'Persiapan',
                 'is_active' => $setting->isDraft(),
                 'icon' => 'app_registration',

@@ -139,7 +139,7 @@
         <!-- Ballot Official Header Container -->
         <div class="w-full bg-white border-4 border-slate-800 rounded-t-2xl p-4 sm:p-6 text-center border-b-2">
             <div id="ballotHeaderBadge" class="inline-block px-3 py-1 bg-brand-900 text-white text-[11px] font-extrabold uppercase tracking-widest rounded mb-2">
-                {{ ($voter?->village_id || (isset($candidates[0]) && $candidates[0]->village_id)) ? 'SURAT SUARA PEMILIHAN KEPALA DESA' : 'SURAT SUARA PEMILIHAN BUPATI DAN WAKIL BUPATI' }}
+                SURAT SUARA PEMILIHAN KEPALA DESA
             </div>
             <h2 id="ballotHeaderTitle" class="text-lg sm:text-2xl font-black uppercase tracking-tight text-slate-900">
                 @if($voter?->village)
@@ -191,13 +191,13 @@
                     <!-- Candidate Names -->
                     <div class="space-y-3 mb-6">
                         <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                            <span class="text-[10px] uppercase font-bold text-slate-500 block">{{ $candidate->village_id ? 'Calon Kepala Desa:' : 'Calon Bupati:' }}</span>
+                            <span class="text-[10px] uppercase font-bold text-slate-500 block">Calon Kepala Desa:</span>
                             <span class="font-extrabold text-sm sm:text-base text-slate-900 block leading-tight">
                                 {{ $candidate->bupati_name }}
                             </span>
                         </div>
                         <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                            <span class="text-[10px] uppercase font-bold text-slate-500 block">{{ $candidate->village_id ? 'Calon Wakil Kepala Desa:' : 'Calon Wakil Bupati:' }}</span>
+                            <span class="text-[10px] uppercase font-bold text-slate-500 block">Calon Wakil Kepala Desa:</span>
                             <span class="font-extrabold text-sm sm:text-base text-slate-900 block leading-tight">
                                 {{ $candidate->vice_bupati_name }}
                             </span>
@@ -421,8 +421,8 @@
 
         grid.innerHTML = currentCandidates.map(function(c) {
             const ballotNum = c.ballot_number_formatted || String(c.ballot_number).padStart(2, '0');
-            const roleKades = c.is_village_level ? 'Calon Kepala Desa:' : 'Calon Bupati:';
-            const roleWakades = c.is_village_level ? 'Calon Wakil Kepala Desa:' : 'Calon Wakil Bupati:';
+            const roleKades = 'Calon Kepala Desa:';
+            const roleWakades = 'Calon Wakil Kepala Desa:';
             const candidatePairEscaped = escapeHtml(c.bupati_name) + ' &amp; ' + escapeHtml(c.vice_bupati_name || '');
             const safeJsCandidateName = (c.bupati_name + (c.vice_bupati_name ? ' & ' + c.vice_bupati_name : '')).replace(/'/g, "\\'");
 
@@ -594,8 +594,8 @@
             if (headerBadge) headerBadge.textContent = 'SURAT SUARA PEMILIHAN KEPALA DESA';
             if (headerTitle) headerTitle.textContent = (village + ' - KECAMATAN ' + district).toUpperCase();
         } else {
-            if (headerBadge) headerBadge.textContent = 'SURAT SUARA PEMILIHAN BUPATI DAN WAKIL BUPATI';
-            if (headerTitle) headerTitle.textContent = 'KABUPATEN BOGOR TAHUN 2024';
+            if (headerBadge) headerBadge.textContent = 'SURAT SUARA PEMILIHAN KEPALA DESA';
+            if (headerTitle) headerTitle.textContent = 'PEMILIHAN KEPALA DESA KABUPATEN BOGOR';
         }
 
         // Render candidates matching the voter's village

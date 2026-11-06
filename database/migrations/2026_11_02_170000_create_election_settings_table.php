@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('election_settings', function (Blueprint $table) {
             $table->id();
-            $table->string('title')->default('Pemilihan Bupati dan Wakil Bupati Kabupaten Bogor');
+            $table->string('title')->default('Pemilihan Kepala Desa dan Wakil Kepala Desa Kabupaten Bogor');
             $table->string('current_phase', 50)->default('Berlangsung');
             $table->boolean('is_results_published')->default(false);
             $table->timestamp('published_at')->nullable();

@@ -54,11 +54,11 @@
         <x-admin.card title="Profil Pasangan Calon" subtitle="Nama resmi, berkas dukungan, dan foto resmi.">
             <div class="space-y-5">
                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <x-admin.field name="bupati_name" label="Nama Calon Bupati" required>
+                    <x-admin.field name="bupati_name" label="Nama Calon Kepala Desa" required>
                         <x-admin.input id="bupati_name" name="bupati_name" value="{{ old('bupati_name', $candidate->bupati_name) }}" required />
                     </x-admin.field>
 
-                    <x-admin.field name="vice_bupati_name" label="Nama Calon Wakil Bupati" required>
+                    <x-admin.field name="vice_bupati_name" label="Nama Calon Wakil Kepala Desa" required>
                         <x-admin.input id="vice_bupati_name" name="vice_bupati_name" value="{{ old('vice_bupati_name', $candidate->vice_bupati_name) }}" required />
                     </x-admin.field>
                 </div>

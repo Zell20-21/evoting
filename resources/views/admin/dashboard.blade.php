@@ -436,7 +436,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-console-border px-5 py-4 sm:px-6">
                 <div class="min-w-0">
                     <h2 class="text-[17px] font-bold tracking-tight text-console-ink">Ringkasan Perolehan Suara Pasangan Calon</h2>
-                    <p class="mt-0.5 text-[12px] text-console-label">Pantauan suara masuk terstruktur: Tingkat Kabupaten (Bupati) dan Pilkades per Kecamatan &amp; Desa.</p>
+                    <p class="mt-0.5 text-[12px] text-console-label">Pantauan suara masuk terstruktur: Pemilihan Kepala Desa (Pilkades) per Kecamatan &amp; Desa.</p>
                 </div>
             </div>
             </div>
@@ -448,7 +448,7 @@
                             id="tabBtnPilbup"
                             class="inline-flex items-center gap-2 rounded-lg bg-console-maroon px-3.5 py-2 text-[12px] font-bold text-white transition-colors">
                         <x-admin.icon name="shield-check" class="size-4" />
-                        <span>Pilbup Kabupaten ({{ $candidates->count() }} Paslon)</span>
+                        <span>Pasangan Calon Kepala Desa ({{ $candidates->count() }} Paslon)</span>
                     </button>
 
                     <button type="button"

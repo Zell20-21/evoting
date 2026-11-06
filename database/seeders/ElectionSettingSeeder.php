@@ -15,7 +15,7 @@ class ElectionSettingSeeder extends Seeder
         ElectionSetting::updateOrCreate(
             ['id' => 1],
             [
-                'title' => 'Pemilihan Bupati dan Wakil Bupati Kabupaten Bogor 2026',
+                'title' => 'Pemilihan Kepala Desa dan Wakil Kepala Desa Kabupaten Bogor 2026',
                 'current_phase' => ElectionSetting::PHASE_DRAFT,
                 'is_results_published' => false,
                 'published_at' => null,

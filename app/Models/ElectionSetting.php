@@ -50,7 +50,7 @@ class ElectionSetting extends Model
         return static::firstOrCreate(
             ['id' => 1],
             [
-                'title' => 'Pemilihan Bupati dan Wakil Bupati Kabupaten Bogor',
+                'title' => 'Pemilihan Kepala Desa dan Wakil Kepala Desa Kabupaten Bogor',
                 'current_phase' => self::PHASE_DRAFT,
                 'is_results_published' => false,
                 'total_dpt' => 3889441,
