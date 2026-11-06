@@ -258,7 +258,7 @@
                 Yakin dengan Pilihan Anda?
             </h3>
             <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-                Anda memilih pasangan calon bupati dan wakil bupati berikut:
+                Anda memilih pasangan calon kepala desa dan wakil kepala desa berikut:
             </p>
 
             <!-- Selected Candidate Badge -->
@@ -311,7 +311,7 @@
                 Terima Kasih Atas Partisipasi Anda!
             </h2>
             <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed mb-6">
-                Hak suara Anda pada Pemilihan Bupati dan Wakil Bupati Kabupaten Bogor telah berhasil digunakan. Pilihan Anda dijamin rahasia oleh undang-undang.
+                Hak suara Anda pada Pemilihan Kepala Desa (Pilkades) Kabupaten Bogor telah berhasil digunakan. Pilihan Anda dijamin rahasia oleh undang-undang.
             </p>
 
             <!-- Digital Receipt Box -->

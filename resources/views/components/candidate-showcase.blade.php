@@ -12,10 +12,10 @@
                 Pasangan Calon
             </p>
             <h2 id="kandidat-heading" class="mt-3 text-2xl md:text-3xl font-bold tracking-tight text-on-surface">
-                Kandidat Bupati &amp; Wakil Bupati Kabupaten Bogor
+                Kandidat Kepala Desa &amp; Wakil Kepala Desa
             </h2>
             <p class="mt-3 text-[15px] leading-relaxed text-on-surface-variant">
-                Profil, visi, misi, dan partai pengusung pasangan calon pemimpin Kabupaten Bogor.
+                Profil, visi, misi, dan partai pengusung pasangan calon kepala desa dan wakil kepala desa.
             </p>
         </header>
 
@@ -46,14 +46,14 @@
 
                             <div class="min-w-0">
                                 <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">
-                                    Calon Bupati
+                                    Calon Kepala Desa
                                 </p>
                                 <h3 class="text-[16px] font-bold leading-snug text-on-surface">
                                     {{ $candidate->bupati_name }}
                                 </h3>
 
                                 <p class="mt-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">
-                                    Calon Wakil Bupati
+                                    Calon Wakil Kepala Desa
                                 </p>
                                 <p class="text-[14px] font-semibold leading-snug text-on-surface-variant">
                                     {{ $candidate->vice_bupati_name }}
