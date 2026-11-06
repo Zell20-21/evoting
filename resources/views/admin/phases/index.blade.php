@@ -296,7 +296,7 @@
     <!-- MODAL POP-UP KONFIRMASI TRANSISI FASE (TENGAH LAYAR)                      -->
     <!-- ========================================================================= -->
     <div id="modalConfirmPhase"
-         class="fixed inset-0 z-[999] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity duration-200"
+         class="fixed inset-0 z-[999] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto transition-opacity duration-200"
          role="dialog"
          aria-modal="true"
          aria-labelledby="modalPhaseTitle">
@@ -305,7 +305,7 @@
         <div class="fixed inset-0" onclick="closePhaseConfirmModal()" aria-hidden="true"></div>
 
         <!-- Dialog Panel (Centered) -->
-        <div class="relative w-full max-w-lg rounded-2xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200/80 transition-all transform scale-100 z-10">
+        <div class="relative my-auto w-full max-w-lg rounded-2xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200/80 transition-all transform scale-100 z-10">
             <!-- Close Button (X) -->
             <button type="button"
                     onclick="closePhaseConfirmModal()"
@@ -329,26 +329,48 @@
                 </p>
             </div>
 
-            <!-- Transition Comparison Indicator -->
-            <div class="mt-5 rounded-xl border border-slate-200/80 bg-slate-50 p-4">
-                <div class="flex items-center justify-between gap-3 text-left">
+            <!-- Transition Comparison Indicator (No overflow, fully responsive) -->
+            <div class="mt-5 rounded-2xl border border-slate-200/90 bg-slate-50/90 p-4">
+                <!-- Current Phase -->
+                <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0 flex-1">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Fase Saat Ini</span>
-                        <span id="modalCurrentPhaseText" class="mt-0.5 inline-block text-[13px] font-bold text-slate-700 truncate">
-                            {{ $setting->current_phase }}
-                        </span>
+                        <div class="mt-1 flex items-center gap-2">
+                            <span class="size-2 rounded-full bg-slate-400 shrink-0"></span>
+                            <span id="modalCurrentPhaseText" class="text-[13.5px] font-bold text-slate-700 leading-snug break-words">
+                                {{ $setting->current_phase }}
+                            </span>
+                        </div>
                     </div>
+                    <span class="shrink-0 rounded-md bg-slate-200/80 px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-600">
+                        Aktif
+                    </span>
+                </div>
 
-                    <div class="flex items-center justify-center text-slate-400 shrink-0 px-2">
-                        <x-admin.icon name="arrow-right" class="size-4" />
+                <!-- Step Divider with Down Arrow -->
+                <div class="relative my-3.5 flex items-center justify-center">
+                    <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                        <div class="w-full border-t border-slate-200"></div>
                     </div>
+                    <div class="relative flex size-7 items-center justify-center rounded-full border border-slate-200 bg-white text-console-maroon shadow-2xs">
+                        <x-admin.icon name="arrow-right" class="size-3.5 rotate-90" />
+                    </div>
+                </div>
 
-                    <div class="min-w-0 flex-1 text-right">
+                <!-- Target Phase -->
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-console-maroon block">Fase Target Baru</span>
-                        <span id="modalTargetPhaseText" class="mt-0.5 inline-block text-[13px] font-extrabold text-console-maroon truncate">
-                            -
-                        </span>
+                        <div class="mt-1 flex items-center gap-2">
+                            <span class="size-2 rounded-full bg-console-maroon animate-pulse shrink-0"></span>
+                            <span id="modalTargetPhaseText" class="text-[14px] font-extrabold text-console-maroon leading-snug break-words">
+                                -
+                            </span>
+                        </div>
                     </div>
+                    <span class="shrink-0 rounded-md bg-rose-100 px-2.5 py-0.5 text-[10.5px] font-bold text-console-maroon ring-1 ring-rose-200">
+                        Target Baru
+                    </span>
                 </div>
             </div>
 
@@ -385,10 +407,10 @@
 
 <script>
     const phaseDisplayNames = {
-        'Draft': 'Fase 1: Draft (Persiapan & Pendaftaran)',
-        'Berlangsung': 'Fase 2: Berlangsung (Pemungutan Suara Aktif)',
-        'Selesai': 'Fase 3: Selesai (Pemungutan Suara Ditutup & Rekapitulasi)',
-        'Hasil Diumumkan': 'Fase 4: Hasil Diumumkan (Publikasi Pemenang Resmi)'
+        'Draft': 'Fase 1: Persiapan & Pendaftaran',
+        'Berlangsung': 'Fase 2: Pemungutan Suara Aktif',
+        'Selesai': 'Fase 3: Pemungutan Suara Selesai',
+        'Hasil Diumumkan': 'Fase 4: Hasil Resmi Diumumkan'
     };
 
     let isPhaseTransitionConfirmed = false;
@@ -397,6 +419,7 @@
         const formSelect = document.getElementById('current_phase');
         const formReason = document.getElementById('transition_reason');
         const modal = document.getElementById('modalConfirmPhase');
+        const modalCurrentText = document.getElementById('modalCurrentPhaseText');
         const modalTargetText = document.getElementById('modalTargetPhaseText');
         const modalReason = document.getElementById('modalTransitionReason');
 
@@ -406,6 +429,28 @@
 
         const selectedKey = formSelect ? formSelect.value : (targetKey || 'Draft');
         const label = targetLabel || phaseDisplayNames[selectedKey] || selectedKey;
+
+        const currentNormalized = "{{ \App\Models\ElectionSetting::normalizePhase($setting->current_phase) }}";
+        const currentPretty = phaseDisplayNames[currentNormalized] || "{{ $setting->current_phase }}";
+
+        if (modalCurrentText) {
+            modalCurrentText.textContent = currentPretty;
+        }
+
+        if (modalTargetText) {
+            modalTargetText.textContent = label;
+        }
+
+        if (modalReason && formReason) {
+            modalReason.value = formReason.value || '';
+        }
+
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+    }
 
         if (modalTargetText) {
             modalTargetText.textContent = label;
