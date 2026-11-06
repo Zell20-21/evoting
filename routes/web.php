@@ -6,12 +6,16 @@ use App\Http\Controllers\Admin\CandidateController;
 use App\Http\Controllers\Admin\ElectionPhaseController;
 use App\Http\Controllers\Admin\RegionalDataController;
 use App\Http\Controllers\Admin\VoterTabulationController;
+use App\Http\Controllers\CitizenReportController;
 use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\VotingBoothController;
 use App\Http\Controllers\VotingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingPageController::class, 'index'])->name('landing');
+Route::post('/citizen-reports', [CitizenReportController::class, 'store'])
+    ->middleware('throttle:20,1')
+    ->name('citizen-reports.store');
 
 // Digital Voting Booth (Bilik Suara Elektronik)
 Route::prefix('bilik-suara')->name('voting-booth.')->group(function () {

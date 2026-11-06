@@ -116,26 +116,28 @@ class VotingBoothController extends Controller
             'nik.regex' => 'NIK hanya boleh berupa deretan angka tanpa spasi.',
         ]);
 
-        // 1. Region check MUST run before phase gate so non-Kabupaten Bogor NIKs
-        //    are always rejected by region, regardless of election phase.
-        $bogorCheck = NikBogorValidator::validate($validated['nik']);
-        if (! $bogorCheck['is_kabupaten_bogor']) {
-            return response()->json([
-                'success' => false,
-                'state' => 'bukan_kabupaten_bogor',
-                'message' => $bogorCheck['message'],
-                'region' => $bogorCheck['region_name'],
-                'region_code' => $bogorCheck['region_code'],
-            ], 422);
-        }
-
-        $electionSetting = ElectionSetting::current();
-
         /** @var Voter|null $voter */
         $voter = Voter::query()
             ->with(['district', 'village', 'pollingStation'])
             ->where('nik', $validated['nik'])
             ->first();
+
+        // 1. Region check MUST run before phase gate: if voter is not registered in DPT,
+        //    non-Kabupaten Bogor NIKs are rejected by region, regardless of election phase.
+        if (! $voter) {
+            $bogorCheck = NikBogorValidator::validate($validated['nik']);
+            if (! $bogorCheck['is_kabupaten_bogor']) {
+                return response()->json([
+                    'success' => false,
+                    'state' => 'bukan_kabupaten_bogor',
+                    'message' => $bogorCheck['message'],
+                    'region' => $bogorCheck['region_name'],
+                    'region_code' => $bogorCheck['region_code'],
+                ], 422);
+            }
+        }
+
+        $electionSetting = ElectionSetting::current();
 
         if (! $voter && $this->demoProvisioningEnabled() && $validated['nik'] === self::DEMO_NIK) {
             $cibinongDistrict = District::where('name', 'Cibinong')->first() ?? District::first();
@@ -283,10 +285,13 @@ class VotingBoothController extends Controller
         }
 
         if (! NikBogorValidator::isKabupatenBogor($validated['nik'])) {
-            return response()->json([
-                'success' => false,
-                'message' => 'NIK tidak sah: Pemungutan suara hanya diperuntukkan bagi warga ber-KTP Kabupaten Bogor (Kode NIK: 3201).',
-            ], 422);
+            $isRegisteredRelocated = Voter::where('nik', $validated['nik'])->exists();
+            if (! $isRegisteredRelocated) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'NIK tidak sah: Pemungutan suara hanya diperuntukkan bagi warga ber-KTP Kabupaten Bogor (Kode NIK: 3201) atau warga pindah domisili terdaftar.',
+                ], 422);
+            }
         }
 
         // Session binding: the NIK on the ballot must be the NIK this session
