@@ -127,7 +127,7 @@
                     'border-console-border shadow-2xs hover:border-slate-300 hover:shadow-xs cursor-pointer' => ! $isActive,
                 ])
                 @if(! $isActive)
-                    onclick="const sel = document.getElementById('current_phase'); if(sel){ sel.value = '{{ $phase['key'] }}'; sel.focus(); sel.scrollIntoView({behavior: 'smooth', block: 'center'}); }"
+                    onclick="openPhaseConfirmModal('{{ $phase['key'] }}', '{{ addslashes($phase['name']) }}')"
                 @endif
                 >
                     <div @class([
@@ -205,14 +205,14 @@
                                 Terlaksana
                             </span>
                             <button type="button"
-                                    onclick="event.stopPropagation(); const sel = document.getElementById('current_phase'); if(sel){ sel.value = '{{ $phase['key'] }}'; sel.focus(); sel.scrollIntoView({behavior: 'smooth', block: 'center'}); }"
+                                    onclick="event.stopPropagation(); openPhaseConfirmModal('{{ $phase['key'] }}', '{{ addslashes($phase['name']) }}')"
                                     class="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 shadow-2xs transition-colors hover:border-console-maroon hover:bg-rose-50/50 hover:text-console-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon">
                                 Pilih Fase Ini
                             </button>
                         @else
                             <span class="text-[11.5px] font-medium text-console-label">Status Tahapan</span>
                             <button type="button"
-                                    onclick="event.stopPropagation(); const sel = document.getElementById('current_phase'); if(sel){ sel.value = '{{ $phase['key'] }}'; sel.focus(); sel.scrollIntoView({behavior: 'smooth', block: 'center'}); }"
+                                    onclick="event.stopPropagation(); openPhaseConfirmModal('{{ $phase['key'] }}', '{{ addslashes($phase['name']) }}')"
                                     class="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 shadow-2xs transition-colors hover:border-console-maroon hover:bg-rose-50/50 hover:text-console-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon">
                                 Pilih Fase Ini
                             </button>
@@ -230,7 +230,7 @@
             title="Eksekusi Perubahan Fase Pemilihan"
             subtitle="Pilih fase target baru untuk mengubah status siklus pemilu. Anda dapat memajukan tahapan atau mengembalikan ke fase sebelumnya bila diperlukan penyesuaian jadwal.">
 
-            <form action="{{ route('admin.phases.update') }}" method="POST" class="space-y-5">
+            <form id="phaseTransitionForm" action="{{ route('admin.phases.update') }}" method="POST" class="space-y-5">
                 @csrf
                 @method('PUT')
 
@@ -261,8 +261,8 @@
                 <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
                     <span class="text-[12px] text-slate-500">Otoritas: Super Admin KPUD</span>
                     <x-admin.button
-                        type="submit"
-                        onclick="return confirm('Apakah Anda yakin ingin memperbarui fase pemilihan? Aksi ini akan dicatat dalam audit log permanen.');">
+                        type="button"
+                        onclick="openPhaseConfirmModal()">
                         <x-admin.icon name="check" class="size-4" />
                         Simpan Perubahan Fase
                     </x-admin.button>
@@ -292,5 +292,188 @@
         </x-admin.card>
     </div>
 
+    <!-- ========================================================================= -->
+    <!-- MODAL POP-UP KONFIRMASI TRANSISI FASE (TENGAH LAYAR)                      -->
+    <!-- ========================================================================= -->
+    <div id="modalConfirmPhase"
+         class="fixed inset-0 z-[999] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity duration-200"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modalPhaseTitle">
+
+        <!-- Backdrop overlay click to dismiss -->
+        <div class="fixed inset-0" onclick="closePhaseConfirmModal()" aria-hidden="true"></div>
+
+        <!-- Dialog Panel (Centered) -->
+        <div class="relative w-full max-w-lg rounded-2xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200/80 transition-all transform scale-100 z-10">
+            <!-- Close Button (X) -->
+            <button type="button"
+                    onclick="closePhaseConfirmModal()"
+                    class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors cursor-pointer"
+                    aria-label="Tutup modal">
+                <x-admin.icon name="close" class="size-5" />
+            </button>
+
+            <!-- Icon & Header Title -->
+            <div class="flex flex-col items-center text-center">
+                <div class="flex size-14 items-center justify-center rounded-2xl bg-rose-50 border border-rose-200 text-console-maroon shadow-xs mb-3.5">
+                    <x-admin.icon name="alert" class="size-7 text-console-maroon" />
+                </div>
+
+                <h3 id="modalPhaseTitle" class="text-[19px] font-extrabold text-slate-900 tracking-tight">
+                    Konfirmasi Perubahan Fase Pemilihan
+                </h3>
+
+                <p class="mt-2 text-[13.5px] leading-relaxed text-slate-600">
+                    Apakah Anda yakin ingin memperbarui fase pemilihan? Aksi ini akan dicatat dalam audit log permanen.
+                </p>
+            </div>
+
+            <!-- Transition Comparison Indicator -->
+            <div class="mt-5 rounded-xl border border-slate-200/80 bg-slate-50 p-4">
+                <div class="flex items-center justify-between gap-3 text-left">
+                    <div class="min-w-0 flex-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Fase Saat Ini</span>
+                        <span id="modalCurrentPhaseText" class="mt-0.5 inline-block text-[13px] font-bold text-slate-700 truncate">
+                            {{ $setting->current_phase }}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-center text-slate-400 shrink-0 px-2">
+                        <x-admin.icon name="arrow-right" class="size-4" />
+                    </div>
+
+                    <div class="min-w-0 flex-1 text-right">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-console-maroon block">Fase Target Baru</span>
+                        <span id="modalTargetPhaseText" class="mt-0.5 inline-block text-[13px] font-extrabold text-console-maroon truncate">
+                            -
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Optional Reason Sync -->
+            <div class="mt-4 text-left">
+                <label for="modalTransitionReason" class="block text-[12px] font-semibold text-slate-700 mb-1">
+                    Catatan Berita Acara / Alasan Transisi (Opsional):
+                </label>
+                <input type="text"
+                       id="modalTransitionReason"
+                       class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-[12.5px] text-slate-800 placeholder-slate-400 shadow-2xs focus:border-console-maroon focus:outline-none focus:ring-1 focus:ring-console-maroon"
+                       placeholder="Contoh: Rapat pleno penetapan tahapan pemilu...">
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-6 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+                <button type="button"
+                        onclick="closePhaseConfirmModal()"
+                        class="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[13px] font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors cursor-pointer">
+                    Batal
+                </button>
+                <button type="button"
+                        id="btnConfirmPhaseSubmit"
+                        onclick="executePhaseTransition()"
+                        class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-console-maroon px-5 py-2.5 text-[13px] font-bold text-white shadow-md hover:bg-rose-900 transition-colors cursor-pointer">
+                    <x-admin.icon name="check" class="size-4" />
+                    <span>Ya, Perbarui Fase</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
 </div>
+
+<script>
+    const phaseDisplayNames = {
+        'Draft': 'Fase 1: Draft (Persiapan & Pendaftaran)',
+        'Berlangsung': 'Fase 2: Berlangsung (Pemungutan Suara Aktif)',
+        'Selesai': 'Fase 3: Selesai (Pemungutan Suara Ditutup & Rekapitulasi)',
+        'Hasil Diumumkan': 'Fase 4: Hasil Diumumkan (Publikasi Pemenang Resmi)'
+    };
+
+    let isPhaseTransitionConfirmed = false;
+
+    function openPhaseConfirmModal(targetKey, targetLabel) {
+        const formSelect = document.getElementById('current_phase');
+        const formReason = document.getElementById('transition_reason');
+        const modal = document.getElementById('modalConfirmPhase');
+        const modalTargetText = document.getElementById('modalTargetPhaseText');
+        const modalReason = document.getElementById('modalTransitionReason');
+
+        if (targetKey && formSelect) {
+            formSelect.value = targetKey;
+        }
+
+        const selectedKey = formSelect ? formSelect.value : (targetKey || 'Draft');
+        const label = targetLabel || phaseDisplayNames[selectedKey] || selectedKey;
+
+        if (modalTargetText) {
+            modalTargetText.textContent = label;
+        }
+
+        if (modalReason && formReason) {
+            modalReason.value = formReason.value || '';
+        }
+
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function closePhaseConfirmModal() {
+        const modal = document.getElementById('modalConfirmPhase');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function executePhaseTransition() {
+        const form = document.getElementById('phaseTransitionForm');
+        const formReason = document.getElementById('transition_reason');
+        const modalReason = document.getElementById('modalTransitionReason');
+        const submitBtn = document.getElementById('btnConfirmPhaseSubmit');
+
+        if (formReason && modalReason) {
+            formReason.value = modalReason.value;
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="size-4 animate-spin mr-1.5 inline-block text-white" viewBox="0 0 24 24" fill="none">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span>Menyimpan...</span>
+            `;
+        }
+
+        isPhaseTransitionConfirmed = true;
+        if (form) {
+            form.submit();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('phaseTransitionForm');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                if (!isPhaseTransitionConfirmed) {
+                    e.preventDefault();
+                    openPhaseConfirmModal();
+                }
+            });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closePhaseConfirmModal();
+            }
+        });
+    });
+</script>
 @endsection
