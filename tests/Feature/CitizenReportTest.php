@@ -3,10 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\AuditLog;
+use App\Models\CitizenReport;
 use App\Models\District;
 use App\Models\ElectionSetting;
 use App\Models\PollingStation;
+use App\Models\User;
 use App\Models\Village;
+use App\Models\Voter;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -116,7 +120,7 @@ class CitizenReportTest extends TestCase
             ]);
     }
 
-    public function test_out_of_region_citizen_can_submit_report_and_gets_registered_as_voter(): void
+    public function test_out_of_region_citizen_submits_report_pending_verification(): void
     {
         // Citizen from Kota Bogor (prefix 3271) moving to Ciriung, Cibinong (Kabupaten Bogor)
         $nik = '3271012304900001';
@@ -141,23 +145,20 @@ class CitizenReportTest extends TestCase
                     'district_name' => 'Cibinong',
                 ],
             ]);
+        $this->assertTrue(str_contains((string) $response->json('message'), 'menunggu verifikasi'));
 
-        // Assert record created in citizen_reports
+        // Assert report stored as pending (manual approval workflow)
         $this->assertDatabaseHas('citizen_reports', [
             'nik' => $nik,
             'name' => $name,
             'district_id' => $this->district->id,
             'village_id' => $this->village->id,
-            'status' => 'approved',
+            'status' => 'pending',
         ]);
 
-        // Assert registered into voters table for Pilkades
-        $this->assertDatabaseHas('voters', [
+        // Assert submitter is NOT registered as voter before officer approval
+        $this->assertDatabaseMissing('voters', [
             'nik' => $nik,
-            'name' => $name,
-            'district_id' => $this->district->id,
-            'village_id' => $this->village->id,
-            'has_voted' => false,
         ]);
 
         // Assert AuditLog was recorded
@@ -166,7 +167,7 @@ class CitizenReportTest extends TestCase
         ]);
     }
 
-    public function test_registered_relocated_voter_can_verify_nik_in_voting_booth(): void
+    public function test_relocated_voter_can_verify_nik_only_after_admin_approval(): void
     {
         $nik = '3171051508880002'; // DKI Jakarta resident relocated to Kab. Bogor
 
@@ -180,7 +181,7 @@ class CitizenReportTest extends TestCase
                 'state' => 'bukan_kabupaten_bogor',
             ]);
 
-        // Now submit relocation report
+        // Submit relocation report (stored as pending)
         $reportResponse = $this->postJson(route('citizen-reports.store'), [
             'nik' => $nik,
             'name' => 'Dewi Lestari',
@@ -190,7 +191,34 @@ class CitizenReportTest extends TestCase
         ]);
         $reportResponse->assertStatus(200);
 
-        // After registration, verifyNik should succeed and recognize them as eligible
+        // Pending report alone does NOT grant voting rights at the booth, but the
+        // booth now explains the report is waiting for officer verification.
+        $pendingCheck = $this->postJson(route('voting-booth.verify-nik'), [
+            'nik' => $nik,
+        ]);
+        $pendingCheck->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'state' => 'menunggu_verifikasi',
+            ]);
+
+        // Super admin approves the report -> voter registered
+        $admin = User::factory()->superAdmin()->create();
+        $report = CitizenReport::where('nik', $nik)->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.citizen-reports.approve', $report))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('citizen_reports', [
+            'nik' => $nik,
+            'status' => 'approved',
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'citizen_report.approved',
+        ]);
+
+        // After approval, verifyNik succeeds and recognizes them as eligible
         $postCheck = $this->postJson(route('voting-booth.verify-nik'), [
             'nik' => $nik,
         ]);
@@ -205,5 +233,224 @@ class CitizenReportTest extends TestCase
                     'village' => 'Ciriung',
                 ],
             ]);
+    }
+
+    public function test_same_nik_cannot_submit_while_report_is_pending(): void
+    {
+        $nik = '3271012304900099';
+
+        $payload = [
+            'nik' => $nik,
+            'name' => 'Rian Hidayat',
+            'address' => 'Perumahan Puri Nirwana 3 Blok B No. 12, Ciriung',
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+        ];
+
+        $this->postJson(route('citizen-reports.store'), $payload)->assertStatus(200);
+
+        $duplicate = $this->postJson(route('citizen-reports.store'), $payload);
+
+        $duplicate->assertStatus(409)
+            ->assertJson([
+                'success' => false,
+                'state' => 'duplicate_pending',
+                'status' => 'pending',
+            ]);
+
+        $this->assertTrue(str_contains((string) $duplicate->json('message'), 'menunggu verifikasi'));
+        $this->assertSame(1, CitizenReport::where('nik', $nik)->count());
+    }
+
+    public function test_same_nik_cannot_submit_after_report_is_approved(): void
+    {
+        $nik = '3271012304900088';
+
+        CitizenReport::create([
+            'nik' => $nik,
+            'name' => 'Rian Hidayat',
+            'address' => 'Perumahan Puri Nirwana 3 Blok B No. 12, Ciriung',
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+            'origin_region' => 'Kota Bogor',
+            'status' => 'approved',
+        ]);
+
+        $this->postJson(route('citizen-reports.store'), [
+            'nik' => $nik,
+            'name' => 'Rian Hidayat',
+            'address' => 'Perumahan Puri Nirwana 3 Blok B No. 12, Ciriung',
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+        ])->assertStatus(409)
+            ->assertJson([
+                'success' => false,
+                'state' => 'duplicate_approved',
+                'status' => 'approved',
+            ]);
+
+        $this->assertSame(1, CitizenReport::where('nik', $nik)->count());
+    }
+
+    public function test_database_rejects_second_active_report_for_same_nik(): void
+    {
+        $nik = '3271012304900066';
+
+        CitizenReport::create([
+            'nik' => $nik,
+            'name' => 'Rian Hidayat',
+            'address' => 'Perumahan Puri Nirwana 3 Blok B No. 12, Ciriung',
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+            'origin_region' => 'Kota Bogor',
+            'status' => 'approved',
+        ]);
+
+        $this->expectException(QueryException::class);
+
+        CitizenReport::create([
+            'nik' => $nik,
+            'name' => 'Rian Hidayat',
+            'address' => 'Perumahan Puri Nirwana 3 Blok B No. 12, Ciriung',
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+            'origin_region' => 'Kota Bogor',
+            'status' => 'pending',
+        ]);
+    }
+
+    public function test_rejected_nik_may_submit_again(): void
+    {
+        $nik = '3271012304900077';
+
+        CitizenReport::create([
+            'nik' => $nik,
+            'name' => 'Rian Hidayat',
+            'address' => 'Alamat lama',
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+            'origin_region' => 'Kota Bogor',
+            'status' => 'rejected',
+        ]);
+
+        $this->postJson(route('citizen-reports.store'), [
+            'nik' => $nik,
+            'name' => 'Rian Hidayat',
+            'address' => 'Perumahan Puri Nirwana 3 Blok B No. 12, Ciriung',
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+        ])->assertStatus(200)
+            ->assertJson(['success' => true]);
+
+        $this->assertSame(2, CitizenReport::where('nik', $nik)->count());
+    }
+
+    public function test_admin_revoke_deletes_voter_and_stores_reason(): void
+    {
+        $admin = User::factory()->superAdmin()->create();
+        $nik = '3171051508880077';
+
+        $report = CitizenReport::create([
+            'nik' => $nik,
+            'name' => 'Dewi Lestari',
+            'address' => 'Kampung Padurenan RT 02 RW 05, Ciriung',
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+            'origin_region' => 'DKI Jakarta',
+            'status' => 'approved',
+        ]);
+
+        Voter::create([
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+            'polling_station_id' => $this->pollingStation->id,
+            'nik' => $nik,
+            'name' => 'Dewi Lestari',
+            'has_voted' => false,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.citizen-reports.revoke', $report), [
+                'reason' => 'NIK duplikat dengan data pemilih lain.',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('citizen_reports', [
+            'id' => $report->id,
+            'status' => 'revoked',
+            'decision_reason' => 'NIK duplikat dengan data pemilih lain.',
+            'decided_by' => $admin->id,
+        ]);
+        $this->assertDatabaseMissing('voters', ['nik' => $nik]);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'citizen_report.revoked']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.citizen-reports.index', ['tab' => 'acc']))
+            ->assertOk()
+            ->assertSee('Dihapus')
+            ->assertSee('NIK duplikat dengan data pemilih lain.');
+    }
+
+    public function test_admin_cannot_revoke_voter_who_already_voted(): void
+    {
+        $admin = User::factory()->superAdmin()->create();
+        $nik = '3171051508880066';
+
+        $report = CitizenReport::create([
+            'nik' => $nik,
+            'name' => 'Dewi Lestari',
+            'address' => 'Kampung Padurenan RT 02 RW 05, Ciriung',
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+            'origin_region' => 'DKI Jakarta',
+            'status' => 'approved',
+        ]);
+
+        Voter::create([
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+            'polling_station_id' => $this->pollingStation->id,
+            'nik' => $nik,
+            'name' => 'Dewi Lestari',
+            'has_voted' => true,
+            'voted_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.citizen-reports.revoke', $report), [
+                'reason' => 'Data dianggap tidak wajar.',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('citizen_reports', [
+            'id' => $report->id,
+            'status' => 'approved',
+        ]);
+        $this->assertDatabaseHas('voters', ['nik' => $nik]);
+    }
+
+    public function test_admin_revoke_requires_reason(): void
+    {
+        $admin = User::factory()->superAdmin()->create();
+
+        $report = CitizenReport::create([
+            'nik' => '3171051508880055',
+            'name' => 'Dewi Lestari',
+            'address' => 'Kampung Padurenan RT 02 RW 05, Ciriung',
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+            'origin_region' => 'DKI Jakarta',
+            'status' => 'approved',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.citizen-reports.revoke', $report), ['reason' => ''])
+            ->assertSessionHasErrors('reason');
+
+        $this->assertDatabaseHas('citizen_reports', [
+            'id' => $report->id,
+            'status' => 'approved',
+        ]);
     }
 }

@@ -16,7 +16,7 @@
             Status penyelenggaraan saat ini adalah <strong class="font-bold underline">{{ $electionSetting->current_phase }}</strong>.
             Pemungutan suara hanya dapat dilakukan saat tahapan pemilihan berstatus <strong>Berlangsung</strong>.
         </p>
-        <a href="{{ route('landing') }}" class="inline-flex items-center px-5 py-2.5 rounded-lg bg-amber-700 text-white font-semibold text-sm hover:bg-amber-800 transition-colors shadow">
+        <a href="{{ route('landing') }}" class="inline-flex items-center px-5 py-2.5 rounded-lg bg-amber-700 text-white font-semibold text-sm hover:bg-amber-800 shadow cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
             Kembali ke Portal Publik
         </a>
     </div>
@@ -73,7 +73,7 @@
                 <!-- Action Button -->
                 <button type="submit"
                         id="btnVerifyNik"
-                        class="w-full h-12 sm:h-13 rounded-xl bg-brand-900 text-white font-bold text-sm sm:text-base tracking-wide hover:bg-brand-950 active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                        class="w-full h-12 sm:h-13 rounded-xl bg-brand-900 text-white font-bold text-sm sm:text-base tracking-wide hover:bg-brand-950 shadow cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none flex items-center justify-center gap-2">
                     <span id="btnVerifyLabel">Verifikasi &amp; Cek Kuota Suara</span>
                     <span id="btnVerifySpinner" class="hidden items-center gap-2">
                         <span class="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin"></span>
@@ -118,7 +118,7 @@
 
                 <button type="button"
                         onclick="window.boothProceedToBallot();"
-                        class="mt-4 w-full h-12 rounded-xl bg-emerald-700 text-white font-bold text-sm tracking-wide hover:bg-emerald-800 active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer">
+                        class="mt-4 w-full h-12 rounded-xl bg-emerald-700 text-white font-bold text-sm tracking-wide hover:bg-emerald-800 shadow-md cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none flex items-center justify-center gap-2">
                     <span>Buka Lembar Surat Suara Digital</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -204,18 +204,10 @@
                         </div>
                     </div>
 
-                    <!-- Endorsements & Quick Vision snippet -->
-                    <div class="mb-6 text-xs text-slate-600 border-t border-slate-100 pt-3">
-                        <span class="font-bold text-slate-700 block mb-1">Partai / Jalur Pengusung:</span>
-                        <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-                            {{ $candidate->party_endorsements ?: 'Jalur Independen / Non-Partai' }}
-                        </p>
-                    </div>
-
                     <!-- Big Coblos Button -->
                     <button type="button"
-                            onclick="window.boothPromptVote({{ $candidate->id }}, '{{ addslashes($candidate->bupati_name) }} &amp; {{ addslashes($candidate->vice_bupati_name) }}', {{ $candidate->ballot_number }});"
-                            class="w-full h-13 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-extrabold text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-md active:scale-[0.98] transition-all cursor-pointer">
+                            data-booth-vote="{{ $candidate->id }}"
+                            class="w-full h-13 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-extrabold text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-md cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                         <svg class="w-5 h-5 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
                         </svg>
@@ -276,13 +268,13 @@
             <div class="grid grid-cols-2 gap-3">
                 <button type="button"
                         onclick="window.boothCloseConfirmModal();"
-                        class="h-12 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs uppercase tracking-wider hover:bg-slate-50 transition-colors cursor-pointer">
+                        class="h-12 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs uppercase tracking-wider hover:bg-slate-50 shadow-xs cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                     Pilih Ulang
                 </button>
                 <button type="button"
                         id="btnSubmitFinalVote"
                         onclick="window.boothExecuteVote();"
-                        class="h-12 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-extrabold text-xs uppercase tracking-wider transition-colors shadow flex items-center justify-center gap-1.5 cursor-pointer">
+                        class="h-12 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-extrabold text-xs uppercase tracking-wider shadow flex items-center justify-center gap-1.5 cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                     <span id="btnSubmitFinalLabel">Kirim Suara Sah</span>
                     <span id="btnSubmitFinalSpinner" class="hidden items-center gap-1.5">
                         <span class="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin"></span>
@@ -340,7 +332,7 @@
 
             <button type="button"
                     onclick="window.location.href = '{{ route('landing') }}';"
-                    class="w-full h-12 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm tracking-wide transition-colors">
+                    class="w-full h-12 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm tracking-wide shadow-md cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                 Selesai &amp; Keluar Bilik Suara
             </button>
         </div>
@@ -360,8 +352,6 @@
     let currentVoterDistrict = @json($voter?->district?->name ?? '');
     let currentCandidates = @json($initialCandidates ?? []);
     let selectedCandidateId = null;
-    let selectedCandidateName = '';
-    let selectedBallotNum = 1;
     let countdownInterval = null;
 
     function escapeHtml(str) {
@@ -424,7 +414,6 @@
             const roleKades = 'Calon Kepala Desa:';
             const roleWakades = 'Calon Wakil Kepala Desa:';
             const candidatePairEscaped = escapeHtml(c.bupati_name) + ' &amp; ' + escapeHtml(c.vice_bupati_name || '');
-            const safeJsCandidateName = (c.bupati_name + (c.vice_bupati_name ? ' & ' + c.vice_bupati_name : '')).replace(/'/g, "\\'");
 
             return `
                 <div class="bg-white border-2 border-slate-300 rounded-2xl p-5 sm:p-6 flex flex-col justify-between hover:border-brand-900 transition-all shadow-sm hover:shadow-md relative group candidate-card">
@@ -459,16 +448,9 @@
                         </div>
                     </div>
 
-                    <div class="mb-6 text-xs text-slate-600 border-t border-slate-100 pt-3">
-                        <span class="font-bold text-slate-700 block mb-1">Partai / Jalur Pengusung:</span>
-                        <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-                            ${escapeHtml(c.party_endorsements || 'Jalur Independen / Non-Partai')}
-                        </p>
-                    </div>
-
                     <button type="button"
-                            onclick="window.boothPromptVote(${c.id}, '${safeJsCandidateName}', ${c.ballot_number});"
-                            class="w-full h-13 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-extrabold text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-md active:scale-[0.98] transition-all cursor-pointer">
+                            data-booth-vote="${c.id}"
+                            class="w-full h-13 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-extrabold text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-md cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                         <svg class="w-5 h-5 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
                         </svg>
@@ -611,16 +593,32 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // Open Confirmation Modal
-    window.boothPromptVote = function(candidateId, candidateName, ballotNum) {
-        selectedCandidateId = candidateId;
-        selectedCandidateName = candidateName;
-        selectedBallotNum = ballotNum;
+    // Open Confirmation Modal. The candidate object is resolved from
+    // currentCandidates and its names are injected via textContent, so attack
+    // strings inside candidate names can never execute as markup.
+    window.boothPromptVote = function(candidate) {
+        if (!candidate || !candidate.id) return;
 
-        document.getElementById('confirmBallotNum').textContent = String(ballotNum).padStart(2, '0');
-        document.getElementById('confirmCandidateName').innerHTML = candidateName;
+        selectedCandidateId = candidate.id;
+
+        document.getElementById('confirmBallotNum').textContent = String(candidate.ballot_number).padStart(2, '0');
+        document.getElementById('confirmCandidateName').textContent =
+            candidate.bupati_name + (candidate.vice_bupati_name ? ' & ' + candidate.vice_bupati_name : '');
         document.getElementById('modalConfirmVote').classList.remove('hidden');
     };
+
+    // Delegated ballot click: resolve the candidate from currentCandidates
+    // instead of trusting inline per-card handlers.
+    document.getElementById('ballotCandidatesGrid')?.addEventListener('click', function(e) {
+        const btn = e.target.closest('[data-booth-vote]');
+        if (!btn) return;
+
+        const candidateId = Number(btn.getAttribute('data-booth-vote'));
+        const candidate = (currentCandidates || []).find(function(c) { return c.id === candidateId; });
+        if (candidate) {
+            window.boothPromptVote(candidate);
+        }
+    });
 
     // Close Confirmation Modal
     window.boothCloseConfirmModal = function() {

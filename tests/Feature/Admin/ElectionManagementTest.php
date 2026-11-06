@@ -175,7 +175,6 @@ class ElectionManagementTest extends TestCase
             'photo' => $photo,
             'vision' => 'Bogor Cerdas dan Berkeadaban.',
             'mission' => "1. Pendidikan gratis berkualitas.\n2. Infrastruktur ramah lingkungan.",
-            'party_endorsements' => 'Koalisi Independen',
             'is_active' => '1',
         ]);
 
@@ -246,7 +245,6 @@ class ElectionManagementTest extends TestCase
             'vice_bupati_name' => 'Wakil Baru Diperbarui',
             'vision' => 'Visi Baru',
             'mission' => 'Misi Baru',
-            'party_endorsements' => 'Partai Baru',
             'is_active' => '1',
         ]);
 

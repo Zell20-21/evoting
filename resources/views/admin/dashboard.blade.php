@@ -161,7 +161,7 @@
                 </div>
 
                 <a href="{{ route('admin.phases.index') }}"
-                   class="group mt-6 flex h-11 items-center justify-between gap-2 rounded-lg bg-white px-4 text-[12.5px] font-semibold text-console-maroon transition-colors hover:bg-[#FAECEE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/50">
+                   class="group mt-6 flex h-11 items-center justify-between gap-2 rounded-lg bg-white px-4 text-[12.5px] font-semibold text-console-maroon cursor-pointer transition-all duration-150 ease-out hover:bg-[#FAECEE] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-console-maroon motion-reduce:transition-none motion-reduce:transform-none">
                     <span>Kelola fase pemilihan</span>
                     <x-admin.icon name="arrow-right" class="size-4 transition-transform duration-150 motion-safe:group-hover:translate-x-0.5" />
                 </a>
@@ -269,7 +269,7 @@
                 <p class="mt-0.5 text-[12px] text-console-label">Tahapan berjalan untuk Pilkada Kabupaten Bogor</p>
             </div>
             <a href="{{ route('admin.phases.index') }}"
-               class="group inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-500 bg-white px-3 text-[12px] font-semibold text-console-ink transition-colors hover:border-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon">
+               class="group inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-500 bg-white px-3 text-[12px] font-semibold text-console-ink cursor-pointer transition-all duration-150 ease-out hover:border-slate-600 hover:bg-slate-50 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                 Ubah fase aktif
                 <x-admin.icon name="arrow-right" class="size-3.5 text-console-label transition-transform duration-150 motion-safe:group-hover:translate-x-0.5" />
             </a>
@@ -370,7 +370,7 @@
                 </dl>
 
                 <a href="{{ route('admin.voters.index') }}"
-                   class="group mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-console-maroon px-4 text-[12px] font-bold text-white transition-colors hover:bg-console-maroon-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon">
+                   class="group mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-console-maroon px-4 text-[12px] font-bold text-white cursor-pointer transition-all duration-150 ease-out hover:bg-console-maroon-hover active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                     Kelola pemilih
                     <x-admin.icon name="arrow-right" class="size-3.5 transition-transform duration-150 motion-safe:group-hover:translate-x-0.5" />
                 </a>
@@ -422,7 +422,7 @@
                 </dl>
 
                 <a href="{{ route('admin.regions.index') }}"
-                   class="group mt-4 inline-flex h-10 items-center gap-2 rounded-lg border border-slate-500 bg-white px-4 text-[12px] font-bold text-console-ink transition-colors hover:border-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon">
+                   class="group mt-4 inline-flex h-10 items-center gap-2 rounded-lg border border-slate-500 bg-white px-4 text-[12px] font-bold text-console-ink cursor-pointer transition-all duration-150 ease-out hover:border-slate-600 hover:bg-slate-50 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                     Data wilayah
                     <x-admin.icon name="arrow-right" class="size-3.5 text-console-label transition-transform duration-150 motion-safe:group-hover:translate-x-0.5" />
                 </a>
@@ -439,21 +439,20 @@
                     <p class="mt-0.5 text-[12px] text-console-label">Pantauan suara masuk terstruktur: Pemilihan Kepala Desa (Pilkades) per Kecamatan &amp; Desa.</p>
                 </div>
             </div>
-            </div>
 
             <div class="px-5 py-5 sm:px-6">
                 {{-- Mode Switcher Tabs --}}
                 <div class="mb-5 flex flex-wrap items-center gap-2 border-b border-console-border pb-3.5">
                     <button type="button"
                             id="tabBtnPilbup"
-                            class="inline-flex items-center gap-2 rounded-lg bg-console-maroon px-3.5 py-2 text-[12px] font-bold text-white transition-colors">
+                            class="inline-flex items-center gap-2 rounded-lg bg-console-maroon px-3.5 py-2 text-[12px] font-bold text-white cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                         <x-admin.icon name="shield-check" class="size-4" />
                         <span>Pasangan Calon Kepala Desa ({{ $candidates->count() }} Paslon)</span>
                     </button>
 
                     <button type="button"
                             id="tabBtnPilkades"
-                            class="inline-flex items-center gap-2 rounded-lg border border-slate-500 bg-white px-3.5 py-2 text-[12px] font-semibold text-console-ink transition-colors hover:border-slate-600 hover:bg-slate-50">
+                            class="inline-flex items-center gap-2 rounded-lg border border-slate-500 bg-white px-3.5 py-2 text-[12px] font-semibold text-console-ink cursor-pointer transition-all duration-150 ease-out hover:border-slate-600 hover:bg-slate-50 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                         <x-admin.icon name="map-pin" class="size-4 text-console-label" />
                         <span>Pilkades per Wilayah (Kecamatan &rarr; Desa)</span>
                     </button>
@@ -515,11 +514,11 @@
                     {{-- Navigation Breadcrumbs & Live Search --}}
                     <div class="flex flex-col justify-between gap-3 rounded-xl border border-console-border bg-slate-50 p-3.5 sm:flex-row sm:items-center">
                         <nav class="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-console-body" id="hierarchyBreadcrumb">
-                            <button type="button" id="crumbKecamatan" class="inline-flex cursor-pointer items-center gap-1 font-bold text-console-maroon hover:text-console-maroon-hover">
+                            <button type="button" id="crumbKecamatan" class="inline-flex cursor-pointer items-center gap-1 rounded font-bold text-console-maroon transition-all duration-150 ease-out hover:text-console-maroon-hover active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                                 <span>40 Kecamatan</span>
                             </button>
                             <span id="sep1" class="hidden text-slate-400">/</span>
-                            <button type="button" id="crumbDesa" class="hidden cursor-pointer items-center gap-1 font-bold text-console-maroon hover:text-console-maroon-hover">
+                            <button type="button" id="crumbDesa" class="hidden cursor-pointer items-center gap-1 rounded font-bold text-console-maroon transition-all duration-150 ease-out hover:text-console-maroon-hover active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                                 <span id="crumbDesaText">Pilih Desa</span>
                             </button>
                             <span id="sep2" class="hidden text-slate-400">/</span>
@@ -566,7 +565,7 @@
 
                             <button type="button"
                                     id="btnBackToKecamatan"
-                                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-[12px] font-semibold text-console-ink transition-colors hover:border-slate-600 hover:bg-slate-50">
+                                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-[12px] font-semibold text-console-ink transition-all duration-150 ease-out hover:border-slate-600 hover:bg-slate-50 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                                 <span>&larr; Ganti Kecamatan</span>
                             </button>
                         </div>
@@ -596,12 +595,12 @@
                             <div class="flex items-center gap-2">
                                 <button type="button"
                                         id="btnBackToDesa"
-                                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-[12px] font-semibold text-console-ink transition-colors hover:border-slate-600 hover:bg-slate-50">
+                                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-[12px] font-semibold text-console-ink transition-all duration-150 ease-out hover:border-slate-600 hover:bg-slate-50 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                                     <span>&larr; Kembali ke Desa</span>
                                 </button>
                                 <button type="button"
                                         id="btnChangeKecamatanFromPaslon"
-                                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-[12px] font-semibold text-console-ink transition-colors hover:border-slate-600 hover:bg-slate-50">
+                                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-[12px] font-semibold text-console-ink transition-all duration-150 ease-out hover:border-slate-600 hover:bg-slate-50 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                                     <span>Ganti Kecamatan</span>
                                 </button>
                             </div>
@@ -1007,10 +1006,6 @@ document.addEventListener('DOMContentLoaded', function () {
                         </div>
 
                         <div class="mt-4 pt-3 border-t border-console-border space-y-2 text-xs">
-                            <div>
-                                <span class="font-bold text-console-maroon text-[10.5px] uppercase tracking-wide">Pendukung:</span>
-                                <span class="text-console-body font-medium ml-1">${escapeHtml(c.partai)}</span>
-                            </div>
                             <div>
                                 <span class="font-bold text-console-maroon text-[10.5px] uppercase tracking-wide">Visi:</span>
                                 <p class="text-console-body mt-0.5 leading-relaxed text-[11.5px] line-clamp-2">${escapeHtml(c.visi)}</p>

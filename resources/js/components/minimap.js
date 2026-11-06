@@ -63,6 +63,52 @@ function normalizeKecamatanKey(name) {
     return name.toString().toLowerCase().replace(/^kecamatan(\s+|$)/i, '').replace(/[\s\-_]+/g, '').trim();
 }
 
+const LEAFLET_INTEGRITY = {
+    css: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=',
+    js: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='
+};
+
+/**
+ * Lazy-load Leaflet CSS + JS (with SRI integrity) at most once per page load.
+ * The map section sits below the fold, so the library is fetched only when
+ * the viewport approaches the map (see init()).
+ */
+let leafletLoadPromise = null;
+function ensureLeafletLoaded() {
+    if (typeof window.L !== 'undefined') {
+        return Promise.resolve();
+    }
+
+    if (leafletLoadPromise) {
+        return leafletLoadPromise;
+    }
+
+    leafletLoadPromise = new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        css.integrity = LEAFLET_INTEGRITY.css;
+        css.crossOrigin = 'anonymous';
+
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        script.integrity = LEAFLET_INTEGRITY.js;
+        script.crossOrigin = 'anonymous';
+
+        script.onload = () => resolve();
+        script.onerror = () => {
+            leafletLoadPromise = null;
+            script.remove();
+            reject(new Error('Gagal memuat Leaflet dari unpkg.'));
+        };
+
+        document.head.appendChild(css);
+        document.head.appendChild(script);
+    });
+
+    return leafletLoadPromise;
+}
+
 class BogorMinimapController {
     constructor() {
         this.container = document.getElementById('bogor-minimap');
@@ -150,15 +196,37 @@ class BogorMinimapController {
 
         this.bindPanelControls();
 
-        // Ensure Leaflet is loaded
-        if (typeof window.L === 'undefined') {
-            console.warn('[BogorMinimap] Leaflet.js library not yet detected. Deferring mount...');
-            window.addEventListener('load', () => this.mountLeaflet());
-            setTimeout(() => this.mountLeaflet(), 1000);
+        // Toolbar + bi-directional table/filters sync bind right away — every
+        // map action guards on `this.map`, so they stay safe pre-mount.
+        this.bindToolbarButtons();
+        this.setupBiDirectionalSync();
+
+        // Defer Leaflet (CSS, JS, tiles, 6.5 MB GeoJSON) until the map
+        // section approaches the viewport.
+        if (typeof window.L !== 'undefined') {
+            this.mountLeaflet();
             return;
         }
 
-        this.mountLeaflet();
+        const mountNearViewport = () => {
+            ensureLeafletLoaded()
+                .then(() => this.mountLeaflet())
+                .catch((err) => console.error('[BogorMinimap] Leaflet lazy-load failed:', err));
+        };
+
+        const viewport = document.getElementById('minimapViewport') || this.container;
+        if (typeof IntersectionObserver === 'undefined') {
+            mountNearViewport();
+            return;
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                observer.disconnect();
+                mountNearViewport();
+            }
+        }, { rootMargin: '400px 0px' });
+        observer.observe(viewport);
     }
 
     parseJson(str, fallback) {
@@ -224,12 +292,6 @@ class BogorMinimapController {
             this.renderCommandCenters();
             this.renderKecamatanMarkers();
             this.loadGeoJsonBoundaries();
-
-            // Toolbar buttons
-            this.bindToolbarButtons(bounds);
-
-            // Bi-directional sync with table & filters
-            this.setupBiDirectionalSync();
 
             // Default panel state: closed initially until a kecamatan or village is selected
             this.closePanel(false);
@@ -537,14 +599,14 @@ bindPanelControls() {
 
             <button type="button"
                     data-mm-sync-table="${k.nama}"
-                    class="mt-4 inline-flex w-full items-center justify-center gap-2 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-[12px] font-bold text-primary hover:bg-surface-container transition-all active:scale-[0.98] cursor-pointer">
+                    class="mt-4 inline-flex w-full items-center justify-center gap-2 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-[12px] font-bold text-primary hover:bg-surface-container cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
                 Sorot di Tabel Rekapitulasi
             </button>
 
             <button type="button"
                     data-mm-detail-paslon="${this.escapeHtml(k.nama)}"
-                    class="mt-2.5 inline-flex w-full items-center justify-center gap-2 h-10 rounded-lg bg-[#7B0E1E] text-white text-[12px] font-bold hover:bg-[#600B18] transition-all active:scale-[0.98] cursor-pointer">
+                    class="mt-2.5 inline-flex w-full items-center justify-center gap-2 h-10 rounded-lg bg-[#7B0E1E] text-white text-[12px] font-bold hover:bg-[#600B18] cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                 <span class="material-symbols-outlined text-[17px]">groups</span>
                 Lihat Paslon Kades &amp; Wakades
             </button>
@@ -564,7 +626,7 @@ bindPanelControls() {
             return `
                 <button type="button"
                         data-mm-select-village="${v.id || v.name}"
-                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-highest/80 hover:bg-[#7B0E1E] hover:text-white text-[11px] font-medium text-on-surface transition-all cursor-pointer">
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-highest/80 hover:bg-[#7B0E1E] hover:text-white text-[11px] font-medium text-on-surface cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                     <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${bgDot}"></span>
                     <span class="truncate max-w-[120px]">${this.escapeHtml(vShort)}</span>
                 </button>
@@ -635,14 +697,14 @@ bindPanelControls() {
                     data-mm-village-paslon="${v.id}"
                     data-mm-village-name="${this.escapeHtml(v.name)}"
                     data-mm-kecamatan-name="${this.escapeHtml(namaKecamatan)}"
-                    class="mt-4 inline-flex w-full items-center justify-center gap-2 h-11 rounded-lg bg-[#7B0E1E] text-white text-[13px] font-bold hover:bg-[#600B18] shadow-md transition-all active:scale-[0.98] cursor-pointer">
+                    class="mt-4 inline-flex w-full items-center justify-center gap-2 h-11 rounded-lg bg-[#7B0E1E] text-white text-[13px] font-bold hover:bg-[#600B18] shadow-md cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                 <span class="material-symbols-outlined text-[18px]">groups</span>
                 <span>Lihat Paslon Kades &amp; Wakades</span>
             </button>
 
             <button type="button"
                     data-mm-back-kecamatan="${this.escapeHtml(namaKecamatan)}"
-                    class="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 h-8 rounded-lg border border-outline-variant bg-surface-container-lowest text-[11px] font-semibold text-on-surface-variant hover:bg-surface-container transition-all cursor-pointer">
+                    class="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 h-8 rounded-lg border border-outline-variant bg-surface-container-lowest text-[11px] font-semibold text-on-surface-variant hover:bg-surface-container cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                 <span class="material-symbols-outlined text-[14px]">arrow_back</span>
                 <span>Kembali ke Wilayah Kecamatan</span>
             </button>
@@ -838,7 +900,8 @@ bindPanelControls() {
                     .then((json) => {
                         if (json && Array.isArray(json.candidates) && json.candidates.length > 0) {
                             village.candidates = json.candidates;
-                            content.innerHTML = this.renderVillagePaslonCards(json.candidates, village);
+                            village.results_published = json.results_published === true;
+                            content.innerHTML = this.renderVillagePaslonCards(json.candidates, village, village.results_published);
                         } else {
                             content.innerHTML = `
                                 <div class="py-12 px-4 text-center flex flex-col items-center justify-center">
@@ -863,7 +926,7 @@ bindPanelControls() {
                     });
             }
         } else {
-            content.innerHTML = this.renderVillagePaslonCards(candidates, village);
+            content.innerHTML = this.renderVillagePaslonCards(candidates, village, village.results_published === true);
         }
 
         modal.classList.remove('hidden');
@@ -873,19 +936,43 @@ bindPanelControls() {
         document.body.style.overflow = 'hidden';
     }
 
-    renderVillagePaslonCards(candidates, village) {
+    renderVillagePaslonCards(candidates, village, resultsPublished) {
         return candidates.map((paslon, index) => {
             const escape = (val) => this.escapeHtml(val);
             const nomor = escape(paslon.ballot_number);
             const kades = escape(paslon.kades_name || paslon.bupati_name);
             const wakades = escape(paslon.wakades_name || paslon.vice_bupati_name);
-            const partai = escape(paslon.party_endorsements || 'Jalur Independen / Warga Guyub');
             const visi = escape(paslon.vision || '-');
             const misi = escape(paslon.mission || '-');
             const suara = escape(paslon.votes_count_formatted || (typeof paslon.votes_count === 'number' ? paslon.votes_count.toLocaleString('id-ID') : '0'));
             const persen = escape(paslon.vote_percentage || 0);
             const foto = escape(paslon.photo_url || `/images/candidates/paslon-${nomor}.svg`);
             const delayMs = index * 80;
+
+            // Per-candidate tallies stay hidden until results are officially
+            // published by KPU; participation counts remain public.
+            const resultsBadge = resultsPublished
+                ? `
+                        <div class="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-gray-200/80 shadow-xs">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="text-xs font-semibold text-gray-700">
+                                Perolehan: <strong class="text-[#7B0E1E] font-bold">${suara} suara</strong> <span class="text-gray-400">(${persen}%)</span>
+                            </span>
+                        </div>`
+                : `
+                        <div class="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-gray-200/80 shadow-xs">
+                            <span class="material-symbols-outlined text-[14px] text-[#7B0E1E]" aria-hidden="true">lock</span>
+                            <span class="text-xs font-semibold text-gray-700">Hasil Belum Diumumkan</span>
+                        </div>`;
+
+            const voteBar = resultsPublished
+                ? `
+                    <!-- Vote Percentage Mini Bar -->
+                    <div class="h-1.5 w-full bg-gray-100 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-[#7B0E1E] to-[#D97706] rounded-r-full transition-all duration-1000 ease-out"
+                             style="width: ${Math.min(100, Math.max(0, parseFloat(persen)))}%"></div>
+                    </div>`
+                : '';
 
             return `
                 <article class="paslon-card-enter group mb-5 overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-sm hover:shadow-lg hover:border-[#7B0E1E]/40 transition-all duration-300"
@@ -905,19 +992,10 @@ bindPanelControls() {
                             </div>
                         </div>
 
-                        <div class="inline-flex items-center gap-2 bg-white px-3 py-1 rounded-full border border-gray-200/80 shadow-xs">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span class="text-xs font-semibold text-gray-700">
-                                Perolehan: <strong class="text-[#7B0E1E] font-bold">${suara} suara</strong> <span class="text-gray-400">(${persen}%)</span>
-                            </span>
-                        </div>
+                        ${resultsBadge}
                     </div>
 
-                    <!-- Vote Percentage Mini Bar -->
-                    <div class="h-1.5 w-full bg-gray-100 overflow-hidden">
-                        <div class="h-full bg-gradient-to-r from-[#7B0E1E] to-[#D97706] rounded-r-full transition-all duration-1000 ease-out"
-                             style="width: ${Math.min(100, Math.max(0, parseFloat(persen)))}%"></div>
-                    </div>
+                    ${voteBar}
 
                     <!-- Main Candidate Details -->
                     <div class="p-5 sm:p-6">
@@ -927,7 +1005,7 @@ bindPanelControls() {
                                 <img src="${foto}"
                                      alt="Foto Paslon ${nomor}"
                                      class="w-28 h-28 sm:w-32 sm:h-32 object-cover object-top bg-gray-100 group-hover:scale-105 transition-transform duration-500"
-                                     onerror="this.src='/images/logo-diskominfo.png'">
+                                     onerror="this.src='/images/logo-diskominfo-small.png'">
                             </div>
 
                             <div class="flex-1 text-center sm:text-left min-w-0 w-full">
@@ -954,12 +1032,8 @@ bindPanelControls() {
                             </div>
                         </div>
 
-                        <!-- Vision, Mission & Supporting Parties -->
+                        <!-- Vision & Mission -->
                         <div class="mt-4 pt-4 border-t border-gray-100 space-y-2.5 text-xs">
-                            <div class="flex items-start gap-2">
-                                <span class="font-bold text-[#7B0E1E] shrink-0 uppercase tracking-wide text-[10px] mt-0.5 w-24">Pendukung:</span>
-                                <span class="text-gray-700 font-medium">${partai}</span>
-                            </div>
                             <div class="flex items-start gap-2">
                                 <span class="font-bold text-[#7B0E1E] shrink-0 uppercase tracking-wide text-[10px] mt-0.5 w-24">Visi:</span>
                                 <span class="text-gray-600 leading-relaxed">${visi}</span>
@@ -1017,7 +1091,6 @@ bindPanelControls() {
                 const nomor = escape(paslon.ballot_number);
                 const bupati = escape(paslon.bupati_name);
                 const wakil = escape(paslon.vice_bupati_name);
-                const partai = escape(paslon.party_endorsements || '-');
                 const visi = escape(paslon.vision || '-');
                 const misi = escape(paslon.mission || '-');
                 const delayMs = index * 80;
@@ -1063,10 +1136,6 @@ bindPanelControls() {
                             </div>
 
                             <div class="mt-4 pt-4 border-t border-gray-100 space-y-2.5 text-xs">
-                                <div>
-                                    <h6 class="text-[10px] font-bold uppercase tracking-wider text-[#7B0E1E]">Partai Pengusung</h6>
-                                    <p class="mt-0.5 text-xs text-gray-700">${partai}</p>
-                                </div>
                                 <div>
                                     <h6 class="text-[10px] font-bold uppercase tracking-wider text-[#7B0E1E]">Visi</h6>
                                     <p class="mt-0.5 text-xs text-gray-600 leading-relaxed">${visi}</p>
@@ -1119,7 +1188,7 @@ bindPanelControls() {
             </div>
             <button type="button"
                     data-mm-back-overview="1"
-                    class="mt-5 inline-flex w-full items-center justify-center gap-2 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-[12px] font-semibold text-on-surface hover:bg-surface-container transition-all active:scale-[0.98] cursor-pointer">
+                    class="mt-5 inline-flex w-full items-center justify-center gap-2 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-[12px] font-semibold text-on-surface hover:bg-surface-container cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
                 Kembali ke Ringkasan
             </button>
@@ -1238,9 +1307,9 @@ bindPanelControls() {
             const icon = L.divIcon({
                 className: 'kecamatan-marker-icon',
                 html: iconHtml,
-                iconSize: [30, 30],
-                iconAnchor: [15, 15],
-                popupAnchor: [0, -16]
+                iconSize: [44, 44],
+                iconAnchor: [22, 22],
+                popupAnchor: [0, -18]
             });
 
             const marker = L.marker([k.lat, k.lng], { icon })
@@ -1506,7 +1575,7 @@ bindPanelControls() {
      * Toolbar & Focus Actions
      * ------------------------------------------------------------------ */
 
-    bindToolbarButtons(bounds) {
+    bindToolbarButtons() {
         const btnCibinong = document.getElementById('btnFocusCibinong');
         if (btnCibinong) {
             btnCibinong.addEventListener('click', () => this.focusCibinong());
@@ -1514,7 +1583,7 @@ bindPanelControls() {
 
         const btnReset = document.getElementById('btnResetBogorBounds');
         if (btnReset) {
-            btnReset.addEventListener('click', () => this.resetBounds(bounds));
+            btnReset.addEventListener('click', () => this.resetBounds());
         }
 
         const btnShowAll = document.getElementById('btnShowAllVillages');
@@ -1609,7 +1678,7 @@ bindPanelControls() {
 
             <button type="button"
                     data-mm-back-overview
-                    class="mt-4 inline-flex w-full items-center justify-center gap-1.5 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-[11px] font-semibold text-on-surface hover:bg-surface-container transition-all cursor-pointer">
+                    class="mt-4 inline-flex w-full items-center justify-center gap-1.5 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-[11px] font-semibold text-on-surface hover:bg-surface-container cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                 <span class="material-symbols-outlined text-[14px]">arrow_back</span>
                 <span>Kembali ke Tampilan Kecamatan</span>
             </button>

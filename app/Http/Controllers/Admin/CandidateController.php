@@ -143,7 +143,6 @@ class CandidateController extends Controller
             'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'vision' => ['required', 'string'],
             'mission' => ['required', 'string'],
-            'party_endorsements' => ['nullable', 'string', 'max:500'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
@@ -160,7 +159,6 @@ class CandidateController extends Controller
             'photo_path' => $photoPath,
             'vision' => $validated['vision'],
             'mission' => $validated['mission'],
-            'party_endorsements' => $validated['party_endorsements'] ?? null,
             'is_active' => $request->boolean('is_active', true),
         ]);
 
@@ -209,7 +207,6 @@ class CandidateController extends Controller
             'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'vision' => ['required', 'string'],
             'mission' => ['required', 'string'],
-            'party_endorsements' => ['nullable', 'string', 'max:500'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
@@ -232,7 +229,6 @@ class CandidateController extends Controller
         $candidate->vice_bupati_name = $validated['vice_bupati_name'];
         $candidate->vision = $validated['vision'];
         $candidate->mission = $validated['mission'];
-        $candidate->party_endorsements = $validated['party_endorsements'] ?? null;
         $candidate->is_active = $request->boolean('is_active', true);
         $candidate->save();
 

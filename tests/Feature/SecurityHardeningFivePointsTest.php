@@ -9,6 +9,7 @@ use App\Models\ElectionSetting;
 use App\Models\PollingStation;
 use App\Models\User;
 use App\Models\Voter;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -31,6 +32,7 @@ class SecurityHardeningFivePointsTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
+        $this->withoutMiddleware(PreventRequestForgery::class);
 
         ElectionSetting::firstOrCreate(
             ['id' => 1],

@@ -94,7 +94,7 @@ class LandingPageTest extends TestCase
     }
 
     /**
-     * Test external typography and Leaflet stylesheets are linked in head.
+     * Test external typography and curated icon-font subset are linked in head.
      */
     public function test_landing_page_includes_external_assets(): void
     {
@@ -104,6 +104,8 @@ class LandingPageTest extends TestCase
         $response->assertSee('fonts.googleapis.com', false);
         $response->assertSee('Plus+Jakarta+Sans', false);
         $response->assertSee('Material+Symbols+Outlined', false);
-        $response->assertSee('leaflet.css', false);
+        $response->assertSee('icon_names=', false);
+        $response->assertSee('arrow_upward', false);
+        $response->assertSee('arrow_downward', false);
     }
 }

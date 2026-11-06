@@ -374,8 +374,8 @@ section[id] {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: 44px;
+    height: 44px;
     cursor: pointer;
     animation: pin-pop-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -1000,6 +1000,13 @@ section[id] {
     border-bottom: 0;
 }
 
+/* Denser variant for wide, seven-column ledgers */
+.admin-table--compact thead th,
+.admin-table--compact tbody td {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
 /* Admin press feedback reduced-motion */
 @media (prefers-reduced-motion: reduce) {
     .admin-nav-link,
@@ -1044,14 +1051,305 @@ section[id] {
     }
 }
 
+/* =========================================================================
+ * CITIZEN REPORT FLOATING ACTION BUTTON (FAB) - TACTILE CLICK & SOUNDWAVE
+ * ========================================================================= */
+
+/* Ambient beacon radar ring (subtle breathing radar) */
+.fab-beacon-ring {
+    animation: fab-beacon-radar 3.6s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+@keyframes fab-beacon-radar {
+    0%, 15% {
+        transform: scale(0.95);
+        opacity: 0.6;
+    }
+    50% {
+        transform: scale(1.6);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1.6);
+        opacity: 0;
+    }
+}
+
+/* On-click button elastic spring compression & pop */
+.fab-button-pop {
+    animation: fab-spring-pop 550ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes fab-spring-pop {
+    0% {
+        transform: scale(1);
+    }
+    20% {
+        transform: scale(0.85);
+    }
+    50% {
+        transform: scale(1.15) rotate(-4deg);
+    }
+    75% {
+        transform: scale(0.96) rotate(1deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+/* Shockwave ripple expanding outward upon click */
+.fab-ripple-shockwave {
+    animation: fab-shockwave 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fab-shockwave {
+    0% {
+        transform: scale(0.8);
+        opacity: 0.85;
+    }
+    100% {
+        transform: scale(2.4);
+        opacity: 0;
+    }
+}
+
+/* Megaphone horn tilt & recoil blast */
+.fab-megaphone-blast {
+    animation: megaphone-blast 550ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    transform-origin: 30% 70%;
+}
+
+@keyframes megaphone-blast {
+    0% {
+        transform: scale(1) rotate(0deg);
+    }
+    25% {
+        transform: scale(0.85) rotate(-18deg);
+    }
+    55% {
+        transform: scale(1.22) rotate(14deg);
+    }
+    80% {
+        transform: scale(0.95) rotate(-4deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+/* Megaphone broadcast soundwaves flare */
+.fab-soundwave-ray-1 {
+    animation: soundwave-flare 500ms ease-out forwards;
+    animation-delay: 80ms;
+}
+.fab-soundwave-ray-2 {
+    animation: soundwave-flare 500ms ease-out forwards;
+    animation-delay: 130ms;
+}
+.fab-soundwave-ray-3 {
+    animation: soundwave-flare 500ms ease-out forwards;
+    animation-delay: 180ms;
+}
+
+@keyframes soundwave-flare {
+    0% {
+        opacity: 0.3;
+        transform: translate(0, 0);
+    }
+    45% {
+        opacity: 1;
+        transform: translate(3px, -1px) scale(1.25);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+    }
+}
+
+/* Modal entrance smooth pop */
+.modal-scale-in {
+    animation: modal-enter-scale 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modal-enter-scale {
+    0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(12px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* Modal exit smooth pop */
+.modal-scale-out {
+    animation: modal-exit-scale 200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes modal-exit-scale {
+    0% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.92) translateY(10px);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .login-rise {
-        animation: none;
+    .login-rise,
+    .fab-beacon-ring,
+    .fab-button-pop,
+    .fab-ripple-shockwave,
+    .fab-megaphone-blast,
+    .fab-soundwave-ray-1,
+    .fab-soundwave-ray-2,
+    .fab-soundwave-ray-3,
+    .modal-scale-in,
+    .modal-scale-out {
+        animation: none !important;
+        transform: none !important;
     }
 
     .login-delay-1,
     .login-delay-2,
     .login-delay-3 {
         animation-delay: 0s;
+    }
+}
+
+/* -----------------------------------------------------------------
+ * Election flow: staggered, one-shot entrance. Content stays visible
+ * until IntersectionObserver opts the section into motion.
+ * ----------------------------------------------------------------- */
+.election-flow-motion [data-flow-reveal] [data-flow-item] {
+    opacity: 0;
+    transform: translateY(18px);
+}
+
+.election-flow-motion [data-flow-reveal].is-visible [data-flow-item] {
+    animation: election-flow-enter 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--flow-order, 0) * 75ms);
+}
+
+@keyframes election-flow-enter {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .election-flow-motion [data-flow-item] {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+    }
+}
+
+/* -----------------------------------------------------------------
+ * Landing photographic backdrop
+ * The layer is fixed behind every direct section of #landing-page.
+ * Sections stay readable through a translucent surface wash while the
+ * photo crossfades between scroll anchors (see landing-backdrop.js).
+ * ----------------------------------------------------------------- */
+#landing-page > section {
+    position: relative;
+    z-index: 1;
+}
+
+#landing-page > section.bg-surface {
+    background-color: rgb(247 249 251 / 0.88);
+}
+
+#landing-page > section#beranda {
+    background-color: rgb(247 249 251 / 0.14);
+}
+
+/* Hero sharp plate: the only readable photograph on the page. It is
+   painted inside the hero so it scrolls away with it, and masked off on
+   the left where the copy sits. */
+#landing-page > section#beranda::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background: url('/images/landing/tps-2024.webp') 76% center / cover no-repeat;
+    filter: saturate(0.75) contrast(1.04);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 50%, rgb(0 0 0 / 0.55) 64%, #000 80%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, transparent 50%, rgb(0 0 0 / 0.55) 64%, #000 80%, #000 100%);
+}
+
+/* Hero scrim: protects the left text column while the top-right corner
+   stays photographic. The lower edge lands on the same 0.88 wash as the
+   following section, so the hero boundary has no density step. */
+#landing-page > section#beranda::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgb(247 249 251 / 0.08) 0%, rgb(247 249 251 / 0.20) 50%, rgb(247 249 251 / 0.60) 74%, rgb(247 249 251 / 0.86) 86%, rgb(247 249 251 / 0.88) 92%, rgb(247 249 251 / 0.88) 100%),
+        linear-gradient(94deg, rgb(247 249 251 / 0.94) 0%, rgb(247 249 251 / 0.90) 45%, rgb(247 249 251 / 0.80) 58%, rgb(247 249 251 / 0.45) 74%, rgb(247 249 251 / 0.12) 100%);
+}
+
+/* Below the tablet breakpoint the copy spans the full width, so the
+   photograph stays abstract instead of competing with the text. */
+@media (max-width: 767px) {
+    #landing-page > section#beranda::after {
+        display: none;
+    }
+}
+
+#landing-page > section.bg-surface-container-low {
+    background-color: rgb(242 244 246 / 0.88);
+}
+
+#landing-page > section.bg-surface-container-lowest {
+    background-color: rgb(255 255 255 / 0.89);
+}
+
+.landing-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: var(--color-surface);
+}
+
+.landing-backdrop__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    filter: blur(28px) saturate(0.6) contrast(1.03);
+    transform: scale(1.12);
+}
+
+.landing-backdrop__photo:first-child {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-backdrop__photo {
+        display: none;
+    }
+
+    .landing-backdrop__photo:first-child {
+        display: block;
+        opacity: 1;
     }
 }

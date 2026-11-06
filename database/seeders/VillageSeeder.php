@@ -209,21 +209,18 @@ class VillageSeeder extends Seeder
                 'wakades' => 'Drs. Mulyadi Saputra',
                 'vision' => 'Mewujudkan Desa yang Maju, Transparan, Mandiri, dan Berbudaya Gotong Royong.',
                 'mission' => "1. Peningkatan layanan administrasi desa cepat & bebas pungli secara digital.\n2. Pemerataan infrastruktur jalan lingkungan dan saluran irigasi pertanian.\n3. Penguatan BUMDes untuk menciptakan lapangan kerja pemuda desa.",
-                'party' => 'Koalisi Warga Guyub',
             ],
             [
                 'kades' => 'Agus Hendrawan, S.P.',
                 'wakades' => 'Rahmat Hidayat, M.Si.',
                 'vision' => 'Desa Berdaya, Petani Sejahtera, Pemuda Berkarya: Menuju Kemandirian Desa.',
                 'mission' => "1. Bantuan bibit, pupuk terjangkau, dan modernisasi alat tani desa.\n2. Beasiswa pendidikan anak desa berprestasi dan posyandu aktif 24 jam.\n3. Tata kelola dana desa yang akuntabel dengan laporan terbuka per semester.",
-                'party' => 'Aspirasi Desa Berdaulat',
             ],
             [
                 'kades' => 'Hj. Siti Rohayah, S.Sos.',
                 'wakades' => 'Cecep Kurniawan',
                 'vision' => 'Desa Agamis, Rukun, Sejahtera, dan Berdaya Saing Tinggi.',
                 'mission' => "1. Penguatan program pemberdayaan UMKM ibu-ibu dan ekonomi kreatif desa.\n2. Pembangunan sarana olahraga desa dan balai latihan kerja pemuda.\n3. Santunan lansia dan pemeliharaan fasilitas ibadah desa.",
-                'party' => 'Pilar Perubahan Desa',
             ],
         ];
 
@@ -352,7 +349,6 @@ class VillageSeeder extends Seeder
                             'photo_path' => "candidates/paslon-{$c}.webp",
                             'vision' => $arch['vision'],
                             'mission' => $arch['mission'],
-                            'party_endorsements' => $arch['party'],
                             'votes_count' => $cVotes,
                             'vote_percentage' => $cPercentage,
                             'is_active' => true,

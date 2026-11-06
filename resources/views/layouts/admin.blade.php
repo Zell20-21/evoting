@@ -146,19 +146,25 @@
                     'active' => 'admin.voters.*',
                     'icon' => 'identification',
                 ],
+                [
+                    'label' => 'Tambah Pengguna',
+                    'route' => 'admin.citizen-reports.index',
+                    'active' => 'admin.citizen-reports.*',
+                    'icon' => 'plus',
+                ],
             ],
         ];
     @endphp
 
     <!-- Mobile Backdrop Overlay -->
     <div id="mobileSidebarBackdrop"
-         class="fixed inset-0 z-40 hidden bg-slate-950/60 opacity-0 backdrop-blur-sm transition-opacity duration-200 md:hidden lg:hidden"
+         class="fixed inset-0 z-40 hidden bg-slate-950/60 opacity-0 backdrop-blur-sm transition-opacity duration-200 lg:hidden"
          aria-hidden="true"></div>
 
     <!-- ============================ SIDEBAR NAVIGATION ============================ -->
     <aside id="admin-sidebar"
            aria-label="Admin Sidebar"
-           class="admin-sidebar-surface fixed inset-y-0 left-0 z-50 flex -translate-x-full flex-col text-slate-200 shadow-2xl md:translate-x-0 lg:translate-x-0">
+           class="admin-sidebar-surface fixed inset-y-0 left-0 z-50 flex -translate-x-full flex-col text-slate-200 shadow-2xl lg:translate-x-0">
 
         <!-- Brand Header -->
         <div class="sidebar-brand-wrapper flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-4">
@@ -181,7 +187,7 @@
             <button type="button"
                     id="mobileSidebarCloseBtn"
                     aria-label="Tutup menu navigasi"
-                    class="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-gold lg:hidden">
+                    class="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 cursor-pointer transition-all duration-150 ease-out hover:bg-white/10 hover:text-white active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-gold focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none motion-reduce:transform-none lg:hidden">
                 <x-admin.icon name="close" class="size-4" />
             </button>
         </div>
@@ -237,7 +243,7 @@
                 @csrf
                 <button type="submit"
                         id="adminLogoutBtn"
-                        class="sidebar-logout-btn group relative flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-[12.5px] font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-gold">
+                        class="sidebar-logout-btn group relative flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-[12.5px] font-semibold text-slate-300 cursor-pointer transition-all duration-150 ease-out hover:bg-white/10 hover:text-white active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-gold focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none motion-reduce:transform-none">
                     <x-admin.icon name="logout" class="size-4 text-slate-400 transition-colors group-hover:text-white" />
                     <span class="sidebar-label truncate">Keluar Konsol</span>
                     <span class="sidebar-tooltip pointer-events-none absolute left-full z-50 ml-3 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white shadow-xl">
@@ -259,7 +265,7 @@
                         id="mobileSidebarToggleBtn"
                         aria-label="Buka menu navigasi"
                         aria-controls="admin-sidebar"
-                        class="inline-flex size-9 items-center justify-center rounded-lg border border-console-border bg-white text-console-ink transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon lg:hidden">
+                        class="inline-flex size-9 items-center justify-center rounded-lg border border-console-border bg-white text-console-ink cursor-pointer transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none lg:hidden">
                     <x-admin.icon name="menu" class="size-[18px]" />
                 </button>
 
@@ -270,7 +276,7 @@
                         aria-controls="admin-sidebar"
                         aria-expanded="true"
                         title="Ciutkan / Bentangkan Sidebar"
-                        class="hidden size-9 items-center justify-center rounded-lg border border-console-border bg-white text-console-label transition-colors hover:bg-slate-50 hover:text-console-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon lg:inline-flex">
+                        class="hidden size-9 items-center justify-center rounded-lg border border-console-border bg-white text-console-label cursor-pointer transition-all duration-150 ease-out hover:bg-slate-50 hover:text-console-ink active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none lg:inline-flex">
                     <span id="sidebarToggleIcon" class="inline-flex transition-transform duration-200">
                         <x-admin.icon name="chevron-double-left" class="size-4" />
                     </span>
@@ -300,7 +306,7 @@
             <!-- Right Header Telemetry & Public Portal Link -->
             <div class="flex items-center gap-3">
                 <a href="{{ route('landing') }}"
-                   class="inline-flex items-center gap-1.5 rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-console-ink transition-colors hover:border-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon">
+                   class="inline-flex items-center gap-1.5 rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-console-ink cursor-pointer transition-all duration-150 ease-out hover:border-slate-600 hover:bg-slate-50 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                     <x-admin.icon name="globe" class="size-3.5 text-console-maroon" />
                     <span>Portal Publik</span>
                 </a>

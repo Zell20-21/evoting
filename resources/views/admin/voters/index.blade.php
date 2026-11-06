@@ -96,7 +96,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button"
                         id="toggleAllNikBtn"
-                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:border-slate-400 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-colors">
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 shadow-2xs cursor-pointer transition-all duration-150 ease-out hover:bg-slate-50 hover:border-slate-400 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                     <x-admin.icon name="eye" id="toggleAllNikIconShow" class="size-3.5 text-slate-600" />
                     <x-admin.icon name="eye-off" id="toggleAllNikIconHide" class="hidden size-3.5 text-slate-600" />
                     <span id="toggleAllNikLabel">Tampilkan NIK</span>
@@ -133,7 +133,7 @@
                                         <span class="nik-text">{{ $voter->masked_nik }}</span>
                                     </span>
                                     <button type="button"
-                                            class="nik-row-toggle inline-flex size-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-1 focus:ring-brand-500 shadow-2xs transition-colors"
+                                            class="nik-row-toggle inline-flex size-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 shadow-2xs cursor-pointer transition-all duration-150 ease-out hover:bg-slate-100 hover:text-slate-800 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none"
                                             title="Tampilkan / Sembunyikan NIK ini"
                                             aria-label="Tampilkan NIK">
                                         <x-admin.icon name="eye" class="row-icon-show size-3.5 text-slate-500" />

@@ -15,8 +15,22 @@
         }
 
         function setExpanded(expanded) {
-            menu.classList.toggle('hidden', !expanded);
             button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            if (expanded) {
+                menu.classList.remove('hidden');
+                requestAnimationFrame(function () {
+                    menu.classList.remove('opacity-0', 'scale-95');
+                    menu.classList.add('opacity-100', 'scale-100');
+                });
+            } else {
+                menu.classList.remove('opacity-100', 'scale-100');
+                menu.classList.add('opacity-0', 'scale-95');
+                setTimeout(function () {
+                    if (button.getAttribute('aria-expanded') === 'false') {
+                        menu.classList.add('hidden');
+                    }
+                }, 150);
+            }
         }
 
         button.addEventListener('click', function () {

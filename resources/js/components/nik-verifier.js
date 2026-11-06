@@ -381,6 +381,8 @@
                     finishLookup('tidak', { message: data.message });
                 } else if (data.state === 'not_found') {
                     finishLookup('tidak');
+                } else if (data.state === 'menunggu_verifikasi') {
+                    finishLookup('tidak', { message: data.message });
                 } else if (data.state === 'inactive') {
                     // Registered in DPT but polling is closed: honest panel, no booth button.
                     finishLookup('proses', { inactive: true, message: data.message });

@@ -113,7 +113,7 @@
                                             class="pr-11" />
                                         <button type="button"
                                                 id="toggle-password"
-                                                class="absolute inset-y-0 right-0 flex items-center rounded-md px-3.5 text-slate-500 transition-colors hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                                                class="absolute inset-y-0 right-0 flex items-center rounded-md px-3.5 text-slate-500 cursor-pointer transition-all duration-150 ease-out hover:text-slate-800 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 motion-reduce:transition-none motion-reduce:transform-none"
                                                 aria-label="Tampilkan atau sembunyikan kata sandi"
                                                 aria-pressed="false">
                                             <x-admin.icon id="password-icon-show" name="eye" class="size-[18px]" />
@@ -155,7 +155,7 @@
                                     <button type="button"
                                             onclick="copyCredential('cred-email', this)"
                                             title="Salin Email"
-                                            class="shrink-0 rounded-md border border-slate-200 bg-white p-1.5 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none">
+                                            class="shrink-0 rounded-md border border-slate-200 bg-white p-1.5 text-slate-500 cursor-pointer transition-all duration-150 ease-out hover:bg-slate-50 hover:text-slate-900 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                                         <x-admin.icon name="document-text" class="size-3.5" />
                                     </button>
                                 </div>
@@ -168,7 +168,7 @@
                                     <button type="button"
                                             onclick="copyCredential('cred-password', this)"
                                             title="Salin Kata Sandi"
-                                            class="shrink-0 rounded-md border border-slate-200 bg-white p-1.5 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none">
+                                            class="shrink-0 rounded-md border border-slate-200 bg-white p-1.5 text-slate-500 cursor-pointer transition-all duration-150 ease-out hover:bg-slate-50 hover:text-slate-900 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                                         <x-admin.icon name="document-text" class="size-3.5" />
                                     </button>
                                 </div>
@@ -176,7 +176,7 @@
 
                             <button type="button"
                                     id="btn-autofill-credentials"
-                                    class="mt-3 inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-slate-600 shadow-2xs transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600">
+                                    class="mt-3 inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-slate-600 shadow-2xs cursor-pointer transition-all duration-150 ease-out hover:bg-slate-50 hover:text-slate-900 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                                 <x-admin.icon name="check" class="size-3 text-brand-700" />
                                 Isi otomatis
                             </button>

@@ -15,7 +15,7 @@
                 Kandidat Kepala Desa &amp; Wakil Kepala Desa
             </h2>
             <p class="mt-3 text-[15px] leading-relaxed text-on-surface-variant">
-                Profil, visi, misi, dan partai pengusung pasangan calon kepala desa dan wakil kepala desa.
+                Profil, visi, dan misi pasangan calon kepala desa dan wakil kepala desa.
             </p>
         </header>
 
@@ -26,8 +26,6 @@
                         ->map(fn ($item) => trim(preg_replace('/^\s*\d+[\.\)]\s*/', '', $item)))
                         ->filter()
                         ->values();
-
-                    $parties = trim((string) $candidate->party_endorsements, " \t\n\r\0\x0B,");
                 @endphp
 
                 <article class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 py-8 lg:py-10">
@@ -61,17 +59,7 @@
                             </div>
                         </div>
 
-                        @if($parties !== '')
-                            <div class="mt-5">
-                                <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">
-                                    Partai Pengusung
-                                </p>
-                                <p class="mt-1 text-[13px] leading-relaxed text-on-surface-variant">
-                                    {{ $parties }}
-                                </p>
-                            </div>
-                        @endif
-                    </div>
+                        </div>
 
                     <!-- Vision, mission & result status -->
                     <div class="mt-6 border-t border-outline-variant/40 pt-6 lg:col-span-8 lg:mt-0 lg:border-t-0 lg:border-l lg:border-outline-variant/50 lg:pt-0 lg:pl-8">

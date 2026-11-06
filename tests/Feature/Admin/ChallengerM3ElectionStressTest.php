@@ -48,7 +48,6 @@ class ChallengerM3ElectionStressTest extends TestCase
             'photo' => $photo,
             'vision' => 'Mewujudkan Kabupaten Bogor yang Maju, Sejahtera, dan Berkeadaban.',
             'mission' => "1. Pembangunan infrastruktur terpadu.\n2. Pendidikan dan kesehatan merata.",
-            'party_endorsements' => 'Gerindra, Golkar, PPP, PAN, Demokrat',
             'is_active' => '1',
         ]);
 
@@ -60,7 +59,6 @@ class ChallengerM3ElectionStressTest extends TestCase
             'ballot_number' => 1,
             'bupati_name' => 'Dr. H. Rudy Susmanto, S.Si.',
             'vice_bupati_name' => 'Ade Ruhandi, S.E. (Jaro Ade)',
-            'party_endorsements' => 'Gerindra, Golkar, PPP, PAN, Demokrat',
             'is_active' => 1,
         ]);
 

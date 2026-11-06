@@ -84,7 +84,6 @@ class PublicLandingPageSyncTest extends TestCase
             'vice_bupati_name' => 'Calon Wakil Pertama',
             'vision' => 'Visi Paslon Satu Bogor Maju',
             'mission' => 'Misi Paslon Satu',
-            'party_endorsements' => 'Partai Amanah & Sejahtera',
             'votes_count' => 50000,
             'vote_percentage' => 50.0,
             'is_active' => true,
@@ -95,7 +94,7 @@ class PublicLandingPageSyncTest extends TestCase
         $response->assertSee('Calon Bupati Pertama');
         $response->assertSee('Calon Wakil Pertama');
         $response->assertSee('Visi Paslon Satu Bogor Maju');
-        $response->assertSee('Partai Amanah & Sejahtera');
+        $response->assertDontSee('Partai Pengusung');
     }
 
     /**

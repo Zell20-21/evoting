@@ -65,7 +65,6 @@ class VillageCandidateFilterTest extends TestCase
             'photo_path' => 'candidates/paslon-1.webp',
             'vision' => 'Visi Kabupaten Bogor Maju',
             'mission' => 'Misi Kabupaten Bogor',
-            'party_endorsements' => 'Gerindra, Golkar, PPP',
             'votes_count' => 10000,
             'vote_percentage' => 55.0,
             'is_active' => true,
@@ -80,7 +79,6 @@ class VillageCandidateFilterTest extends TestCase
             'photo_path' => 'candidates/paslon-1.webp',
             'vision' => 'Mewujudkan Desa Sukaraja Mandiri dan Sejahtera',
             'mission' => 'Peningkatan infrastruktur jalan desa dan pelayanan digital warga',
-            'party_endorsements' => 'Partai Contoh',
             'votes_count' => 1200,
             'vote_percentage' => 60.0,
             'is_active' => true,
@@ -98,7 +96,6 @@ class VillageCandidateFilterTest extends TestCase
 
         // Bupati card is removed per user request
         $response->assertDontSee('H. Rudy Susmanto, S.Si.');
-        $response->assertDontSee('Koalisi Partai Pengusung');
 
         // Section for Kades filtering
         $response->assertSee('Lihat Pasangan Calon Kepala Desa');

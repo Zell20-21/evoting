@@ -67,10 +67,6 @@
                            class="w-full cursor-pointer rounded-lg border border-stone-200 bg-white text-[12.5px] text-stone-500 shadow-admin-xs file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-brand-800 file:px-3.5 file:py-2.5 file:text-[12.5px] file:font-medium file:text-white hover:file:bg-brand-700">
                 </x-admin.field>
 
-                <x-admin.field name="party_endorsements" label="Partai Politik Pengusung / Koalisi">
-                    <x-admin.input id="party_endorsements" name="party_endorsements" value="{{ old('party_endorsements') }}" placeholder="Contoh: Gerindra, Golkar, PPP, PAN, Demokrat, PKS..." />
-                </x-admin.field>
-
                 <x-admin.field name="vision" label="Visi Pasangan Calon" required>
                     <x-admin.textarea id="vision" name="vision" rows="3" required placeholder="Tuliskan visi kepemimpinan...">{{ old('vision') }}</x-admin.textarea>
                 </x-admin.field>

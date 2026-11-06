@@ -32,7 +32,7 @@
             <div class="mt-8 flex flex-col gap-3.5">
                 <div class="flex flex-wrap items-center gap-3">
                     <a href="{{ session('verified_voter') ? route('voting-booth.index') : '#cek-status' }}"
-                       class="btn-charge-vote group inline-flex items-center justify-center h-12 px-6 rounded-xl relative overflow-hidden select-none active:scale-[0.98]"
+                       class="btn-charge-vote group inline-flex items-center justify-center h-12 px-6 rounded-xl relative overflow-hidden select-none cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none"
                        aria-label="Masuk ke Bilik Suara">
                         <!-- Base text (Dark red on white background) -->
                         <span class="btn-charge-text-base" aria-hidden="true">
@@ -52,7 +52,7 @@
                         <span class="sr-only">Masuk ke Bilik Suara</span>
                     </a>
                     <a href="#kandidat"
-                       class="inline-flex items-center justify-center h-12 px-5 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface font-semibold text-[14px] hover:bg-surface-container transition-colors shadow-sm">
+                       class="inline-flex items-center justify-center h-12 px-5 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface font-semibold text-[14px] hover:bg-surface-container shadow-sm cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                         Lihat Pasangan Calon
                     </a>
                 </div>

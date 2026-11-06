@@ -4,7 +4,7 @@
     <!-- Main Bar: Branding, Navigation, Actions -->
     <div class="h-16 max-w-7xl mx-auto px-margin-mobile lg:px-margin flex items-center justify-between gap-4">
         <a href="#beranda" class="flex items-center gap-3 shrink-0 focus:outline-none focus:ring-2 focus:ring-primary-container rounded">
-            <img src="{{ asset('images/logo-diskominfo.png') }}"
+            <img src="{{ asset('images/logo-diskominfo-small.png') }}"
                  alt="Logo Diskominfo Pemerintah Kabupaten Bogor"
                  width="36"
                  height="36"
@@ -50,9 +50,9 @@
         <div class="flex items-center gap-2.5 shrink-0">
             @auth
                 <a href="{{ route('admin.dashboard') }}"
-                   class="hidden sm:inline-flex group items-center gap-2 h-9 pl-4 pr-1.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold whitespace-nowrap hover:bg-primary/95 transition-all duration-300 shadow-sm active:scale-[0.98]">
+                   class="hidden sm:inline-flex group items-center gap-2 h-9 pl-4 pr-1.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold whitespace-nowrap hover:bg-primary/95 shadow-sm cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                     <span>Dashboard Admin</span>
-                    <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white transition-transform duration-300 group-hover:translate-x-0.5">
+                    <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white transition-transform duration-150 group-hover:translate-x-0.5">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M5 12h14M12 5l7 7-7 7"/>
                         </svg>
@@ -60,9 +60,9 @@
                 </a>
             @elseif (Route::has('admin.login'))
                 <a href="{{ route('admin.login') }}"
-                   class="hidden sm:inline-flex group items-center gap-2 h-9 pl-4 pr-1.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold whitespace-nowrap hover:bg-primary/95 transition-all duration-300 shadow-sm active:scale-[0.98]">
+                   class="hidden sm:inline-flex group items-center gap-2 h-9 pl-4 pr-1.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold whitespace-nowrap hover:bg-primary/95 shadow-sm cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                     <span>Login Admin</span>
-                    <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white transition-transform duration-300 group-hover:translate-x-0.5">
+                    <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white transition-transform duration-150 group-hover:translate-x-0.5">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
                             <polyline points="10 17 15 12 10 7"/>
@@ -73,7 +73,7 @@
             @endauth
             <button id="mobileMenuBtn"
                     type="button"
-                    class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded text-on-surface hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary-container transition-colors"
+                    class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded text-on-surface hover:bg-surface-container-high cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary-container motion-reduce:transition-none motion-reduce:transform-none"
                     aria-label="Buka Menu Navigasi"
                     aria-expanded="false"
                     aria-controls="mobileMenu">
@@ -85,7 +85,7 @@
     </div>
 
     <!-- Mobile Menu -->
-    <div id="mobileMenu" class="hidden lg:hidden absolute top-full mt-1 left-auto right-4 w-72 rounded-lg border border-outline-variant/60 bg-surface-container-lowest shadow-xl">
+    <div id="mobileMenu" class="hidden lg:hidden absolute top-full mt-1 left-auto right-4 w-72 rounded-lg border border-outline-variant/60 bg-surface-container-lowest shadow-xl transition-all duration-150 origin-top transform opacity-0 scale-95 motion-reduce:transition-none motion-reduce:transform-none">
         <div class="p-2 grid grid-cols-1 gap-0.5" role="navigation" aria-label="Navigasi Seluler">
             <a href="#beranda" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Beranda</a>
             <a href="#cek-status" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Cek Status</a>
@@ -96,14 +96,14 @@
             <a href="#faq" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">FAQ</a>
             <div class="pt-2 mt-1 border-t border-outline-variant/40">
                 @auth
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-between w-full font-semibold text-[14px] text-white bg-primary rounded-lg px-3 py-2.5 transition-colors shadow-sm">
+                    <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-between w-full font-semibold text-[14px] text-white bg-primary rounded-lg px-3 py-2.5 shadow-sm cursor-pointer transition-all duration-150 ease-out hover:bg-primary/95 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                         <span>Dashboard Admin</span>
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M5 12h14M12 5l7 7-7 7"/>
                         </svg>
                     </a>
                 @elseif (Route::has('admin.login'))
-                    <a href="{{ route('admin.login') }}" class="flex items-center justify-between w-full font-semibold text-[14px] text-white bg-primary rounded-lg px-3 py-2.5 transition-colors shadow-sm">
+                    <a href="{{ route('admin.login') }}" class="flex items-center justify-between w-full font-semibold text-[14px] text-white bg-primary rounded-lg px-3 py-2.5 shadow-sm cursor-pointer transition-all duration-150 ease-out hover:bg-primary/95 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                         <span>Login Admin</span>
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>

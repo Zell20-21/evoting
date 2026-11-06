@@ -20,11 +20,12 @@
         'icon-sm' => 'size-9',
     ];
 
-    $class = 'inline-flex items-center justify-center gap-2 rounded-lg font-semibold whitespace-nowrap '
-        .'transition-[background-color,color,border-color,box-shadow,transform] duration-150 '
-        .'motion-safe:active:translate-y-px motion-safe:active:scale-[0.99] '
-        .'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 '
-        .'focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 '
+    $class = 'inline-flex items-center justify-center gap-2 rounded-lg font-semibold whitespace-nowrap cursor-pointer '
+        .'transition-all duration-150 ease-out '
+        .'active:scale-[0.98] '
+        .'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 '
+        .'disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed '
+        .'motion-reduce:transition-none motion-reduce:transform-none '
         .($variants[$variant] ?? $variants['primary']).' '.($sizes[$size] ?? $sizes['md']);
 @endphp
 

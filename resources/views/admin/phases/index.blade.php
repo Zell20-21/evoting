@@ -92,7 +92,7 @@
             <button type="button"
                     id="btnResetPhase"
                     onclick="openResetPhaseModal()"
-                    class="inline-flex items-center gap-2 self-start rounded-lg border border-rose-300 bg-rose-50/90 px-3.5 py-1.5 text-[12px] font-bold text-console-maroon shadow-2xs transition-all hover:bg-rose-100 hover:border-rose-400 hover:shadow-xs active:scale-95 cursor-pointer"
+                    class="inline-flex items-center gap-2 self-start rounded-lg border border-rose-300 bg-rose-50/90 px-3.5 py-1.5 text-[12px] font-bold text-console-maroon shadow-2xs cursor-pointer transition-all duration-150 ease-out hover:bg-rose-100 hover:border-rose-400 hover:shadow-xs active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none"
                     title="Reset siklus pemilihan kembali ke Fase 1 (Persiapan &amp; Pendaftaran)">
                 <svg class="size-3.5 text-console-maroon shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -212,14 +212,14 @@
                             </span>
                             <button type="button"
                                     onclick="event.stopPropagation(); openPhaseConfirmModal('{{ $phase['key'] }}', '{{ addslashes($phase['name']) }}')"
-                                    class="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 shadow-2xs transition-colors hover:border-console-maroon hover:bg-rose-50/50 hover:text-console-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon">
+                                    class="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 shadow-2xs cursor-pointer transition-all duration-150 ease-out hover:border-console-maroon hover:bg-rose-50/50 hover:text-console-maroon active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                                 Pilih Fase Ini
                             </button>
                         @else
                             <span class="text-[11.5px] font-medium text-console-label">Status Tahapan</span>
                             <button type="button"
                                     onclick="event.stopPropagation(); openPhaseConfirmModal('{{ $phase['key'] }}', '{{ addslashes($phase['name']) }}')"
-                                    class="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 shadow-2xs transition-colors hover:border-console-maroon hover:bg-rose-50/50 hover:text-console-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-maroon">
+                                    class="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 shadow-2xs cursor-pointer transition-all duration-150 ease-out hover:border-console-maroon hover:bg-rose-50/50 hover:text-console-maroon active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                                 Pilih Fase Ini
                             </button>
                         @endif
@@ -315,7 +315,7 @@
             <!-- Close Button (X) -->
             <button type="button"
                     onclick="closePhaseConfirmModal()"
-                    class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors cursor-pointer"
+                    class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 cursor-pointer transition-all duration-150 ease-out hover:bg-slate-100 hover:text-slate-600 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 motion-reduce:transition-none motion-reduce:transform-none"
                     aria-label="Tutup modal">
                 <x-admin.icon name="close" class="size-5" />
             </button>
@@ -395,13 +395,13 @@
             <div class="mt-6 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
                 <button type="button"
                         onclick="closePhaseConfirmModal()"
-                        class="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[13px] font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors cursor-pointer">
+                        class="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[13px] font-bold text-slate-700 shadow-2xs cursor-pointer transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                     Batal
                 </button>
                 <button type="button"
                         id="btnConfirmPhaseSubmit"
                         onclick="executePhaseTransition()"
-                        class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-console-maroon px-5 py-2.5 text-[13px] font-bold text-white shadow-md hover:bg-rose-900 transition-colors cursor-pointer">
+                        class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-console-maroon px-5 py-2.5 text-[13px] font-bold text-white shadow-md cursor-pointer transition-all duration-150 ease-out hover:bg-rose-900 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-console-maroon focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                     <x-admin.icon name="check" class="size-4" />
                     <span>Ya, Perbarui Fase</span>
                 </button>
@@ -426,7 +426,7 @@
             <!-- Close Button (X) -->
             <button type="button"
                     onclick="closeResetPhaseModal()"
-                    class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors cursor-pointer"
+                    class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 cursor-pointer transition-all duration-150 ease-out hover:bg-slate-100 hover:text-slate-600 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 motion-reduce:transition-none motion-reduce:transform-none"
                     aria-label="Tutup modal">
                 <x-admin.icon name="close" class="size-5" />
             </button>
@@ -520,13 +520,13 @@
             <div class="mt-6 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
                 <button type="button"
                         onclick="closeResetPhaseModal()"
-                        class="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[13px] font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors cursor-pointer">
+                        class="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[13px] font-bold text-slate-700 shadow-2xs cursor-pointer transition-all duration-150 ease-out hover:bg-slate-50 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                     Batal
                 </button>
                 <button type="button"
                         id="btnConfirmResetSubmit"
                         onclick="executeResetPhase()"
-                        class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-rose-700 hover:bg-rose-800 px-5 py-2.5 text-[13px] font-bold text-white shadow-md transition-colors cursor-pointer">
+                        class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-rose-700 hover:bg-rose-800 px-5 py-2.5 text-[13px] font-bold text-white shadow-md cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                     <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
                     </svg>

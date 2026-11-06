@@ -57,15 +57,17 @@
                         Pilih Kecamatan
                     </label>
                     <div class="relative">
-                        <select id="filterDistrict"
-                                class="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 pr-10 text-[14px] font-medium text-slate-900 shadow-admin-xs transition hover:border-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 cursor-pointer">
+                        <x-dropdown-select id="filterDistrict"
+                                           name="filterDistrict"
+                                           placeholder="— Pilih Kecamatan (40 Kecamatan) —"
+                                           label="Pilih Kecamatan">
                             <option value="">— Pilih Kecamatan (40 Kecamatan) —</option>
                             @foreach($districts as $district)
                                 <option value="{{ $district->id }}" {{ $selectedDistrictId == $district->id ? 'selected' : '' }}>
                                     Kecamatan {{ $district->name }}
                                 </option>
                             @endforeach
-                        </select>
+                        </x-dropdown-select>
                     </div>
                 </div>
 
@@ -76,9 +78,11 @@
                         Pilih Kelurahan / Desa
                     </label>
                     <div class="relative">
-                        <select id="filterVillage"
-                                {{ empty($selectedDistrictId) ? 'disabled' : '' }}
-                                class="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 pr-10 text-[14px] font-medium text-slate-900 shadow-admin-xs transition hover:border-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 cursor-pointer">
+                        <x-dropdown-select id="filterVillage"
+                                           name="filterVillage"
+                                           :disabled="empty($selectedDistrictId)"
+                                           placeholder="{{ empty($selectedDistrictId) ? '— Pilih Kecamatan Terlebih Dahulu —' : '— Pilih Kelurahan / Desa —' }}"
+                                           label="Pilih Kelurahan / Desa">
                             <option value="">{{ empty($selectedDistrictId) ? '— Pilih Kecamatan Terlebih Dahulu —' : '— Pilih Kelurahan / Desa —' }}</option>
                             @if($selectedDistrictId)
                                 @php
@@ -92,7 +96,7 @@
                                     @endforeach
                                 @endif
                             @endif
-                        </select>
+                        </x-dropdown-select>
                     </div>
                 </div>
 
@@ -100,7 +104,7 @@
                 <div class="md:col-span-3">
                     <button type="button"
                             id="btnLihatPaslonKades"
-                            class="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-800 px-4 text-[13.5px] font-bold text-white shadow-admin-xs transition-all hover:bg-brand-900 active:scale-[0.98] cursor-pointer">
+                            class="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-800 px-4 text-[13.5px] font-bold text-white shadow-admin-xs cursor-pointer transition-all duration-150 ease-out hover:bg-brand-900 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                         <x-admin.icon name="users" class="size-4" />
                         <span>Lihat Paslon Kepala Desa</span>
                     </button>

@@ -19,7 +19,7 @@
             <!-- Item 1: Syarat Akun Pemilih -->
             <div class="faq-item accordion-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all border border-outline-variant/40">
                 <button type="button" 
-                        class="w-full p-6 text-left flex items-center justify-between gap-space-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" 
+                        class="w-full p-6 text-left flex items-center justify-between gap-space-md cursor-pointer transition-all duration-150 ease-out hover:bg-surface-container-low/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container motion-reduce:transition-none motion-reduce:transform-none" 
                         onclick="window.toggleFaq(this)" 
                         aria-expanded="false" 
                         aria-controls="faq-ans-1">
@@ -38,7 +38,7 @@
             <!-- Item 2: NIK Tidak Ditemukan -->
             <div class="faq-item accordion-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all border border-outline-variant/40">
                 <button type="button" 
-                        class="w-full p-6 text-left flex items-center justify-between gap-space-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" 
+                        class="w-full p-6 text-left flex items-center justify-between gap-space-md cursor-pointer transition-all duration-150 ease-out hover:bg-surface-container-low/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container motion-reduce:transition-none motion-reduce:transform-none" 
                         onclick="window.toggleFaq(this)" 
                         aria-expanded="false" 
                         aria-controls="faq-ans-2">
@@ -57,7 +57,7 @@
             <!-- Item 3: Satu Perangkat Banyak Pemilih -->
             <div class="faq-item accordion-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all border border-outline-variant/40">
                 <button type="button" 
-                        class="w-full p-6 text-left flex items-center justify-between gap-space-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" 
+                        class="w-full p-6 text-left flex items-center justify-between gap-space-md cursor-pointer transition-all duration-150 ease-out hover:bg-surface-container-low/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container motion-reduce:transition-none motion-reduce:transform-none" 
                         onclick="window.toggleFaq(this)" 
                         aria-expanded="false" 
                         aria-controls="faq-ans-3">
@@ -76,7 +76,7 @@
             <!-- Item 4: Mengubah Pilihan -->
             <div class="faq-item accordion-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all border border-outline-variant/40">
                 <button type="button" 
-                        class="w-full p-6 text-left flex items-center justify-between gap-space-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" 
+                        class="w-full p-6 text-left flex items-center justify-between gap-space-md cursor-pointer transition-all duration-150 ease-out hover:bg-surface-container-low/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container motion-reduce:transition-none motion-reduce:transform-none" 
                         onclick="window.toggleFaq(this)" 
                         aria-expanded="false" 
                         aria-controls="faq-ans-4">

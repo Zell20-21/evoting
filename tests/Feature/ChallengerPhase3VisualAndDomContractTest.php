@@ -262,7 +262,7 @@ class ChallengerPhase3VisualAndDomContractTest extends TestCase
         $sidebar = $xpath->query("//aside[@id='admin-sidebar']");
         $sidebarClass = $sidebar->item(0)->getAttribute('class');
         $this->assertStringContainsString('-translate-x-full', $sidebarClass);
-        $this->assertStringContainsString('md:translate-x-0', $sidebarClass);
+        $this->assertStringContainsString('lg:translate-x-0', $sidebarClass);
 
         // Mobile backdrop overlay
         $backdrop = $xpath->query("//div[@id='mobileSidebarBackdrop']");
@@ -270,6 +270,6 @@ class ChallengerPhase3VisualAndDomContractTest extends TestCase
         $this->assertStringContainsString('fixed inset-0', $backdropClass);
         $this->assertStringContainsString('z-40', $backdropClass);
         $this->assertStringContainsString('backdrop-blur-sm', $backdropClass);
-        $this->assertStringContainsString('md:hidden', $backdropClass);
+        $this->assertStringContainsString('lg:hidden', $backdropClass);
     }
 }

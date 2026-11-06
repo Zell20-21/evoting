@@ -22,7 +22,6 @@ class Candidate extends Model
         'photo_path',
         'vision',
         'mission',
-        'party_endorsements',
         'votes_count',
         'vote_percentage',
         'is_active',
@@ -80,6 +79,9 @@ class Candidate extends Model
 
     /**
      * Scope query to candidates of a specific village.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
      */
     public function scopeForVillage(Builder $query, ?int $villageId): Builder
     {
@@ -92,6 +94,9 @@ class Candidate extends Model
 
     /**
      * Scope query to order by ballot number ascending.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
      */
     public function scopeOrdered(Builder $query): Builder
     {
@@ -100,6 +105,9 @@ class Candidate extends Model
 
     /**
      * Scope query to only active candidates.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
      */
     public function scopeActive(Builder $query): Builder
     {
@@ -147,7 +155,7 @@ class Candidate extends Model
                     return asset($ballotSvg);
                 }
 
-                return asset('images/logo-diskominfo.png');
+                return asset('images/logo-diskominfo-small.png');
             }
         );
     }

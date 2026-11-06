@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Village;
 use App\Models\Vote;
 use App\Models\Voter;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -36,6 +37,8 @@ class VotingAndVillageSecurityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->withoutMiddleware(PreventRequestForgery::class);
 
         RateLimiter::clear(sha1('127.0.0.1'));
         RateLimiter::clear('admin@bogorkab.go.id|127.0.0.1');
@@ -340,6 +343,8 @@ class VotingAndVillageSecurityTest extends TestCase
 
     /**
      * Requirement 5: Vote tabulation per village and per candidate.
+     * Per-candidate tallies stay sealed until results are officially
+     * published; village participation stays public the whole time.
      */
     public function test_village_recapitulation_returns_accurate_breakdown(): void
     {
@@ -355,6 +360,7 @@ class VotingAndVillageSecurityTest extends TestCase
             'candidate_id' => $this->candidateA1->id,
         ])->assertStatus(200);
 
+        // Before publication: participation is public, candidate tallies sealed.
         $response = $this->getJson(route('api.village.rekapitulasi', $this->villageA->id));
 
         $response->assertStatus(200);
@@ -363,12 +369,90 @@ class VotingAndVillageSecurityTest extends TestCase
                 'name' => 'Kelurahan Cibinong',
                 'votes_count' => 1,
             ],
+            'results_published' => false,
         ]);
 
-        $candidates = $response->json('candidates');
+        $this->assertNull($response->json('candidates.0.votes_count'));
+        $this->assertNull($response->json('candidates.0.votes_count_formatted'));
+        $this->assertNull($response->json('candidates.0.vote_percentage'));
+        $this->assertNull($response->json('candidates.1.votes_count'));
+
+        // After official publication the per-candidate tallies open up.
+        ElectionSetting::current()->update(['is_results_published' => true]);
+
+        $published = $this->getJson(route('api.village.rekapitulasi', $this->villageA->id));
+
+        $published->assertStatus(200);
+        $published->assertJson([
+            'village' => [
+                'votes_count' => 1,
+            ],
+            'results_published' => true,
+        ]);
+
+        $candidates = $published->json('candidates');
         $this->assertEquals(1, $candidates[0]['votes_count']);
         $this->assertEquals(100.0, $candidates[0]['vote_percentage']);
         $this->assertEquals(0, $candidates[1]['votes_count']);
+    }
+
+    /**
+     * Security regression (village scope bypass): a voter with no registered
+     * village must not be able to vote for any village-scoped candidate pair.
+     */
+    public function test_voter_without_village_cannot_vote_for_village_scoped_candidate(): void
+    {
+        $floatingVoter = Voter::create([
+            'district_id' => $this->district->id,
+            'polling_station_id' => $this->voterA->polling_station_id,
+            'nik' => '3201010101010003',
+            'name' => 'Warga Tanpa Desa',
+            'has_voted' => false,
+        ]);
+
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => $floatingVoter->nik,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->postJson(route('voting-booth.submit-vote'), [
+            'nik' => $floatingVoter->nik,
+            'candidate_id' => $this->candidateA1->id,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson(['success' => false]);
+        $this->assertFalse($floatingVoter->fresh()->has_voted);
+        $this->assertEquals(0, $this->candidateA1->fresh()->votes_count);
+        $this->assertEquals(0, Vote::count());
+    }
+
+    /**
+     * Security regression (stored XSS): candidate names never land in inline
+     * event handlers; ballot cards carry data-booth-vote attributes instead.
+     */
+    public function test_booth_ballot_renders_candidate_names_without_inline_vote_handlers(): void
+    {
+        $this->candidateA1->update([
+            'bupati_name' => 'Andi <img src=x onerror=alert(1)>',
+            'vice_bupati_name' => 'Budi " onclick="alert(document.domain)',
+        ]);
+
+        $response = $this->withSession([
+            'verified_voter' => [
+                'nik' => $this->voterA->nik,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->get(route('voting-booth.index'));
+
+        $response->assertStatus(200);
+
+        $content = (string) $response->getContent();
+        $this->assertStringContainsString('data-booth-vote=', $content);
+        $this->assertStringNotContainsString('onclick="window.boothPromptVote', $content);
+        $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $content);
     }
 
     /**

@@ -52,9 +52,9 @@
                 <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
                     Peta Interaktif &middot; Kabupaten Bogor
                 </p>
-                <h4 class="mt-1 text-[17px] font-bold tracking-tight text-on-surface">
+                <h3 class="mt-1 text-[17px] font-bold tracking-tight text-on-surface">
                     Peta Sebaran Suara per Kecamatan
-                </h4>
+                </h3>
             </div>
 
             <!-- Legend Pills -->
@@ -62,7 +62,7 @@
                 <button type="button"
                         id="btnResetBogorBounds"
                         title="Tampilkan Seluruh Wilayah (40 Kec)"
-                        class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[12px] font-semibold hover:bg-surface-container hover:text-primary transition-all active:scale-95 cursor-pointer shadow-xs">
+                        class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[12px] font-semibold hover:bg-surface-container hover:text-primary shadow-xs cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                     <span class="material-symbols-outlined text-[15px]">refresh</span>
                     <span>Reset</span>
                 </button>
@@ -121,7 +121,7 @@
 
                     <button type="button"
                             id="btnCloseModalPaslon"
-                            class="w-9 h-9 rounded-full bg-gray-100/80 hover:bg-[#7B0E1E]/10 hover:text-[#7B0E1E] text-gray-500 flex items-center justify-center transition-all duration-200 hover:rotate-90 active:scale-95 cursor-pointer shrink-0"
+                            class="w-9 h-9 rounded-full bg-gray-100/80 hover:bg-[#7B0E1E]/10 hover:text-[#7B0E1E] text-gray-500 flex items-center justify-center cursor-pointer shrink-0 transition-all duration-150 ease-out hover:rotate-90 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none"
                             aria-label="Tutup modal">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -171,7 +171,7 @@
                 <button type="button"
                         id="btnCloseInfoPanel"
                         aria-label="Tutup panel detail peta"
-                        class="inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors shrink-0">
+                        class="inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface shrink-0 cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
                 </button>
             </div>
@@ -221,14 +221,14 @@
                 <button type="button"
                         id="btnShowAllVillages"
                         title="Tampilkan Seluruh Desa se-Kabupaten Bogor di Peta"
-                        class="w-full inline-flex items-center justify-center gap-1.5 min-h-9 h-auto py-1.5 rounded-lg bg-[#7B0E1E] text-white text-[11px] font-bold shadow-sm hover:bg-[#600B18] transition-all active:scale-[0.98] cursor-pointer">
+                        class="w-full inline-flex items-center justify-center gap-1.5 min-h-9 h-auto py-1.5 rounded-lg bg-[#7B0E1E] text-white text-[11px] font-bold shadow-sm hover:bg-[#600B18] cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                     <span class="material-symbols-outlined text-[15px]">holiday_village</span>
                     <span>Tampilkan Semua Desa (438 Desa)</span>
                 </button>
                 <button type="button"
                         id="btnFocusCibinong"
                         title="Fokus ke Pusat Pemerintahan Tegar Beriman di Cibinong"
-                        class="w-full inline-flex items-center justify-center gap-1.5 min-h-9 h-auto py-1.5 rounded-lg bg-primary-container text-on-primary text-[11px] font-bold shadow-sm hover:bg-primary transition-all active:scale-[0.98] cursor-pointer">
+                        class="w-full inline-flex items-center justify-center gap-1.5 min-h-9 h-auto py-1.5 rounded-lg bg-primary-container text-on-primary text-[11px] font-bold shadow-sm hover:bg-primary cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                     <span class="material-symbols-outlined text-[14px] text-secondary-fixed">account_balance</span>
                     <span>Pusat Tegar Beriman</span>
                 </button>
@@ -239,7 +239,7 @@
         <button type="button"
                 id="btnOpenInfoPanel"
                 aria-label="Buka panel info peta"
-                class="hidden absolute right-3 bottom-3 md:top-3 md:right-3 md:bottom-auto z-[500] items-center gap-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur border border-outline-variant px-3.5 py-2 text-[12px] font-bold text-primary shadow-md hover:bg-surface-container transition-all active:scale-95 cursor-pointer mm-reopen-enter"
+                class="hidden absolute right-3 bottom-3 md:top-3 md:right-3 md:bottom-auto z-[500] items-center gap-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur border border-outline-variant px-3.5 py-2 text-[12px] font-bold text-primary shadow-md hover:bg-surface-container cursor-pointer mm-reopen-enter transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none"
                 style="display: none;">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
             <span>Info Peta</span>

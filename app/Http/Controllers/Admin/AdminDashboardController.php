@@ -121,7 +121,6 @@ class AdminDashboardController extends Controller
                                     'suara' => $cVotes,
                                     'suara_formatted' => number_format($cVotes, 0, ',', '.'),
                                     'persentase' => $pct,
-                                    'partai' => $c->party_endorsements ?: 'Jalur Independen / Warga Guyub',
                                     'visi' => $c->vision ?: '-',
                                     'misi' => $c->mission ?: '-',
                                 ];

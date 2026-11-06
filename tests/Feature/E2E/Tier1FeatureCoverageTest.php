@@ -451,9 +451,10 @@ class Tier1FeatureCoverageTest extends TestCase
 
         $content = $response->getContent();
         $this->assertTrue(
-            str_contains($content, 'leaflet') || str_contains($content, 'L.map') || str_contains($content, 'minimap.js'),
-            'F8 Requirement: Leaflet mapping engine or minimap component must be referenced.'
+            str_contains($content, 'bogor-minimap') || str_contains($content, 'minimapViewport'),
+            'F8 Requirement: Leaflet mapping engine mounts lazily into the minimap viewport.'
         );
+        $this->assertStringNotContainsString('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', $content);
     }
 
     public function test_f8_04_minimap_kecamatan_markers_dataset_passed(): void

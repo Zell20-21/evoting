@@ -24,7 +24,6 @@ class CandidatePhotoServingTest extends TestCase
             'vice_bupati_name' => 'Calon Wakil Kades Uji',
             'vision' => 'Visi Uji',
             'mission' => 'Misi Uji',
-            'party_endorsements' => 'Independen',
             'votes_count' => 0,
             'vote_percentage' => 0,
             'photo_path' => $path,

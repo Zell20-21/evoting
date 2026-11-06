@@ -50,7 +50,9 @@ class MinimapTest extends TestCase
     }
 
     /**
-     * Test Leaflet CSS and JavaScript assets are present in the rendered HTML.
+     * Test the map viewport and GeoJSON wiring are present in the rendered
+     * HTML. Leaflet itself lazy-loads from minimap.js (SRI-pinned) once the
+     * section nears the viewport, so no unpkg tag belongs in the HTML.
      */
     public function test_leaflet_assets_are_linked(): void
     {
@@ -60,14 +62,17 @@ class MinimapTest extends TestCase
         $content = $response->getContent();
 
         $this->assertTrue(
-            str_contains($content, 'leaflet.css') || str_contains($content, 'leaflet@1.9.4'),
-            'Leaflet stylesheet must be loaded for minimap styling.'
+            str_contains($content, 'bogor-minimap') || str_contains($content, 'minimapViewport'),
+            'Minimap viewport container must be present for deferred Leaflet loading.'
         );
 
         $this->assertTrue(
-            str_contains($content, 'leaflet.js') || str_contains($content, 'L.map') || str_contains($content, 'minimap.js'),
-            'Leaflet JavaScript engine or minimap script must be referenced.'
+            str_contains($content, 'data-geojson-url') || str_contains($content, 'bogor-kecamatan.geojson'),
+            'Minimap GeoJSON data source must stay wired for the deferred map.'
         );
+
+        $this->assertStringNotContainsString('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', $content);
+        $this->assertStringNotContainsString('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', $content);
     }
 
     /**

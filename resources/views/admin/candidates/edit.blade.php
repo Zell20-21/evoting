@@ -73,10 +73,6 @@
                     </div>
                 </x-admin.field>
 
-                <x-admin.field name="party_endorsements" label="Partai Politik Pengusung / Koalisi">
-                    <x-admin.input id="party_endorsements" name="party_endorsements" value="{{ old('party_endorsements', $candidate->party_endorsements) }}" />
-                </x-admin.field>
-
                 <x-admin.field name="vision" label="Visi Pasangan Calon" required>
                     <x-admin.textarea id="vision" name="vision" rows="3" required>{{ old('vision', $candidate->vision) }}</x-admin.textarea>
                 </x-admin.field>

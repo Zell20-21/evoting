@@ -30,40 +30,30 @@
             {{-- 1. Kecamatan Dropdown Filter --}}
             <div class="relative">
                 <label for="kecamatanFilter" class="sr-only">Filter Berdasarkan Kecamatan</label>
-                <div class="relative">
-                    <select id="kecamatanFilter" 
-                            class="w-full h-11 pl-3 pr-8 bg-surface-container text-on-surface rounded font-body-md text-body-md border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none transition-colors cursor-pointer"
-                            aria-label="Filter berdasarkan kecamatan">
-                        <option value="all">Semua Kecamatan ({{ count($kecamatanList) ?: 40 }})</option>
-                        @foreach($kecamatanList as $item)
-                            <option value="{{ $item['nama'] }}">Kecamatan {{ $item['nama'] }}</option>
-                        @endforeach
-                    </select>
-                    <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-outline text-body-lg">
-                        expand_more
-                    </span>
-                </div>
+                <x-dropdown-select id="kecamatanFilter"
+                                   placeholder="Semua Kecamatan ({{ count($kecamatanList) ?: 40 }})"
+                                   label="Filter berdasarkan kecamatan">
+                    <option value="all">Semua Kecamatan ({{ count($kecamatanList) ?: 40 }})</option>
+                    @foreach($kecamatanList as $item)
+                        <option value="{{ $item['nama'] }}">Kecamatan {{ $item['nama'] }}</option>
+                    @endforeach
+                </x-dropdown-select>
             </div>
 
             {{-- 2. Dapil Dropdown Filter (Semua Dapil, Dapil 1 to Dapil 6) --}}
             <div class="relative">
                 <label for="dapilFilter" class="sr-only">Filter Berdasarkan Dapil</label>
-                <div class="relative">
-                    <select id="dapilFilter" 
-                            class="w-full h-11 pl-3 pr-8 bg-surface-container text-on-surface rounded font-body-md text-body-md border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none transition-colors cursor-pointer"
-                            aria-label="Filter berdasarkan daerah pemilihan">
-                        <option value="all">Semua Dapil</option>
-                        <option value="Dapil 1">Dapil 1 (Cibinong Raya)</option>
-                        <option value="Dapil 2">Dapil 2 (Bogor Timur)</option>
-                        <option value="Dapil 3">Dapil 3 (Bogor Selatan / Ciawi)</option>
-                        <option value="Dapil 4">Dapil 4 (Bogor Barat)</option>
-                        <option value="Dapil 5">Dapil 5 (Bogor Barat Jauh)</option>
-                        <option value="Dapil 6">Dapil 6 (Bogor Utara / Parung)</option>
-                    </select>
-                    <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-outline text-body-lg">
-                        expand_more
-                    </span>
-                </div>
+                <x-dropdown-select id="dapilFilter"
+                                   placeholder="Semua Dapil"
+                                   label="Filter berdasarkan daerah pemilihan">
+                    <option value="all">Semua Dapil</option>
+                    <option value="Dapil 1">Dapil 1 (Cibinong Raya)</option>
+                    <option value="Dapil 2">Dapil 2 (Bogor Timur)</option>
+                    <option value="Dapil 3">Dapil 3 (Bogor Selatan / Ciawi)</option>
+                    <option value="Dapil 4">Dapil 4 (Bogor Barat)</option>
+                    <option value="Dapil 5">Dapil 5 (Bogor Barat Jauh)</option>
+                    <option value="Dapil 6">Dapil 6 (Bogor Utara / Parung)</option>
+                </x-dropdown-select>
             </div>
 
             {{-- 3. Live Search Input --}}
@@ -80,7 +70,7 @@
                        autocomplete="off" />
                 <button type="button" 
                         id="btnClearSearch" 
-                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface focus:outline-none" 
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container motion-reduce:transition-none motion-reduce:transform-none" 
                         aria-label="Bersihkan pencarian">
                     <span class="material-symbols-outlined text-[18px]">close</span>
                 </button>
@@ -119,7 +109,7 @@
 
         <button type="button" 
                 id="btnResetTableFilter" 
-                class="hidden text-primary hover:text-primary-container font-label-sm font-semibold flex items-center gap-1 transition-colors focus:outline-none">
+                class="hidden text-primary hover:text-primary-container font-label-sm font-semibold flex items-center gap-1 cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-1 rounded motion-reduce:transition-none motion-reduce:transform-none">
             <span class="material-symbols-outlined text-[16px]">restart_alt</span>
             <span>Reset Semua Filter</span>
         </button>
@@ -217,7 +207,7 @@
                             $status = $kecamatan['status'] ?? 'Belum Dimulai';
                         @endphp
                         
-                        <tr class="kecamatan-row data-row cursor-pointer transition-colors {{ $loop->even ? 'bg-surface-container-low' : 'bg-surface-container-lowest' }} hover:bg-primary-fixed/20 focus:outline-none focus:ring-2 focus:ring-primary-container"
+                        <tr class="kecamatan-row data-row cursor-pointer transition-all duration-150 ease-out {{ $loop->even ? 'bg-surface-container-low' : 'bg-surface-container-lowest' }} hover:bg-primary-fixed/20 focus:outline-none focus:ring-2 focus:ring-primary-container motion-reduce:transition-none"
                             id="row-{{ \Illuminate\Support\Str::slug($kecamatan['nama']) }}"
                             data-index="{{ $index + 1 }}"
                             data-nama="{{ $kecamatan['nama'] }}"
@@ -321,7 +311,7 @@
                                 </p>
                                 <button type="button" 
                                         onclick="window.resetTableFilters()" 
-                                        class="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary-container text-on-primary font-label-sm text-label-sm hover:bg-primary transition-colors shadow-sm cursor-pointer">
+                                        class="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary-container text-on-primary font-label-sm text-label-sm hover:bg-primary shadow-sm cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                                     <span class="material-symbols-outlined text-[16px]">refresh</span>
                                     <span>Reset Filter</span>
                                 </button>
@@ -343,7 +333,7 @@
             <nav aria-label="Navigasi halaman tabel" class="flex items-center gap-1">
                 <button type="button"
                         id="tablePrevPage"
-                        class="inline-flex items-center justify-center h-8 px-3 rounded border border-outline-variant bg-surface-container-lowest text-[12px] font-semibold text-on-surface-variant hover:bg-surface-container disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        class="inline-flex items-center justify-center h-8 px-3 rounded border border-outline-variant bg-surface-container-lowest text-[12px] font-semibold text-on-surface-variant hover:bg-surface-container disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none"
                         disabled>
                     Sebelumnya
                 </button>
@@ -353,14 +343,14 @@
                                 data-page="{{ $page }}"
                                 aria-label="Halaman {{ $page }}"
                                 @if ($page === 1) aria-current="page" @endif
-                                class="inline-flex items-center justify-center h-8 min-w-8 px-2 rounded text-[12px] font-semibold transition-colors {{ $page === 1 ? 'bg-primary-container text-on-primary' : 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container' }}">
+                                class="inline-flex items-center justify-center h-8 min-w-8 px-2 rounded text-[12px] font-semibold cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none {{ $page === 1 ? 'bg-primary-container text-on-primary' : 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container' }}">
                             {{ $page }}
                         </button>
                     @endfor
                 </div>
                 <button type="button"
                         id="tableNextPage"
-                        class="inline-flex items-center justify-center h-8 px-3 rounded border border-outline-variant bg-surface-container-lowest text-[12px] font-semibold text-on-surface-variant hover:bg-surface-container disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                        class="inline-flex items-center justify-center h-8 px-3 rounded border border-outline-variant bg-surface-container-lowest text-[12px] font-semibold text-on-surface-variant hover:bg-surface-container disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                     Berikutnya
                 </button>
             </nav>

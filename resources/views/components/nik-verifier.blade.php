@@ -41,7 +41,7 @@
                                class="w-full h-12 px-3 rounded bg-surface-container-lowest text-on-surface placeholder:text-outline border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container font-body-md text-body-md" />
                         <button type="submit"
                                 id="nikSubmitBtn"
-                                class="h-12 px-6 bg-primary-container text-on-primary rounded font-semibold text-[14px] hover:bg-primary transition-colors flex items-center justify-center cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-wait">
+                                class="h-12 px-6 bg-primary-container text-on-primary rounded font-semibold text-[14px] hover:bg-primary shadow-sm flex items-center justify-center cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-wait transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                             <span id="nikSubmitLabel">Lacak Status</span>
                             <span id="nikSubmitSpinner" class="hidden items-center gap-2">
                                 <span class="w-4 h-4 rounded-full border-2 border-on-primary/40 border-t-on-primary animate-spin motion-reduce:animate-none" aria-hidden="true"></span>
@@ -92,7 +92,7 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <a id="btnDirectBilik" href="{{ route('voting-booth.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-brand-900 text-white font-bold text-[13px] hover:bg-brand-950 transition-colors shadow-sm">
+                                <a id="btnDirectBilik" href="{{ route('voting-booth.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-brand-900 text-white font-bold text-[13px] hover:bg-brand-950 shadow-sm cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
                                     <span>Masuk Bilik Suara</span> →
                                 </a>
                                 <a href="#cara-memilih" class="hidden sm:inline-flex items-center gap-1 text-[13px] font-semibold text-primary whitespace-nowrap hover:underline">
@@ -141,7 +141,7 @@
                             <div class="flex flex-wrap items-center gap-2 shrink-0">
                                 <button type="button"
                                         onclick="if(window.openCitizenReportModal){ window.openCitizenReportModal(document.getElementById('inputNik')?.value || ''); }"
-                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 text-red-800 text-[12px] font-bold border border-red-200 hover:bg-red-100 transition-colors cursor-pointer">
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 text-red-800 text-[12px] font-bold border border-red-200 hover:bg-red-100 cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                                     <svg class="size-3.5 text-red-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M4.5 13.5a2.5 2.5 0 0 1 0-4.5" />
                                         <path d="M4.5 9h2.2l8-4.2a.8.8 0 0 1 1.2.7v12a.8.8 0 0 1-1.2.7l-8-4.2H4.5" />
@@ -176,7 +176,7 @@
                                     </p>
                                 </div>
                             </div>
-                            <a id="btnMasukBilikDigital" href="{{ route('voting-booth.index') }}" class="inline-flex items-center justify-center h-9 px-4 rounded bg-primary-container text-on-primary text-[13px] font-semibold whitespace-nowrap shrink-0 hover:bg-primary transition-colors cursor-pointer">
+                            <a id="btnMasukBilikDigital" href="{{ route('voting-booth.index') }}" class="inline-flex items-center justify-center h-9 px-4 rounded bg-primary-container text-on-primary text-[13px] font-semibold whitespace-nowrap shrink-0 hover:bg-primary shadow-sm cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none">
                                 Masuk Bilik Digital
                             </a>
                         </div>
@@ -187,16 +187,16 @@
                 <div id="demoControls" class="hidden mt-4 pt-4 border-t border-outline-variant/50">
                     <p class="text-[12px] text-on-surface-variant">Mode demo. Pilih contoh status:</p>
                     <div id="statusTabs" class="flex flex-wrap gap-2 mt-2">
-                        <button id="tabStatus-belum" data-state="belum" type="button" class="status-tab-btn px-3 py-1.5 rounded border border-outline-variant text-[12px] font-semibold bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors" onclick="window.tampilkanStatus('belum')">
+                        <button id="tabStatus-belum" data-state="belum" type="button" class="status-tab-btn px-3 py-1.5 rounded border border-outline-variant text-[12px] font-semibold bg-surface-container-lowest text-on-surface hover:bg-surface-container cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none" onclick="window.tampilkanStatus('belum')">
                             1. Terdaftar - Belum Memilih
                         </button>
-                        <button id="tabStatus-sudah" data-state="sudah" type="button" class="status-tab-btn px-3 py-1.5 rounded border border-outline-variant text-[12px] font-semibold bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors" onclick="window.tampilkanStatus('sudah')">
+                        <button id="tabStatus-sudah" data-state="sudah" type="button" class="status-tab-btn px-3 py-1.5 rounded border border-outline-variant text-[12px] font-semibold bg-surface-container-lowest text-on-surface hover:bg-surface-container cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none" onclick="window.tampilkanStatus('sudah')">
                             2. Sudah Memilih
                         </button>
-                        <button id="tabStatus-tidak" data-state="tidak" type="button" class="status-tab-btn px-3 py-1.5 rounded border border-outline-variant text-[12px] font-semibold bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors" onclick="window.tampilkanStatus('tidak')">
+                        <button id="tabStatus-tidak" data-state="tidak" type="button" class="status-tab-btn px-3 py-1.5 rounded border border-outline-variant text-[12px] font-semibold bg-surface-container-lowest text-on-surface hover:bg-surface-container cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none" onclick="window.tampilkanStatus('tidak')">
                             3. NIK Tidak Ditemukan
                         </button>
-                        <button id="tabStatus-proses" data-state="proses" type="button" class="status-tab-btn px-3 py-1.5 rounded border border-outline-variant text-[12px] font-semibold bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors" onclick="window.tampilkanStatus('proses')">
+                        <button id="tabStatus-proses" data-state="proses" type="button" class="status-tab-btn px-3 py-1.5 rounded border border-outline-variant text-[12px] font-semibold bg-surface-container-lowest text-on-surface hover:bg-surface-container cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none" onclick="window.tampilkanStatus('proses')">
                             4. Sedang Berlangsung
                         </button>
                     </div>

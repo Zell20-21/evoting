@@ -277,7 +277,10 @@ class LandingPageStressTest extends TestCase
     }
 
     /**
-     * Test 8: Leaflet and External Asset Integrity
+     * Test 8: External asset integrity. Leaflet now lazy-loads from
+     * minimap.js (SRI pinned in LEAFLET_INTEGRITY) only when the map
+     * section nears the viewport — the landing HTML must not carry the
+     * synchronous unpkg tags that bloated first paint.
      */
     public function test_external_asset_links_and_integrity_hashes(): void
     {
@@ -287,21 +290,19 @@ class LandingPageStressTest extends TestCase
 
         $content = (string) $response->getContent();
 
-        // Verify Leaflet CSS link and SRI hash
-        $expectedCssIntegrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
-        $this->assertStringContainsString('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', $content);
-        $this->assertStringContainsString($expectedCssIntegrity, $content);
+        // No synchronous unpkg Leaflet tags in the rendered HTML
+        $this->assertStringNotContainsString('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', $content);
+        $this->assertStringNotContainsString('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', $content);
 
-        // Verify Leaflet JS link and SRI hash
-        $expectedJsIntegrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
-        $this->assertStringContainsString('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', $content);
-        $this->assertStringContainsString($expectedJsIntegrity, $content);
+        // The Material Symbols request ships a curated icon subset instead
+        // of the full ~3.9 MB variable font.
+        $this->assertStringContainsString('family=Material+Symbols+Outlined', $content);
+        $this->assertStringContainsString('icon_names=', $content);
 
         // Verify Google Fonts preconnect and stylesheets
         $this->assertStringContainsString('https://fonts.googleapis.com', $content);
         $this->assertStringContainsString('https://fonts.gstatic.com', $content);
         $this->assertStringContainsString('family=Plus+Jakarta+Sans', $content);
-        $this->assertStringContainsString('family=Material+Symbols+Outlined', $content);
     }
 
     /**

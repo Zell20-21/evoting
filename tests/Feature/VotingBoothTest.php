@@ -8,6 +8,7 @@ use App\Models\ElectionSetting;
 use App\Models\PollingStation;
 use App\Models\Village;
 use App\Models\Voter;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -27,6 +28,7 @@ class VotingBoothTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
+        $this->withoutMiddleware(PreventRequestForgery::class);
 
         ElectionSetting::firstOrCreate(
             ['id' => 1],
@@ -66,7 +68,6 @@ class VotingBoothTest extends TestCase
             'vice_bupati_name' => 'Ade Ruhandi, S.E. (Jaro Ade)',
             'vision' => 'Bogor Maju dan Berkeadaban',
             'mission' => 'Meningkatkan kualitas SDM dan ekonomi',
-            'party_endorsements' => 'Gerindra, Golkar, PPP, PAN',
             'votes_count' => 100,
             'vote_percentage' => 50.0,
             'is_active' => true,
@@ -78,7 +79,6 @@ class VotingBoothTest extends TestCase
             'vice_bupati_name' => 'Musyafaur Rahman (Kang Mus)',
             'vision' => 'Bogor Bangkit Berintegritas',
             'mission' => 'Birokrasi melayani dan peningkatan kesejahteraan',
-            'party_endorsements' => 'PDI Perjuangan',
             'votes_count' => 100,
             'vote_percentage' => 50.0,
             'is_active' => true,
@@ -644,7 +644,6 @@ class VotingBoothTest extends TestCase
             'vice_bupati_name' => 'Drs. Mulyadi Saputra',
             'vision' => 'Visi Situsari',
             'mission' => 'Misi Situsari',
-            'party_endorsements' => 'Koalisi Warga Guyub',
             'votes_count' => 0,
             'is_active' => true,
         ]);
@@ -656,7 +655,6 @@ class VotingBoothTest extends TestCase
             'vice_bupati_name' => 'Rahmat Hidayat, M.Si.',
             'vision' => 'Visi Situsari 2',
             'mission' => 'Misi Situsari 2',
-            'party_endorsements' => 'Aspirasi Desa Berdaulat',
             'votes_count' => 0,
             'is_active' => true,
         ]);
@@ -669,7 +667,6 @@ class VotingBoothTest extends TestCase
             'vice_bupati_name' => 'Calon Wakil Desa Dayeuh',
             'vision' => 'Visi Dayeuh',
             'mission' => 'Misi Dayeuh',
-            'party_endorsements' => 'Partai Dayeuh Bersatu',
             'votes_count' => 0,
             'is_active' => true,
         ]);

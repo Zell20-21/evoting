@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Candidate;
 use App\Models\District;
 use App\Models\ElectionSetting;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
@@ -25,6 +26,7 @@ class LandingPageController extends Controller
                     $query->with(['villages' => fn ($vq) => $vq->orderBy('name')]);
                 }
 
+                /** @var Collection<int, District> $districts */
                 $districts = $query->get();
                 if ($districts->isNotEmpty()) {
                     $kecamatanList = $districts->map(function (District $d) {
@@ -131,6 +133,7 @@ class LandingPageController extends Controller
             }
         }
 
+        /** @var Collection<int, Candidate> $candidates */
         $candidates = collect();
         if (Schema::hasTable('candidates')) {
             try {
@@ -152,7 +155,6 @@ class LandingPageController extends Controller
                 'photo_url' => $candidate->photo_url,
                 'vision' => $candidate->vision,
                 'mission' => $candidate->mission,
-                'party_endorsements' => $candidate->party_endorsements,
             ];
         })->values()->all();
 

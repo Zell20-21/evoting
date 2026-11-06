@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Candidate;
+use App\Models\CitizenReport;
 use App\Models\District;
 use App\Models\ElectionSetting;
 use App\Models\Village;
@@ -89,7 +90,6 @@ class VotingBoothController extends Controller
                 'wakades_name' => $c->wakades_name,
                 'pair_title' => $c->pair_title,
                 'photo_url' => $c->photo_url,
-                'party_endorsements' => $c->party_endorsements ?: 'Jalur Independen / Non-Partai',
                 'vision' => $c->vision,
                 'mission' => $c->mission,
                 'village_id' => $c->village_id,
@@ -125,6 +125,19 @@ class VotingBoothController extends Controller
         // 1. Region check MUST run before phase gate: if voter is not registered in DPT,
         //    non-Kabupaten Bogor NIKs are rejected by region, regardless of election phase.
         if (! $voter) {
+            $pendingReport = CitizenReport::query()
+                ->where('nik', $validated['nik'])
+                ->where('status', 'pending')
+                ->exists();
+
+            if ($pendingReport) {
+                return response()->json([
+                    'success' => false,
+                    'state' => 'menunggu_verifikasi',
+                    'message' => 'Pelaporan pindah domisili NIK ini sedang menunggu verifikasi petugas (estimasi 1-3 hari kerja). Anda belum terdaftar sebagai pemilih sampai laporan disetujui.',
+                ], 422);
+            }
+
             $bogorCheck = NikBogorValidator::validate($validated['nik']);
             if (! $bogorCheck['is_kabupaten_bogor']) {
                 return response()->json([
@@ -234,7 +247,6 @@ class VotingBoothController extends Controller
                 'wakades_name' => $c->wakades_name,
                 'pair_title' => $c->pair_title,
                 'photo_url' => $c->photo_url,
-                'party_endorsements' => $c->party_endorsements ?: 'Jalur Independen / Non-Partai',
                 'vision' => $c->vision,
                 'mission' => $c->mission,
                 'village_id' => $c->village_id,
@@ -344,9 +356,10 @@ class VotingBoothController extends Controller
                 ], 422);
             }
 
-            // Village scope guard: village-scoped pairs only accept voters of
-            // the same village.
-            if ($candidate->village_id && $voter->village_id && $candidate->village_id !== $voter->village_id) {
+            // Village scope guard: village-scoped pairs only accept voters
+            // registered in the SAME village. A voter without a registered
+            // village must not slip past the scope check.
+            if ($candidate->village_id && $candidate->village_id !== $voter->village_id) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Pasangan calon tidak sesuai dengan desa tempat Anda terdaftar.',

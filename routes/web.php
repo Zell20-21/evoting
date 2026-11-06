@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\CandidateController;
+use App\Http\Controllers\Admin\CitizenReportController as AdminCitizenReportController;
 use App\Http\Controllers\Admin\ElectionPhaseController;
 use App\Http\Controllers\Admin\RegionalDataController;
 use App\Http\Controllers\Admin\VoterTabulationController;
@@ -91,4 +92,10 @@ Route::prefix('admin')->name('admin.')->middleware(['superadmin', 'throttle:120,
 
     // Module 4: Voter (DPT) Governance
     Route::get('/voters', [VoterTabulationController::class, 'indexVoters'])->name('voters.index');
+
+    // Module 5: Citizen Relocation Reports ("Tambah Pengguna") — manual verification workflow
+    Route::get('/citizen-reports', [AdminCitizenReportController::class, 'index'])->name('citizen-reports.index');
+    Route::post('/citizen-reports/{report}/approve', [AdminCitizenReportController::class, 'approve'])->name('citizen-reports.approve');
+    Route::post('/citizen-reports/{report}/reject', [AdminCitizenReportController::class, 'reject'])->name('citizen-reports.reject');
+    Route::post('/citizen-reports/{report}/revoke', [AdminCitizenReportController::class, 'revoke'])->name('citizen-reports.revoke');
 });

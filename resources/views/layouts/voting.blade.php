@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#7B0E1E">
 
     <!-- Favicon & Brand Icons -->
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-diskominfo.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-diskominfo-small.png') }}">
 
     <!-- Typography: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +29,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
             <!-- Brand & Official Badging -->
             <div class="flex items-center gap-3.5">
-                <img src="{{ asset('images/logo-diskominfo.png') }}"
+                <img src="{{ asset('images/logo-diskominfo-small.png') }}"
                      alt="Logo Resmi Kabupaten Bogor"
                      width="42"
                      height="42"
@@ -47,7 +47,7 @@
             <!-- Link Back to Portal -->
             <div class="flex items-center gap-3">
                 <a href="{{ route('landing') }}"
-                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-white/20 text-xs font-semibold text-white/90 hover:text-white hover:bg-white/10 transition-colors">
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-white/20 text-xs font-semibold text-white/90 hover:text-white hover:bg-white/10 shadow-xs cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900 motion-reduce:transition-none motion-reduce:transform-none">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
