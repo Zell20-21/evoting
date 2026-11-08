@@ -37,7 +37,7 @@
 <section id="partisipasi" class="w-full bg-surface-container-lowest py-space-xl" aria-labelledby="partisipasi-heading">
     <div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin">
         <!-- Section Super-Title & Header -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl" data-reveal>
             <div class="flex flex-col items-start gap-space-xs">
                 <span class="px-2.5 py-1 rounded bg-primary-fixed text-primary font-label-badge text-label-badge uppercase tracking-wider font-bold">
                     MONITORING PARTISIPASI
@@ -58,12 +58,12 @@
         </div>
 
         <!-- 4 KPI Summary Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-gutter" data-reveal-group>
             <!-- Kartu 1: Total Pemilih Terdaftar (DPT) -->
-            <div class="bg-surface p-6 rounded-xl shadow-sm flex flex-col justify-between border border-outline-variant/30 hover:border-primary-fixed transition-colors">
+            <div class="bg-surface p-5 sm:p-6 rounded-xl shadow-sm flex flex-col justify-between border border-outline-variant/30 hover:border-primary-fixed transition-colors" data-reveal>
                 <div class="flex flex-col gap-space-xs">
                     <span class="font-label-md text-label-md text-on-surface-variant">Total Pemilih Terdaftar (DPT)</span>
-                    <div class="font-title-stat text-title-stat text-on-surface font-extrabold tracking-tight">
+                    <div class="font-title-stat text-[30px] leading-[36px] sm:text-title-stat text-on-surface font-extrabold tracking-tight">
                         {{ $totalDptFormatted }}
                     </div>
                     <p class="font-body-sm text-body-sm text-outline">
@@ -77,7 +77,7 @@
             </div>
 
             <!-- Kartu 2: Sudah Memilih / Total Suara Masuk -->
-            <div class="bg-surface p-6 rounded-xl shadow-sm flex flex-col justify-between border border-outline-variant/30 hover:border-primary-fixed transition-colors">
+            <div class="bg-surface p-5 sm:p-6 rounded-xl shadow-sm flex flex-col justify-between border border-outline-variant/30 hover:border-primary-fixed transition-colors" data-reveal>
                 <div class="flex flex-col gap-space-xs">
                     <div class="flex items-center justify-between">
                         <span class="font-label-md text-label-md text-on-surface-variant">Sudah Memilih</span>
@@ -85,7 +85,7 @@
                             Suara Masuk
                         </span>
                     </div>
-                    <div class="font-title-stat text-title-stat text-primary-container font-extrabold tracking-tight">
+                    <div class="font-title-stat text-[30px] leading-[36px] sm:text-title-stat text-primary-container font-extrabold tracking-tight">
                         {{ $suaraMasukFormatted }}
                     </div>
                     <p class="font-body-sm text-body-sm text-outline">
@@ -99,7 +99,7 @@
                          aria-valuemin="0" 
                          aria-valuemax="100" 
                          aria-label="Kemajuan Suara Masuk">
-                        <div class="h-full rounded-full bg-gradient-to-r from-primary-container to-primary transition-all duration-500" 
+                        <div class="h-full rounded-full bg-gradient-to-r from-primary-container to-primary transition-all duration-500 reveal-bar"
                              style="width: {{ $partisipasiWidth }}%;"></div>
                     </div>
                     <div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mt-2">
@@ -110,7 +110,7 @@
             </div>
 
             <!-- Kartu 3: Tingkat Partisipasi -->
-            <div class="bg-surface p-6 rounded-xl shadow-sm flex flex-col justify-between border border-outline-variant/30 hover:border-secondary-fixed transition-colors">
+            <div class="bg-surface p-5 sm:p-6 rounded-xl shadow-sm flex flex-col justify-between border border-outline-variant/30 hover:border-secondary-fixed transition-colors" data-reveal>
                 <div class="flex flex-col gap-space-xs">
                     <div class="flex items-center justify-between">
                         <span class="font-label-md text-label-md text-on-surface-variant">Tingkat Partisipasi</span>
@@ -118,7 +118,7 @@
                             Kuorum 75%
                         </span>
                     </div>
-                    <div class="font-title-stat text-title-stat text-secondary font-extrabold tracking-tight">
+                    <div class="font-title-stat text-[30px] leading-[36px] sm:text-title-stat text-secondary font-extrabold tracking-tight">
                         {{ $partisipasiFormatted }}%
                     </div>
                     <p class="font-body-sm text-body-sm text-outline">
@@ -132,7 +132,7 @@
                          aria-valuemin="0" 
                          aria-valuemax="100" 
                          aria-label="Persentase Partisipasi Pemilih">
-                        <div class="h-full rounded-full bg-gradient-to-r from-secondary to-secondary-container transition-all duration-500" 
+                        <div class="h-full rounded-full bg-gradient-to-r from-secondary to-secondary-container transition-all duration-500 reveal-bar"
                              style="width: {{ $partisipasiWidth }}%;"></div>
                     </div>
                     <div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mt-2">
@@ -145,7 +145,7 @@
             </div>
 
             <!-- Kartu 4: Cakupan Wilayah & Rekapitulasi TPS -->
-            <div class="bg-surface p-6 rounded-xl shadow-sm flex flex-col justify-between border border-outline-variant/30 hover:border-outline transition-colors">
+            <div class="bg-surface p-5 sm:p-6 rounded-xl shadow-sm flex flex-col justify-between border border-outline-variant/30 hover:border-outline transition-colors" data-reveal>
                 <div class="flex flex-col gap-space-xs">
                     <div class="flex items-center justify-between">
                         <span class="font-label-md text-label-md text-on-surface-variant">Cakupan Wilayah</span>
@@ -153,7 +153,7 @@
                             Data contoh
                         </span>
                     </div>
-                    <div class="font-title-stat text-title-stat text-on-surface font-extrabold tracking-tight">
+                    <div class="font-title-stat text-[30px] leading-[36px] sm:text-title-stat text-on-surface font-extrabold tracking-tight">
                         <span class="sr-only">40 Kecamatan</span>
                         <span aria-hidden="true">40 <span class="font-title-md text-title-md font-semibold text-outline">Kecamatan</span></span>
                     </div>
@@ -168,7 +168,7 @@
                          aria-valuemin="0" 
                          aria-valuemax="100" 
                          aria-label="Kemajuan Perhitungan TPS">
-                        <div class="h-full rounded-full bg-gradient-to-r from-primary-container to-secondary transition-all duration-500" 
+                        <div class="h-full rounded-full bg-gradient-to-r from-primary-container to-secondary transition-all duration-500 reveal-bar"
                              style="width: {{ $tpsWidth }}%;"></div>
                     </div>
                     <div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mt-2">

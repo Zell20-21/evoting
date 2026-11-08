@@ -115,14 +115,14 @@
         </button>
     </div>
 
-    <p class="sm:hidden text-[11px] text-on-surface-variant px-1">
+    <p class="sm:hidden text-[11px] text-on-surface-variant px-1" data-table-hint>
         Geser tabel ke samping untuk melihat kolom lainnya.
     </p>
 
     {{-- Striped Responsive Data Table Container --}}
-    <div class="w-full overflow-hidden rounded-xl shadow-sm bg-surface-container-lowest border border-outline-variant">
-        <div class="overflow-x-auto">
-            <table id="tabelRekapitulasi" class="w-full text-left border-collapse" aria-label="Tabel Rekapitulasi Suara per Kecamatan">
+    <div class="w-full overflow-hidden rounded-xl shadow-sm bg-surface-container-lowest border border-outline-variant" data-table-shell>
+        <div class="overflow-x-auto max-w-full" data-table-scroll>
+            <table id="tabelRekapitulasi" class="w-full min-w-[760px] text-left border-collapse" aria-label="Tabel Rekapitulasi Suara per Kecamatan">
                 <thead>
                     <tr class="bg-primary-container text-on-primary font-label-md text-label-md select-none">
                         <th scope="col" class="py-4 px-4 text-center cursor-pointer hover:bg-primary transition-colors" data-sort="no" title="Klik untuk mengurutkan nomor">
@@ -230,37 +230,37 @@
                             </td>
 
                             {{-- 2. Nama Kecamatan --}}
-                            <td class="py-3 px-5 font-bold text-on-surface kec-name kecamatan-name">
+                            <td class="py-3 px-5 font-bold text-on-surface kec-name kecamatan-name whitespace-nowrap">
                                 {{ $kecamatan['nama'] }}
                             </td>
 
                             {{-- 3. Dapil --}}
-                            <td class="py-3 px-4 text-on-surface-variant font-medium kec-dapil">
+                            <td class="py-3 px-4 text-on-surface-variant font-medium kec-dapil whitespace-nowrap">
                                 <span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
                                     {{ $kecamatan['dapil'] ?? '-' }}
                                 </span>
                             </td>
 
                             {{-- 4. Pemilih Terdaftar (DPT) --}}
-                            <td class="py-3 px-4 text-right text-on-surface font-semibold kec-dpt">
+                            <td class="py-3 px-4 text-right text-on-surface font-semibold kec-dpt tabular-nums whitespace-nowrap">
                                 {{ number_format($dpt, 0, ',', '.') }}
                             </td>
 
                             {{-- 5. Total TPS --}}
-                            <td class="py-3 px-4 text-right text-on-surface-variant kec-tps">
+                            <td class="py-3 px-4 text-right text-on-surface-variant kec-tps tabular-nums whitespace-nowrap">
                                 {{ number_format($tps, 0, ',', '.') }}
                             </td>
 
                             {{-- 6. Suara Masuk --}}
-                            <td class="py-3 px-4 text-right font-bold text-primary kec-suara">
+                            <td class="py-3 px-4 text-right font-bold text-primary kec-suara tabular-nums whitespace-nowrap">
                                 {{ number_format($suara, 0, ',', '.') }}
                             </td>
 
                             {{-- 7. Partisipasi (%) & Progress Bar --}}
-                            <td class="py-3 px-5 kec-persen">
+                            <td class="py-3 px-5 kec-persen min-w-[200px]">
                                 <div class="flex items-center gap-space-xs">
-                                    <span class="font-bold w-12 text-right">{{ number_format($persen, 1, ',', '.') }}%</span>
-                                    <div class="w-32 bg-surface-container-high h-2.5 rounded-full overflow-hidden shrink-0">
+                                    <span class="font-bold w-12 text-right tabular-nums">{{ number_format($persen, 1, ',', '.') }}%</span>
+                                    <div class="w-24 sm:w-32 bg-surface-container-high h-2.5 rounded-full overflow-hidden shrink-0">
                                         <div class="{{ $barBg }} h-full rounded-full transition-all duration-300" 
                                              style="width: {{ $clampedWidth }}%;">
                                         </div>
@@ -269,7 +269,7 @@
                             </td>
 
                             {{-- 8. Status Rekapitulasi Badges --}}
-                            <td class="py-3 px-4 text-center kec-status">
+                            <td class="py-3 px-4 text-center kec-status whitespace-nowrap">
                                 @if($status === 'Selesai')
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-badge text-label-badge font-bold uppercase shadow-xs whitespace-nowrap">
                                         <span class="w-2 h-2 rounded-full bg-secondary"></span>

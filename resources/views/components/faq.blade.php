@@ -2,7 +2,7 @@
 <section id="faq" class="w-full bg-surface-container-low py-space-xl">
     <div class="max-w-4xl mx-auto px-margin-mobile lg:px-margin">
         <!-- Section Super-Title & Header -->
-        <div class="flex flex-col items-center text-center gap-space-xs mb-space-xl">
+        <div class="flex flex-col items-center text-center gap-space-xs mb-space-xl" data-reveal>
             <span class="px-2.5 py-1 rounded bg-error-container text-on-error-container font-label-badge text-label-badge uppercase tracking-wider font-bold">
                 PERTANYAAN UMUM
             </span>
@@ -15,9 +15,9 @@
         </div>
 
         <!-- Accordion Bersih 4 Item -->
-        <div id="accordionFaq" class="flex flex-col gap-space-sm">
+        <div id="accordionFaq" class="flex flex-col gap-space-sm" data-reveal-group>
             <!-- Item 1: Syarat Akun Pemilih -->
-            <div class="faq-item accordion-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all border border-outline-variant/40">
+            <div class="faq-item accordion-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all border border-outline-variant/40" data-reveal>
                 <button type="button" 
                         class="w-full p-6 text-left flex items-center justify-between gap-space-md cursor-pointer transition-all duration-150 ease-out hover:bg-surface-container-low/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container motion-reduce:transition-none motion-reduce:transform-none" 
                         onclick="window.toggleFaq(this)" 
@@ -36,7 +36,7 @@
             </div>
 
             <!-- Item 2: NIK Tidak Ditemukan -->
-            <div class="faq-item accordion-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all border border-outline-variant/40">
+            <div class="faq-item accordion-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all border border-outline-variant/40" data-reveal>
                 <button type="button" 
                         class="w-full p-6 text-left flex items-center justify-between gap-space-md cursor-pointer transition-all duration-150 ease-out hover:bg-surface-container-low/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container motion-reduce:transition-none motion-reduce:transform-none" 
                         onclick="window.toggleFaq(this)" 
@@ -55,7 +55,7 @@
             </div>
 
             <!-- Item 3: Satu Perangkat Banyak Pemilih -->
-            <div class="faq-item accordion-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all border border-outline-variant/40">
+            <div class="faq-item accordion-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all border border-outline-variant/40" data-reveal>
                 <button type="button" 
                         class="w-full p-6 text-left flex items-center justify-between gap-space-md cursor-pointer transition-all duration-150 ease-out hover:bg-surface-container-low/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container motion-reduce:transition-none motion-reduce:transform-none" 
                         onclick="window.toggleFaq(this)" 
@@ -74,7 +74,7 @@
             </div>
 
             <!-- Item 4: Mengubah Pilihan -->
-            <div class="faq-item accordion-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all border border-outline-variant/40">
+            <div class="faq-item accordion-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden transition-all border border-outline-variant/40" data-reveal>
                 <button type="button" 
                         class="w-full p-6 text-left flex items-center justify-between gap-space-md cursor-pointer transition-all duration-150 ease-out hover:bg-surface-container-low/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container motion-reduce:transition-none motion-reduce:transform-none" 
                         onclick="window.toggleFaq(this)" 

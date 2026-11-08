@@ -289,6 +289,12 @@ function setupDropdown(wrapper) {
         syncTriggerState();
     });
 
+    // Silent sync listener for external scripts that must not fire 'change'
+    // (change on filter selects would re-trigger minimap resetBounds/focus)
+    nativeSelect.addEventListener('dropdown-sync', () => {
+        syncTriggerState();
+    });
+
     // MutationObserver to watch option additions/removals and disabled toggles
     const observer = new MutationObserver((mutations) => {
         let optionsChanged = false;

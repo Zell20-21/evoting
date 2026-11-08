@@ -214,11 +214,13 @@ function registerElement(el) {
 }
 
 const searchInput = registerElement(new MockElement('searchKecamatan', 'input'));
+// Mirror real browser state: <x-dropdown-select placeholder> prepends
+// <option value="" selected>, so the native selects load with value "" (not "all").
 const dapilSelect = registerElement(new MockElement('dapilFilter', 'select'));
-dapilSelect.value = 'all';
+dapilSelect.value = '';
 
 const kecSelect = registerElement(new MockElement('kecamatanFilter', 'select'));
-kecSelect.value = 'all';
+kecSelect.value = '';
 
 const clearBtn = registerElement(new MockElement('btnClearSearch', 'button', ['hidden']));
 const resetBtn = registerElement(new MockElement('btnResetTableFilter', 'button', ['hidden']));
@@ -367,6 +369,15 @@ assert(filterBadge.classList.contains('hidden'), 'filterBadge must be hidden ini
 assert(resetBtn.classList.contains('hidden'), 'resetBtn must be hidden initially');
 assert(clearBtn.classList.contains('hidden'), 'clearBtn must be hidden initially');
 
+// Regression (initial-load zero-match bug): <x-dropdown-select placeholder> loads
+// the native selects with value "" — the filter engine must treat "" as "all".
+assert(dapilSelect.value === '' && kecSelect.value === '', 'Native selects load with placeholder value "" (real browser state)');
+searchInput.value = '';
+window.applyTableFilters();
+assert(getVisibleRows().length === 10, 'Placeholder value "" must not hide rows: initial view shows page 1 of 10');
+assert(countSpan.textContent === '40', 'Placeholder value "" must not zero the visible count');
+assert(noMatchRow.classList.contains('hidden'), 'Placeholder value "" must not reveal noMatchRow on initial load');
+
 // Pagination: 40 rows, 10 per page
 window.goToTablePage(2);
 assert(getVisibleRows().length === 10, 'Page 2 must show 10 rows');
@@ -457,6 +468,21 @@ assert(getVisibleRows().length === 10, 'window.resetTableFilters() must restore 
 assert(searchInput.value === '', 'Search input value must be cleared');
 assert(dapilSelect.value === 'all', 'Dapil select must be reset to "all"');
 assert(kecSelect.value === 'all', 'Kecamatan select must be reset to "all"');
+
+// Regression (dropdown-sync contract): resetTableFilters must emit 'dropdown-sync'
+// on both selects so custom trigger labels re-sync, WITHOUT firing 'change'
+// (change on #kecamatanFilter would re-trigger BogorMinimap.resetBounds()).
+const dropdownSyncEvents = { dapil: 0, kec: 0 };
+const changeEventsAfterReset = { dapil: 0, kec: 0 };
+dapilSelect.addEventListener('dropdown-sync', () => dropdownSyncEvents.dapil++);
+kecSelect.addEventListener('dropdown-sync', () => dropdownSyncEvents.kec++);
+dapilSelect.addEventListener('change', () => changeEventsAfterReset.dapil++);
+kecSelect.addEventListener('change', () => changeEventsAfterReset.kec++);
+window.resetTableFilters();
+assert(dropdownSyncEvents.dapil >= 1, 'resetTableFilters dispatches dropdown-sync on dapil select');
+assert(dropdownSyncEvents.kec >= 1, 'resetTableFilters dispatches dropdown-sync on kecamatan select');
+assert(changeEventsAfterReset.dapil === 0, 'resetTableFilters must NOT dispatch change on dapil select');
+assert(changeEventsAfterReset.kec === 0, 'resetTableFilters must NOT dispatch change on kecamatan select');
 
 // -----------------------------------------------------------------------------
 // Test Suite 4: Dapil Dropdown Filtering

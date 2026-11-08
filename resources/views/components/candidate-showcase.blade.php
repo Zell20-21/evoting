@@ -7,7 +7,7 @@
 @if(count($candidates) > 0)
 <section id="kandidat" class="w-full bg-surface py-16 md:py-20 border-b border-outline-variant/40" aria-labelledby="kandidat-heading">
     <div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin">
-        <header class="max-w-3xl">
+        <header class="max-w-3xl" data-reveal>
             <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
                 Pasangan Calon
             </p>
@@ -19,7 +19,7 @@
             </p>
         </header>
 
-        <div class="mt-10 border-y border-outline-variant/50 divide-y divide-outline-variant/50">
+        <div class="mt-10 border-y border-outline-variant/50 divide-y divide-outline-variant/50" data-reveal-group>
             @foreach($candidates as $candidate)
                 @php
                     $missionItems = collect(preg_split('/\r?\n/', trim((string) $candidate->mission)))
@@ -28,7 +28,7 @@
                         ->values();
                 @endphp
 
-                <article class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 py-8 lg:py-10">
+                <article class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 py-8 lg:py-10" data-reveal>
                     <!-- Identity -->
                     <div class="lg:col-span-4">
                         <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">

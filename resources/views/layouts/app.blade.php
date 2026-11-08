@@ -9,6 +9,7 @@
 
     <meta name="description" content="Portal Resmi Pemilihan Elektronik (E-Voting) Terpadu Pemerintah Kabupaten Bogor. Sistem kedaulatan warga Tegar Beriman yang aman, mudah, dan transparan.">
     <meta name="theme-color" content="#7B0E1E">
+    <meta name="viewport-fit" content="cover">
 
     <!-- Favicon & Brand Icons -->
     <link rel="icon" type="image/png" href="{{ asset('images/logo-diskominfo-small.png') }}">

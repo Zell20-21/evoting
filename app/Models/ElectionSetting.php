@@ -44,19 +44,33 @@ class ElectionSetting extends Model
 
     /**
      * Get the active singleton ElectionSetting instance.
+     *
+     * Reads row id=1 directly instead of firstOrCreate(['id' => 1]):
+     * firstOrCreate only uses its attribute array as lookup — the INSERT
+     * it performs when the row is absent does not pin the id, so on a
+     * database where AUTO_INCREMENT has advanced it silently created a
+     * new row on every cold request (id 2, 3, 4...), duplicating settings.
+     * find(1) below cannot create rows; the guarded create only ever
+     * targets id=1 explicitly.
      */
     public static function current(): self
     {
-        return static::firstOrCreate(
-            ['id' => 1],
-            [
-                'title' => 'Pemilihan Kepala Desa dan Wakil Kepala Desa Kabupaten Bogor',
-                'current_phase' => self::PHASE_DRAFT,
-                'is_results_published' => false,
-                'total_dpt' => 3889441,
-                'total_tps' => 15288,
-            ]
-        );
+        $setting = static::query()->find(1);
+
+        if ($setting) {
+            return $setting;
+        }
+
+        return static::query()->forceCreate([
+            'id' => 1,
+            'title' => 'Pemilihan Kepala Desa dan Wakil Kepala Desa Kabupaten Bogor',
+            'current_phase' => self::PHASE_DRAFT,
+            'is_results_published' => false,
+            'published_at' => null,
+            'phase_updated_at' => now(),
+            'total_dpt' => 3889441,
+            'total_tps' => 15288,
+        ]);
     }
 
     /**

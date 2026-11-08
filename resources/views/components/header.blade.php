@@ -73,7 +73,7 @@
             @endauth
             <button id="mobileMenuBtn"
                     type="button"
-                    class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded text-on-surface hover:bg-surface-container-high cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary-container motion-reduce:transition-none motion-reduce:transform-none"
+                    class="lg:hidden inline-flex items-center justify-center w-11 h-11 shrink-0 rounded text-on-surface hover:bg-surface-container-high cursor-pointer transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary-container motion-reduce:transition-none motion-reduce:transform-none"
                     aria-label="Buka Menu Navigasi"
                     aria-expanded="false"
                     aria-controls="mobileMenu">
@@ -85,15 +85,15 @@
     </div>
 
     <!-- Mobile Menu -->
-    <div id="mobileMenu" class="hidden lg:hidden absolute top-full mt-1 left-auto right-4 w-72 rounded-lg border border-outline-variant/60 bg-surface-container-lowest shadow-xl transition-all duration-150 origin-top transform opacity-0 scale-95 motion-reduce:transition-none motion-reduce:transform-none">
+    <div id="mobileMenu" class="hidden lg:hidden absolute top-full mt-1 left-4 right-4 sm:left-auto sm:right-4 sm:w-72 rounded-lg border border-outline-variant/60 bg-surface-container-lowest shadow-xl transition-all duration-150 origin-top transform opacity-0 scale-95 motion-reduce:transition-none motion-reduce:transform-none">
         <div class="p-2 grid grid-cols-1 gap-0.5" role="navigation" aria-label="Navigasi Seluler">
-            <a href="#beranda" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Beranda</a>
-            <a href="#cek-status" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Cek Status</a>
-            <a href="#tahapan" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Tahapan</a>
-            <a href="#cara-memilih" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Cara Memilih</a>
-            <a href="#partisipasi" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Partisipasi</a>
-            <a href="#sebaran" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">Sebaran Wilayah</a>
-            <a href="#faq" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-2.5 transition-colors">FAQ</a>
+            <a href="#beranda" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-3 min-h-11 transition-colors">Beranda</a>
+            <a href="#cek-status" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-3 min-h-11 transition-colors">Cek Status</a>
+            <a href="#tahapan" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-3 min-h-11 transition-colors">Tahapan</a>
+            <a href="#cara-memilih" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-3 min-h-11 transition-colors">Cara Memilih</a>
+            <a href="#partisipasi" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-3 min-h-11 transition-colors">Partisipasi</a>
+            <a href="#sebaran" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-3 min-h-11 transition-colors">Sebaran Wilayah</a>
+            <a href="#faq" class="font-medium text-[14px] text-on-surface-variant hover:bg-surface-container-low rounded px-3 py-3 min-h-11 transition-colors">FAQ</a>
             <div class="pt-2 mt-1 border-t border-outline-variant/40">
                 @auth
                     <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-between w-full font-semibold text-[14px] text-white bg-primary rounded-lg px-3 py-2.5 shadow-sm cursor-pointer transition-all duration-150 ease-out hover:bg-primary/95 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">

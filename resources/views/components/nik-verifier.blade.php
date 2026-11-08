@@ -4,7 +4,7 @@
     <div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin py-14 md:py-20">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
             <!-- Context Column -->
-            <div class="lg:col-span-5">
+            <div class="lg:col-span-5" data-reveal>
                 <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
                     Daftar Pemilih Tetap
                 </p>
@@ -24,7 +24,7 @@
             </div>
 
             <!-- Form and Result Column -->
-            <div class="lg:col-span-7">
+            <div class="lg:col-span-7" data-reveal="scale" style="--reveal-delay: 120ms">
                 <form id="formCekNik" class="flex flex-col gap-1.5" novalidate onsubmit="event.preventDefault(); window.simulasiCekNik();">
                     <label for="inputNik" class="text-[13px] font-semibold text-on-surface">
                         Nomor Induk Kependudukan (NIK)
@@ -34,6 +34,7 @@
                                maxlength="16"
                                type="text"
                                inputmode="numeric"
+                               enterkeyhint="done"
                                placeholder="16 digit NIK"
                                required
                                autocomplete="off"
@@ -41,7 +42,7 @@
                                class="w-full h-12 px-3 rounded bg-surface-container-lowest text-on-surface placeholder:text-outline border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container font-body-md text-body-md" />
                         <button type="submit"
                                 id="nikSubmitBtn"
-                                class="h-12 px-6 bg-primary-container text-on-primary rounded font-semibold text-[14px] hover:bg-primary shadow-sm flex items-center justify-center cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-wait transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none">
+                                class="h-12 px-6 bg-primary-container text-on-primary rounded font-semibold text-[14px] hover:bg-primary shadow-sm flex items-center justify-center cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-wait transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none w-full sm:w-auto">
                             <span id="nikSubmitLabel">Lacak Status</span>
                             <span id="nikSubmitSpinner" class="hidden items-center gap-2">
                                 <span class="w-4 h-4 rounded-full border-2 border-on-primary/40 border-t-on-primary animate-spin motion-reduce:animate-none" aria-hidden="true"></span>

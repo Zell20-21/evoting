@@ -1199,6 +1199,180 @@ section[id] {
     }
 }
 
+/* Mobile Bottom Sheet Slide Animations (< 640px) */
+@media (max-width: 639.98px) {
+    .modal-scale-in {
+        animation: sheet-slide-up 320ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+
+    .modal-scale-out {
+        animation: sheet-slide-down 240ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    /* Completely hide scrollbars & gutter leaks on mobile bottom sheets */
+    #modalCitizenReportCard,
+    #modalCitizenReportCard *,
+    #modalCitizenReport,
+    #modalCitizenReport * {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+    }
+
+    #modalCitizenReportCard::-webkit-scrollbar,
+    #modalCitizenReportCard *::-webkit-scrollbar,
+    #modalCitizenReport::-webkit-scrollbar,
+    #modalCitizenReport *::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+}
+
+@keyframes sheet-slide-up {
+    0% {
+        opacity: 0.5;
+        transform: translateY(100%);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes sheet-slide-down {
+    0% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0.3;
+        transform: translateY(100%);
+    }
+}
+
+/* Modal Sheet Close Button Reset */
+#modalSheetCloseBtn {
+    border: 0 !important;
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Desktop: Subtle custom scrollbar on modal body */
+@media (min-width: 640px) {
+    #modalCitizenReport .overflow-y-auto {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(139 113 112 / 0.35) transparent;
+    }
+
+    #modalCitizenReport .overflow-y-auto::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #modalCitizenReport .overflow-y-auto::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    #modalCitizenReport .overflow-y-auto::-webkit-scrollbar-thumb {
+        background-color: rgb(139 113 112 / 0.35);
+        border-radius: 9999px;
+    }
+
+    #modalCitizenReport .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+        background-color: rgb(139 113 112 / 0.6);
+    }
+}
+
+#modalCitizenReport :is(input, textarea) {
+    border-color: rgb(139 113 112 / 0.45);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.025);
+}
+
+#modalCitizenReport :is(input, textarea):hover {
+    border-color: rgb(139 113 112 / 0.75);
+}
+
+#modalCitizenReport :is(input, textarea):focus {
+    border-color: #7B0E1E;
+    box-shadow: 0 0 0 4px rgb(123 14 30 / 0.08);
+}
+
+#modalCitizenReport .custom-dropdown-trigger {
+    border-color: rgb(139 113 112 / 0.45);
+    border-radius: 0.75rem;
+    background-color: #FFFFFF;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.025);
+}
+
+#modalCitizenReport .custom-dropdown-trigger:hover:not(:disabled) {
+    border-color: rgb(139 113 112 / 0.75);
+}
+
+#modalCitizenReport .custom-dropdown-trigger:focus-visible,
+#modalCitizenReport .custom-dropdown-trigger[aria-expanded="true"] {
+    border-color: #7B0E1E;
+    box-shadow: 0 0 0 4px rgb(123 14 30 / 0.08);
+}
+
+#modalCitizenReport .custom-dropdown-trigger[aria-expanded="true"] .custom-dropdown-icon {
+    color: #7B0E1E;
+}
+
+#modalCitizenReport .custom-dropdown-trigger:disabled {
+    border-color: rgb(139 113 112 / 0.30);
+    background-color: #F2F4F6;
+}
+
+#modalCitizenReport .custom-dropdown-label {
+    color: #191C1E;
+    font-weight: 500;
+}
+
+#modalCitizenReport .custom-dropdown-label[data-is-placeholder="true"] {
+    color: #8B7170;
+    font-weight: 400;
+}
+
+#modalCitizenReport .custom-dropdown-trigger:disabled .custom-dropdown-label {
+    color: #8B7170;
+}
+
+#modalCitizenReport .custom-dropdown-menu {
+    margin-top: 0.5rem;
+    border-color: rgb(223 191 190 / 0.70);
+    border-radius: 0.875rem;
+    background-color: #FFFFFF;
+    padding: 0.375rem;
+    box-shadow: 0 18px 44px -16px rgb(15 23 42 / 0.28);
+}
+
+#modalCitizenReport .custom-option {
+    min-height: 2.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5625rem;
+    color: #343C51;
+    font-size: 0.875rem;
+}
+
+#modalCitizenReport .custom-option:hover:not([aria-disabled="true"]),
+#modalCitizenReport .custom-option.bg-slate-100:not([aria-selected="true"]) {
+    background-color: #F7F9FB;
+    color: #191C1E;
+}
+
+#modalCitizenReport .custom-option[aria-selected="true"] {
+    background-color: #FFF1F0;
+    color: #56000F;
+}
+
+#modalCitizenReport .custom-option[aria-selected="true"]:hover {
+    background-color: #FFE8E6;
+}
+
+#modalCitizenReport .custom-option-check {
+    margin-left: 0.75rem;
+    color: #7B0E1E;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .login-rise,
     .fab-beacon-ring,
@@ -1218,6 +1392,121 @@ section[id] {
     .login-delay-2,
     .login-delay-3 {
         animation-delay: 0s;
+    }
+}
+
+/* Landing scroll-reveal motion system
+ * One-shot, staggered, transform/opacity-only. Content is visible by
+ * default (progressive enhancement): JS adds .reveal-ready to <body> only
+ * when IntersectionObserver exists and motion is allowed, so nothing is
+ * ever hidden if scripts fail. Pages without [data-reveal] are unaffected. */
+.reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(20px);
+    will-change: opacity, transform;
+}
+
+.reveal-ready [data-reveal="scale"] {
+    transform: scale(0.97) translateY(14px);
+}
+
+.reveal-ready [data-reveal="fade"] {
+    transform: none;
+}
+
+.reveal-ready [data-reveal].is-visible {
+    animation: reveal-rise 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes reveal-rise {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.reveal-ready [data-reveal="scale"].is-visible {
+    animation-name: reveal-scale;
+}
+
+@keyframes reveal-scale {
+    from {
+        opacity: 0;
+        transform: scale(0.97) translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.reveal-ready [data-reveal="fade"].is-visible {
+    animation-name: reveal-fade;
+}
+
+@keyframes reveal-fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* KPI progress bars: scaleX fill triggered together with the card reveal.
+ * Runs on the same 640ms/easing budget as reveal-rise for causality. */
+.reveal-ready [data-reveal] .reveal-bar {
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+
+.reveal-ready [data-reveal].is-visible .reveal-bar {
+    transform: scaleX(1);
+    transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1) 260ms;
+}
+
+/* Hero load choreography: CSS-only, plays once on first paint without JS.
+ * Ancestors (#landing-page > section) stay untouched for layout tests. */
+#landing-page .hero-enter {
+    animation: hero-rise 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--hero-order, 0) * 90ms);
+}
+
+@keyframes hero-rise {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .reveal-ready [data-reveal],
+    .reveal-ready [data-reveal] .reveal-bar {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        transition: none !important;
+        will-change: auto;
+    }
+
+    #landing-page .hero-enter {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
     }
 }
 
@@ -1256,10 +1545,10 @@ section[id] {
 }
 
 /* -----------------------------------------------------------------
- * Landing photographic backdrop
- * The layer is fixed behind every direct section of #landing-page.
- * Sections stay readable through a translucent surface wash while the
- * photo crossfades between scroll anchors (see landing-backdrop.js).
+ * Landing photographic backdrop — hero-only slider layer
+ * Photos live only inside #beranda (hero). Sections below the hero are
+ * solid and carry no photographic background. Auto-rotation, crossfade
+ * and ken-burns are driven by landing-backdrop.js over these classes.
  * ----------------------------------------------------------------- */
 #landing-page > section {
     position: relative;
@@ -1267,89 +1556,207 @@ section[id] {
 }
 
 #landing-page > section.bg-surface {
-    background-color: rgb(247 249 251 / 0.88);
+    background-color: #F7F9FB;
 }
 
 #landing-page > section#beranda {
-    background-color: rgb(247 249 251 / 0.14);
+    background-color: #F7F9FB;
+    isolation: isolate;
 }
 
-/* Hero sharp plate: the only readable photograph on the page. It is
-   painted inside the hero so it scrolls away with it, and masked off on
-   the left where the copy sits. */
-#landing-page > section#beranda::after {
-    content: '';
+/* Slider plate fills the hero. The active photo paints sharp on the right
+   and masks off on the left where the copy sits. */
+.hero-background {
     position: absolute;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-    background: url('/images/landing/tps-2024.webp') 76% center / cover no-repeat;
-    filter: saturate(0.75) contrast(1.04);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 50%, rgb(0 0 0 / 0.55) 64%, #000 80%, #000 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, transparent 50%, rgb(0 0 0 / 0.55) 64%, #000 80%, #000 100%);
-}
-
-/* Hero scrim: protects the left text column while the top-right corner
-   stays photographic. The lower edge lands on the same 0.88 wash as the
-   following section, so the hero boundary has no density step. */
-#landing-page > section#beranda::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-        linear-gradient(180deg, rgb(247 249 251 / 0.08) 0%, rgb(247 249 251 / 0.20) 50%, rgb(247 249 251 / 0.60) 74%, rgb(247 249 251 / 0.86) 86%, rgb(247 249 251 / 0.88) 92%, rgb(247 249 251 / 0.88) 100%),
-        linear-gradient(94deg, rgb(247 249 251 / 0.94) 0%, rgb(247 249 251 / 0.90) 45%, rgb(247 249 251 / 0.80) 58%, rgb(247 249 251 / 0.45) 74%, rgb(247 249 251 / 0.12) 100%);
-}
-
-/* Below the tablet breakpoint the copy spans the full width, so the
-   photograph stays abstract instead of competing with the text. */
-@media (max-width: 767px) {
-    #landing-page > section#beranda::after {
-        display: none;
-    }
-}
-
-#landing-page > section.bg-surface-container-low {
-    background-color: rgb(242 244 246 / 0.88);
-}
-
-#landing-page > section.bg-surface-container-lowest {
-    background-color: rgb(255 255 255 / 0.89);
-}
-
-.landing-backdrop {
-    position: fixed;
     inset: 0;
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    background-color: var(--color-surface);
+    background-color: #F7F9FB;
 }
 
-.landing-backdrop__photo {
+.hero-background__photo {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 68% center;
     opacity: 0;
-    filter: blur(28px) saturate(0.6) contrast(1.03);
-    transform: scale(1.12);
+    filter: saturate(0.78) contrast(1.05);
+    transform: scale(1.08);
+    will-change: opacity, transform;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 42%, rgb(0 0 0 / 0.68) 60%, #000 78%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, transparent 42%, rgb(0 0 0 / 0.68) 60%, #000 78%, #000 100%);
+    transition: opacity 1400ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.landing-backdrop__photo:first-child {
+.hero-background__photo.is-active {
     opacity: 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .landing-backdrop__photo {
-        display: none;
+.hero-background__dots {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 1.25rem;
+    display: flex;
+    gap: 0.5rem;
+    pointer-events: auto;
+}
+
+.hero-background__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    position: relative;
+    border-radius: 9999px;
+    border: 1px solid rgb(15 23 42 / 0.25);
+    background: rgb(247 249 251 / 0.55);
+    cursor: pointer;
+    transition: background-color 240ms ease, border-color 240ms ease, transform 240ms ease;
+}
+
+.hero-background__dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: transparent;
+}
+
+.hero-background__dot.is-active {
+    background: #7B0E1E;
+    border-color: #7B0E1E;
+    transform: scale(1.15);
+}
+
+.hero-background__dot.is-active::after {
+    background: #7B0E1E;
+}
+
+.hero-background__dot:focus-visible {
+    outline: 2px solid #7B0E1E;
+    outline-offset: 2px;
+}
+
+/* Hero veil: light wash over the whole hero (including the photo zone) so
+   heading and stats stay readable while the photo remains visible and
+   photographic rather than washed out. The lower edge now meets the solid
+   section below without a density step. */
+#landing-page > section#beranda::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgb(247 249 251 / 0.42) 0%, rgb(247 249 251 / 0.55) 50%, rgb(247 249 251 / 0.66) 74%, rgb(247 249 251 / 0.88) 92%, #F7F9FB 100%),
+        linear-gradient(94deg, rgb(247 249 251 / 0.48) 0%, rgb(247 249 251 / 0.40) 45%, rgb(247 249 251 / 0.28) 58%, rgb(247 249 251 / 0.16) 74%, rgb(247 249 251 / 0.08) 100%);
+}
+
+#landing-page > section#beranda .max-w-7xl {
+    position: relative;
+    z-index: 1;
+}
+
+/* Below the tablet breakpoint the copy spans the full width, so the
+   photograph becomes a soft wash behind the text: lower opacity, gentle
+   blur, vertical mask, and a stronger veil so body copy keeps contrast. */
+@media (max-width: 767px) {
+    .hero-background__photo {
+        object-position: 64% center;
+        opacity: 0;
+        filter: saturate(0.78) contrast(1.02) blur(0.5px);
+        -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.52) 0%, #000 18%, #000 72%, transparent 100%);
+        mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.52) 0%, #000 18%, #000 72%, transparent 100%);
     }
 
-    .landing-backdrop__photo:first-child {
-        display: block;
+    .hero-background__photo.is-active {
+        opacity: 0.70;
+    }
+
+    .hero-background__dots {
+        right: 1rem;
+        bottom: 0.75rem;
+    }
+
+    #landing-page > section#beranda::before {
+        background:
+            linear-gradient(180deg, rgb(247 249 251 / 0.54) 0%, rgb(247 249 251 / 0.58) 46%, rgb(247 249 251 / 0.62) 72%, rgb(247 249 251 / 0.88) 92%, #F7F9FB 100%),
+            linear-gradient(94deg, rgb(247 249 251 / 0.34) 0%, rgb(247 249 251 / 0.28) 48%, rgb(247 249 251 / 0.14) 100%);
+    }
+}
+
+/* Solid sections below the hero — no photographic background. */
+#landing-page > section.bg-surface-container-low {
+    background-color: #F2F4F6;
+}
+
+#landing-page > section.bg-surface-container-lowest {
+    background-color: #FFFFFF;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-background__photo {
+        transition: none;
+    }
+
+    .hero-background__photo.is-active {
         opacity: 1;
     }
+
+    @media (max-width: 767px) {
+        .hero-background__photo.is-active {
+            opacity: 0.70;
+        }
+    }
+
+    .hero-background__dot {
+        transition: none;
+    }
+}
+
+/* -----------------------------------------------------------------
+ * Responsive table boundary — visual affordance for local scrolling
+ * ----------------------------------------------------------------- */
+[data-table-shell] {
+    position: relative;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.98), transparent 28px),
+        linear-gradient(to left, rgba(255, 255, 255, 0.98), transparent 28px);
+    background-repeat: no-repeat;
+    background-position: left center, right center;
+    background-size: 28px 100%, 28px 100%;
+}
+
+/* Fixed height sections honour dynamic viewport so browser chrome and
+   virtual keyboards do not clip the map or tables on small screens. */
+@media (max-width: 767px) {
+    #minimapViewport {
+        min-height: 380px;
+        height: 62dvh;
+    }
+}
+
+[data-table-scroll] {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(123, 14, 30, 0.35) transparent;
+    -webkit-overflow-scrolling: touch;
+}
+
+[data-table-scroll]::-webkit-scrollbar {
+    height: 6px;
+}
+
+[data-table-scroll]::-webkit-scrollbar-thumb {
+    background: rgba(123, 14, 30, 0.35);
+    border-radius: 9999px;
+}
+
+[data-table-scroll]::-webkit-scrollbar-track {
+    background: transparent;
 }

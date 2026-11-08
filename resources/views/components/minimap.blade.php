@@ -88,7 +88,7 @@
     </div>
 
     <!-- Map Viewport -->
-    <div class="relative w-full h-96 md:h-[520px] min-h-[420px] bg-surface-container-high overflow-hidden" id="minimapViewport">
+    <div class="relative w-full h-[62dvh] md:h-[520px] min-h-[380px] bg-surface-container-high overflow-hidden" id="minimapViewport">
         <!-- Modal Detail Paslon (Animatif & Interaktif) -->
         <div id="modalDetailPaslon"
              class="hidden fixed inset-0 z-[9999] items-center justify-center bg-black/65 backdrop-blur-md p-3 sm:p-5"
@@ -97,7 +97,7 @@
              aria-labelledby="modalTitlePaslon">
 
             <div id="modalDetailPaslonDialog"
-                 class="relative w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-gray-100 flex flex-col">
+                 class="relative w-full max-w-3xl max-h-[92dvh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-gray-100 flex flex-col">
 
                 <!-- Vibrant Top Accent Gradient Bar -->
                 <div class="h-1.5 w-full bg-gradient-to-r from-[#7B0E1E] via-[#A01528] to-[#D97706] shrink-0 rounded-t-3xl"></div>
@@ -159,7 +159,7 @@
         <aside id="minimapInfoPanel"
                role="complementary"
                aria-label="Detail lokasi pada peta"
-               class="hidden absolute z-[500] left-3 right-3 bottom-3 h-[82%] flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest/95 backdrop-blur shadow-lg md:left-auto md:right-3 md:top-3 md:bottom-3 md:w-[300px] md:h-auto md:max-h-none"
+               class="hidden absolute z-[500] left-3 right-3 bottom-3 top-3 flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest/95 backdrop-blur shadow-lg md:left-auto md:right-3 md:top-3 md:bottom-3 md:w-[300px] md:h-auto md:max-h-none"
                style="display: none;">
             <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-outline-variant/60 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
@@ -239,7 +239,7 @@
         <button type="button"
                 id="btnOpenInfoPanel"
                 aria-label="Buka panel info peta"
-                class="hidden absolute right-3 bottom-3 md:top-3 md:right-3 md:bottom-auto z-[500] items-center gap-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur border border-outline-variant px-3.5 py-2 text-[12px] font-bold text-primary shadow-md hover:bg-surface-container cursor-pointer mm-reopen-enter transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none"
+                class="hidden absolute right-3 bottom-3 md:top-3 md:right-3 md:bottom-auto z-[500] items-center gap-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur border border-outline-variant px-4 py-2.5 min-h-11 text-[12px] font-bold text-primary shadow-md hover:bg-surface-container cursor-pointer mm-reopen-enter transition-all duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none motion-reduce:transform-none"
                 style="display: none;">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
             <span>Info Peta</span>

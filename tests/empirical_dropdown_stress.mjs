@@ -579,6 +579,36 @@ console.log('=== START EMPIRICAL STRESS TESTS FOR CUSTOM DROPDOWN ===\n');
     assert(fixture.menu.children.length === 10, `Completed 100 rapid mutations in ${elapsed}ms; final count matches`);
 }
 
+// TEST 7: Silent External Sync via 'dropdown-sync' (resetTableFilters contract)
+{
+    console.log('\n--- Test 7: Silent External Sync (dropdown-sync, no change event) ---');
+    const fixture = createDropdownFixture({
+        id: 'test_sync',
+        name: 'dapil_filter',
+        selected: 'Dapil 2',
+        options: [
+            { value: 'all', label: 'Semua Dapil' },
+            { value: 'Dapil 1', label: 'Dapil 1' },
+            { value: 'Dapil 2', label: 'Dapil 2' },
+        ]
+    });
+
+    initCustomDropdowns(mockDocument);
+    assert(fixture.label.textContent === 'Dapil 2', 'Initially label is "Dapil 2"');
+
+    let changeDispatched = 0;
+    fixture.select.addEventListener('change', () => changeDispatched++);
+
+    // External reset (e.g. resetTableFilters) sets value and fires 'dropdown-sync'
+    fixture.select.value = 'all';
+    fixture.select.dispatchEvent(new DOMEvent('dropdown-sync', { bubbles: true }));
+
+    assert(fixture.label.textContent === 'Semua Dapil', 'dropdown-sync re-syncs trigger label to "Semua Dapil"');
+    assert(fixture.menu.children[0].getAttribute('aria-selected') === 'true', 'dropdown-sync marks "all" option aria-selected="true"');
+    assert(fixture.menu.children[2].getAttribute('aria-selected') === 'false', 'dropdown-sync unmarks previous option');
+    assert(changeDispatched === 0, 'dropdown-sync must NOT dispatch a change event (minimap resetBounds safety)');
+}
+
 console.log(`\n======================================================`);
 console.log(`ALL TESTS PASSED! (${passedCount}/${totalCount} assertions)`);
 console.log(`======================================================\n`);

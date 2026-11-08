@@ -3,7 +3,7 @@
     <div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
             <!-- Section intro -->
-            <div class="lg:col-span-4">
+            <div class="lg:col-span-4" data-reveal>
                 <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
                     PRINSIP KEAMANAN
                 </p>
@@ -17,8 +17,8 @@
 
             <!-- Security principles -->
             <div class="lg:col-span-8">
-                <div class="divide-y divide-outline-variant/50 border-y border-outline-variant/50">
-                    <article class="grid grid-cols-[2.5rem_1fr] gap-4 py-5">
+                <div class="divide-y divide-outline-variant/50 border-y border-outline-variant/50" data-reveal-group>
+                    <article class="grid grid-cols-[2.5rem_1fr] gap-4 py-5" data-reveal>
                         <span class="text-[12px] font-bold text-primary tabular-nums pt-0.5">01</span>
                         <div>
                             <h3 class="text-[16px] font-bold tracking-tight text-on-surface">
@@ -30,7 +30,7 @@
                         </div>
                     </article>
 
-                    <article class="grid grid-cols-[2.5rem_1fr] gap-4 py-5">
+                    <article class="grid grid-cols-[2.5rem_1fr] gap-4 py-5" data-reveal>
                         <span class="text-[12px] font-bold text-primary tabular-nums pt-0.5">02</span>
                         <div>
                             <h3 class="text-[16px] font-bold tracking-tight text-on-surface">
@@ -42,7 +42,7 @@
                         </div>
                     </article>
 
-                    <article class="grid grid-cols-[2.5rem_1fr] gap-4 py-5">
+                    <article class="grid grid-cols-[2.5rem_1fr] gap-4 py-5" data-reveal>
                         <span class="text-[12px] font-bold text-primary tabular-nums pt-0.5">03</span>
                         <div>
                             <h3 class="text-[16px] font-bold tracking-tight text-on-surface">
@@ -54,7 +54,7 @@
                         </div>
                     </article>
 
-                    <article class="grid grid-cols-[2.5rem_1fr] gap-4 py-5">
+                    <article class="grid grid-cols-[2.5rem_1fr] gap-4 py-5" data-reveal>
                         <span class="text-[12px] font-bold text-primary tabular-nums pt-0.5">04</span>
                         <div>
                             <h3 class="text-[16px] font-bold tracking-tight text-on-surface">

@@ -1,5 +1,5 @@
 <!-- INSTITUTIONAL FOOTER -->
-<footer id="site-footer" class="w-full bg-primary-container text-on-primary">
+<footer id="site-footer" class="w-full bg-primary-container text-on-primary" data-reveal="fade">
     <div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin py-12 md:py-14">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             <!-- Tentang -->
@@ -79,10 +79,10 @@
         </div>
 
         <p class="mt-4 text-[11px] leading-relaxed text-primary-fixed-dim/80">
-            Foto latar:
-            <a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-secondary-fixed">AIP2000 (CC BY 4.0)</a>,
-            <a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-secondary-fixed">Davidelit (CC BY-SA 4.0)</a>,
-            <a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-secondary-fixed">Nur Cholis (CC BY-SA 3.0)</a>
+            Foto latar (dimodifikasi: dipangkas &amp; dikompresi):
+            <a href="https://commons.wikimedia.org/wiki/File:Pemandangan_Gunung_Salak_dari_Jalan_Raya_Puncak,_Kabupaten_Bogor,_Jawa_Barat.jpg" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-secondary-fixed">Gunung Salak &copy; RasyaAbhirama13 (CC BY-SA 4.0)</a>,
+            <a href="https://commons.wikimedia.org/wiki/File:Suasana_Pemilihan_Kepala_Desa_Antar_Waktu_Desa_Pejagoan_Kec.Pejagoan_Kab.Kebumen_Jateng_NKRI.jpg" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-secondary-fixed">TPS Pilkades &copy; SATELIT BM (CC BY-SA 4.0)</a>,
+            <a href="https://commons.wikimedia.org/wiki/File:Kantor_Bupati_Bogor_-_regent_office_-_panoramio.jpg" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-secondary-fixed">Kantor Bupati Bogor &copy; Nur Cholis (CC BY-SA 3.0)</a>
             via Wikimedia Commons.
         </p>
     </div>

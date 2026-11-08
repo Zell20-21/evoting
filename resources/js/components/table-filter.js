@@ -120,8 +120,11 @@
         const noMatchRow = document.getElementById('noMatchRow');
 
         const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
-        const selectedDapil = dapilSelect ? dapilSelect.value : 'all';
-        const selectedKec = kecSelect ? kecSelect.value : 'all';
+        // <x-dropdown-select placeholder> prepends <option value=""> so the native
+        // select loads as "" on first paint; treat it as "all" (minimap.js does the
+        // same via !val) or the table renders zero matches on initial load.
+        const selectedDapil = dapilSelect ? (dapilSelect.value || 'all') : 'all';
+        const selectedKec = kecSelect ? (kecSelect.value || 'all') : 'all';
 
         // Toggle clear search button
         if (clearBtn) {
@@ -228,6 +231,15 @@
         if (searchInput) searchInput.value = '';
         if (dapilSelect) dapilSelect.value = 'all';
         if (kecSelect) kecSelect.value = 'all';
+
+        // Sync custom dropdown trigger labels without dispatching 'change':
+        // a change event on #kecamatanFilter would trigger BogorMinimap.resetBounds()
+        // even on resetMap: false paths (minimap-marker-clicked recovery).
+        [dapilSelect, kecSelect].forEach(select => {
+            if (select) {
+                select.dispatchEvent(new CustomEvent('dropdown-sync', { bubbles: true }));
+            }
+        });
 
         window.applyTableFilters();
 

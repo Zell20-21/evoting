@@ -2,8 +2,6 @@
 
 @section('content')
 <div id="landing-page" class="w-full">
-    @include('components.landing-backdrop')
-
     @if(session('warning'))
         <div class="bg-amber-50 border-b border-amber-500/30 py-3.5 px-4 sm:px-6">
             <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -39,7 +37,7 @@
     <section id="sebaran" class="w-full bg-surface-container-low py-space-xl" aria-label="Sebaran Wilayah dan Rekapitulasi Suara">
         <div class="max-w-7xl mx-auto px-margin-mobile lg:px-margin flex flex-col gap-space-lg">
             {{-- Section Super-Title & Header --}}
-            <div class="flex flex-col items-start gap-space-xs">
+            <div class="flex flex-col items-start gap-space-xs" data-reveal>
                 <span class="px-2.5 py-1 rounded bg-error-container text-on-error-container font-label-badge text-label-badge uppercase tracking-wider font-bold">
                     SEBARAN WILAYAH
                 </span>
@@ -52,15 +50,19 @@
             </div>
 
             {{-- F8, F9: Leaflet Minimap Component --}}
-            <x-minimap
+            <div data-reveal="scale">
+                <x-minimap
     :mapConfig="$mapConfig"
     :kecamatanList="$kecamatanList"
     :stats="$stats"
     :paslonList="$paslonList"
 />
+            </div>
 
             {{-- F7: Regional Data Table Component --}}
-            <x-regional-table :kecamatanList="$kecamatanList" />
+            <div data-reveal style="--reveal-delay: 100ms">
+                <x-regional-table :kecamatanList="$kecamatanList" />
+            </div>
         </div>
     </section>
 
