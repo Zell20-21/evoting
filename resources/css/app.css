@@ -1020,6 +1020,14 @@ section[id] {
    LOGIN GATE (document-sheet + vault panel, additive only)
    ========================================================================== */
 
+/* Warm alabaster paper canvas for the authentication workspace */
+.admin-login-canvas {
+    background-color: #FAF9F6;
+    background-image:
+        radial-gradient(640px 420px at 18% 12%, rgba(123, 14, 30, 0.028), transparent 70%),
+        radial-gradient(560px 380px at 84% 88%, rgba(217, 119, 6, 0.03), transparent 72%);
+}
+
 /* Institutional serif for the vault-panel statement (official masthead voice) */
 .admin-serif-display {
     font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
@@ -1027,7 +1035,19 @@ section[id] {
 
 /* Single warm lamplight behind the vault headline; the one glow on the page */
 .admin-login-glow {
-    background: radial-gradient(460px 320px at 32% 40%, rgba(251, 191, 36, 0.09), transparent 70%);
+    background:
+        radial-gradient(520px 360px at 24% 34%, rgba(251, 191, 36, 0.085), transparent 70%),
+        radial-gradient(460px 320px at 84% 86%, rgba(168, 31, 49, 0.20), transparent 72%);
+}
+
+/* Architectural fine grid inside the dark vault panel */
+.admin-vault-grid {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
 }
 
 /* One-shot entrance choreography: guides the eye top-to-bottom, no loops */

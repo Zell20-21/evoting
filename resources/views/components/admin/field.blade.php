@@ -9,9 +9,9 @@
     $message = $name ? $errors->first($name) : null;
 @endphp
 
-<div {{ $attributes->merge(['class' => 'space-y-2']) }}>
+<div {{ $attributes->merge(['class' => 'space-y-1.5']) }}>
     @if ($label)
-        <label @if ($name) for="{{ $name }}" @endif class="block text-[13px] font-medium text-stone-700">
+        <label @if ($name) for="{{ $name }}" @endif class="block text-[13px] font-semibold text-slate-700">
             {{ $label }}@if ($required)<span class="text-brand-700" aria-hidden="true"> *</span>@endif
         </label>
     @endif
@@ -24,6 +24,6 @@
             <span>{{ $message }}</span>
         </p>
     @elseif ($hint)
-        <p class="text-[12px] text-stone-500">{{ $hint }}</p>
+        <p class="text-[12px] text-slate-500">{{ $hint }}</p>
     @endif
 </div>
