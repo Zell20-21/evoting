@@ -6,6 +6,7 @@ use App\Models\Candidate;
 use App\Models\District;
 use App\Models\ElectionSetting;
 use App\Models\Village;
+use Database\Seeders\VillageSeeder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 
@@ -33,6 +34,40 @@ class VotingController extends Controller
         }
 
         if (! $district) {
+            $staticVillages = class_exists(VillageSeeder::class)
+                ? VillageSeeder::getVillagesByKecamatan()
+                : [];
+
+            $cleanName = is_numeric($districtNameOrId) ? null : trim($districtNameOrId);
+            $matchedKey = null;
+
+            if ($cleanName) {
+                foreach (array_keys($staticVillages) as $kName) {
+                    if (strcasecmp($kName, $cleanName) === 0) {
+                        $matchedKey = $kName;
+                        break;
+                    }
+                }
+            }
+
+            if ($matchedKey) {
+                $villagesList = array_map(function ($name, $idx) {
+                    return [
+                        'id' => $idx + 1,
+                        'name' => $name,
+                        'total_dpt' => 0,
+                        'votes_count' => 0,
+                        'persentase' => 0.0,
+                        'status' => 'Belum Dimulai',
+                    ];
+                }, $staticVillages[$matchedKey], array_keys($staticVillages[$matchedKey]));
+
+                return response()->json([
+                    'district' => ['name' => $matchedKey],
+                    'villages' => $villagesList,
+                ]);
+            }
+
             return response()->json(['error' => 'Kecamatan tidak ditemukan.'], 404);
         }
 

@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(npm:*)",
+      "Shell(Select-Object:*)",
+      "Shell(foreach:*)",
+      "Shell(\\.text-body-lg,\\.sm\\\\:text-body-md,\\.text-label-badge,\\.text-title-md,\\.text-headline-sm,\\.bg-primary\\\\\\\\/60,\\.border-outline-variant,\\.border-slate-300,\\.focus\\\\:ring-primary,\\.border-error\\\\\\\\/30,\\.text-on-primary-container,\\.focus-visible\\\\:ring-outline:*)",
+      "Shell({:*)",
+      "Shell(if:*)",
+      "powershell",
+      "Shell(php artisan test --compact tests/Feature/CitizenReportTest.php tests/Feature/ChallengerDropdownAndButtonStressTest.php tests/Feature/ChallengerFormDataBindingAndObserverTest.php tests/Feature/ChallengerM2ResponsivenessAndRenderingTest.php tests/Feature/ChallengerM42HardeningAndAccessibilityTest.php)",
+      "Shell(php artisan test --compact --filter=test_relocation_report_validates_required_fields tests/Feature/CitizenReportTest.php)",
+      "Shell(dir:*)",
+      "Shell(findstr:*)",
+      "Shell(vendorbinphpunit:*)",
+      "Shell(else:*)",
+      "Shell(set:*)",
+      "Shell(git:*)",
+      "Shell(agent-browser:*)",
+      "Shell(php artisan serve --host=127.0.0.1 --port=8000)",
+      "Shell(curl -s -o nul -w %{http_code} http://127.0.0.1:8000/)",
+      "Shell(node -v)",
+      "Shell(C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe:*)",
+      "Shell(node \"C:\\Users\\SUTANA~1\\AppData\\Local\\Temp\\commandcode\\D--laragon-www-e-vote-magang\\c74e805d-ccc0-4de2-b324-326bd68c8866\\scratchpad\\cdp-shot.mjs\")"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

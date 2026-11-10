@@ -481,26 +481,6 @@
             return;
         }
 
-        if (!nik.startsWith('3201')) {
-            const prefix = nik.slice(0, 4);
-            let region = 'luar wilayah Kabupaten Bogor';
-            if (prefix === '3271') {
-                region = 'Kota Bogor';
-            } else if (prefix === '3276') {
-                region = 'Kota Depok';
-            } else if (prefix === '3275') {
-                region = 'Kota Bekasi';
-            } else if (prefix.startsWith('32')) {
-                region = 'wilayah Jawa Barat lainnya';
-            } else if (prefix.startsWith('31')) {
-                region = 'DKI Jakarta';
-            }
-
-            errorMessage.textContent = `NIK tidak memenuhi syarat: Terdeteksi NIK dari ${region} (Kode: ${prefix}). Pemilihan Kepala Daerah ini hanya diperuntukkan bagi pemilih ber-KTP Kabupaten Bogor (Kode resmi NIK: 3201).`;
-            errorBox.classList.remove('hidden');
-            return;
-        }
-
         btnVerify.disabled = true;
         label.classList.add('hidden');
         spinner.classList.remove('hidden');

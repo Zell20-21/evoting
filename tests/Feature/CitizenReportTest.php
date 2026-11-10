@@ -235,6 +235,45 @@ class CitizenReportTest extends TestCase
             ]);
     }
 
+    public function test_booth_leaves_region_eligibility_to_the_server_for_relocated_voters(): void
+    {
+        $nik = '3276101306070002'; // Kota Depok NIK approved for relocation
+
+        $voter = Voter::create([
+            'district_id' => $this->district->id,
+            'village_id' => $this->village->id,
+            'polling_station_id' => $this->pollingStation->id,
+            'nik' => $nik,
+            'name' => 'Warga Pindah Domisili',
+            'has_voted' => false,
+        ]);
+
+        $verify = $this->postJson(route('voting-booth.verify-nik'), ['nik' => $nik]);
+        $verify->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'state' => 'eligible',
+            ]);
+
+        $booth = $this->withSession([
+            'verified_voter' => [
+                'nik' => $nik,
+                'voter_id' => $voter->id,
+                'district_id' => $this->district->id,
+                'village_id' => $this->village->id,
+                'verified_at' => now()->timestamp,
+                'expires_at' => now()->addMinutes(15)->timestamp,
+            ],
+        ])->get(route('voting-booth.index'));
+
+        $booth->assertStatus(200);
+        $this->assertStringNotContainsString(
+            "startsWith('3201')",
+            $booth->getContent(),
+            'The booth must not reject non-3201 NIKs client-side: approved relocated voters are registered in the DPT and the server owns region eligibility.'
+        );
+    }
+
     public function test_same_nik_cannot_submit_while_report_is_pending(): void
     {
         $nik = '3271012304900099';

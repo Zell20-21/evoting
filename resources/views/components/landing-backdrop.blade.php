@@ -20,9 +20,4 @@
          data-hero-photo
          decoding="async"
          fetchpriority="low">
-    <div class="hero-background__dots">
-        <button type="button" class="hero-background__dot is-active" data-hero-dot aria-label="Foto latar 1" tabindex="-1"></button>
-        <button type="button" class="hero-background__dot" data-hero-dot aria-label="Foto latar 2" tabindex="-1"></button>
-        <button type="button" class="hero-background__dot" data-hero-dot aria-label="Foto latar 3" tabindex="-1"></button>
-    </div>
 </div>

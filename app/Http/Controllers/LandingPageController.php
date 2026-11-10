@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Candidate;
 use App\Models\District;
 use App\Models\ElectionSetting;
+use Database\Seeders\VillageSeeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
@@ -175,7 +176,11 @@ class LandingPageController extends Controller
      */
     private function defaultKecamatanList(): array
     {
-        return [
+        $staticVillages = class_exists(VillageSeeder::class)
+            ? VillageSeeder::getVillagesByKecamatan()
+            : [];
+
+        $list = [
             ['nama' => 'Cibinong', 'dapil' => 'Dapil 1', 'total_tps' => 782, 'suara_masuk' => 195500, 'persentase' => 82.4, 'status' => 'Selesai', 'lat' => -6.4845, 'lng' => 106.8340],
             ['nama' => 'Gunung Putri', 'dapil' => 'Dapil 2', 'total_tps' => 640, 'suara_masuk' => 148200, 'persentase' => 76.5, 'status' => 'Selesai', 'lat' => -6.4520, 'lng' => 106.9180],
             ['nama' => 'Citeureup', 'dapil' => 'Dapil 1', 'total_tps' => 450, 'suara_masuk' => 98400, 'persentase' => 71.2, 'status' => 'Sedang Berlangsung', 'lat' => -6.5020, 'lng' => 106.8790],
@@ -217,5 +222,19 @@ class LandingPageController extends Controller
             ['nama' => 'Rancabungur', 'dapil' => 'Dapil 6', 'total_tps' => 170, 'suara_masuk' => 37400, 'persentase' => 70.4, 'status' => 'Sedang Berlangsung', 'lat' => -6.5280, 'lng' => 106.7210],
             ['nama' => 'Leuwisadeng', 'dapil' => 'Dapil 4', 'total_tps' => 210, 'suara_masuk' => 43200, 'persentase' => 65.1, 'status' => 'Sedang Berlangsung', 'lat' => -6.5890, 'lng' => 106.5980],
         ];
+
+        foreach ($list as $idx => &$item) {
+            $item['id'] = $idx + 1;
+            $villageNames = $staticVillages[$item['nama']] ?? [];
+            $item['villages'] = array_map(function ($name, $vIdx) use ($idx) {
+                return [
+                    'id' => (($idx + 1) * 100) + $vIdx + 1,
+                    'name' => $name,
+                ];
+            }, $villageNames, array_keys($villageNames));
+        }
+        unset($item);
+
+        return $list;
     }
 }

@@ -1603,11 +1603,11 @@ section[id] {
     object-fit: cover;
     object-position: 68% center;
     opacity: 0;
-    filter: saturate(0.78) contrast(1.05);
+    filter: saturate(0.96) contrast(1.03);
     transform: scale(1.08);
     will-change: opacity, transform;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 42%, rgb(0 0 0 / 0.68) 60%, #000 78%, #000 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, transparent 42%, rgb(0 0 0 / 0.68) 60%, #000 78%, #000 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 26%, rgb(0 0 0 / 0.55) 45%, #000 70%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, transparent 26%, rgb(0 0 0 / 0.55) 45%, #000 70%, #000 100%);
     transition: opacity 1400ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1616,57 +1616,12 @@ section[id] {
 }
 
 .hero-background__dots {
-    position: absolute;
-    right: 1.5rem;
-    bottom: 1.25rem;
-    display: flex;
-    gap: 0.5rem;
-    pointer-events: auto;
+    display: none !important;
 }
 
-.hero-background__dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    position: relative;
-    border-radius: 9999px;
-    border: 1px solid rgb(15 23 42 / 0.25);
-    background: rgb(247 249 251 / 0.55);
-    cursor: pointer;
-    transition: background-color 240ms ease, border-color 240ms ease, transform 240ms ease;
-}
-
-.hero-background__dot::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 9999px;
-    background: transparent;
-}
-
-.hero-background__dot.is-active {
-    background: #7B0E1E;
-    border-color: #7B0E1E;
-    transform: scale(1.15);
-}
-
-.hero-background__dot.is-active::after {
-    background: #7B0E1E;
-}
-
-.hero-background__dot:focus-visible {
-    outline: 2px solid #7B0E1E;
-    outline-offset: 2px;
-}
-
-/* Hero veil: light wash over the whole hero (including the photo zone) so
-   heading and stats stay readable while the photo remains visible and
-   photographic rather than washed out. The lower edge now meets the solid
-   section below without a density step. */
+/* Hero veil: light wash over the text zone on the left so heading and stats
+   stay 100% readable, while keeping the photography on the right sharp,
+   vibrant, and free of milky blur. */
 #landing-page > section#beranda::before {
     content: '';
     position: absolute;
@@ -1674,8 +1629,8 @@ section[id] {
     z-index: 0;
     pointer-events: none;
     background:
-        linear-gradient(180deg, rgb(247 249 251 / 0.42) 0%, rgb(247 249 251 / 0.55) 50%, rgb(247 249 251 / 0.66) 74%, rgb(247 249 251 / 0.88) 92%, #F7F9FB 100%),
-        linear-gradient(94deg, rgb(247 249 251 / 0.48) 0%, rgb(247 249 251 / 0.40) 45%, rgb(247 249 251 / 0.28) 58%, rgb(247 249 251 / 0.16) 74%, rgb(247 249 251 / 0.08) 100%);
+        linear-gradient(180deg, transparent 0%, transparent 68%, rgb(247 249 251 / 0.5) 85%, #F7F9FB 100%),
+        linear-gradient(90deg, #F7F9FB 0%, #F7F9FB 34%, rgb(247 249 251 / 0.85) 48%, rgb(247 249 251 / 0.25) 65%, transparent 80%);
 }
 
 #landing-page > section#beranda .max-w-7xl {
@@ -1684,30 +1639,28 @@ section[id] {
 }
 
 /* Below the tablet breakpoint the copy spans the full width, so the
-   photograph becomes a soft wash behind the text: lower opacity, gentle
-   blur, vertical mask, and a stronger veil so body copy keeps contrast. */
+   photograph sits softly behind the text with crisp detail (no blur),
+   natural saturation, and a balanced veil for readable copy. */
 @media (max-width: 767px) {
     .hero-background__photo {
         object-position: 64% center;
         opacity: 0;
-        filter: saturate(0.78) contrast(1.02) blur(0.5px);
-        -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.52) 0%, #000 18%, #000 72%, transparent 100%);
-        mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.52) 0%, #000 18%, #000 72%, transparent 100%);
+        filter: saturate(0.92) contrast(1.03);
+        -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
+        mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
     }
 
     .hero-background__photo.is-active {
-        opacity: 0.70;
+        opacity: 0.82;
     }
 
     .hero-background__dots {
-        right: 1rem;
-        bottom: 0.75rem;
+        display: none !important;
     }
 
     #landing-page > section#beranda::before {
         background:
-            linear-gradient(180deg, rgb(247 249 251 / 0.54) 0%, rgb(247 249 251 / 0.58) 46%, rgb(247 249 251 / 0.62) 72%, rgb(247 249 251 / 0.88) 92%, #F7F9FB 100%),
-            linear-gradient(94deg, rgb(247 249 251 / 0.34) 0%, rgb(247 249 251 / 0.28) 48%, rgb(247 249 251 / 0.14) 100%);
+            linear-gradient(180deg, rgb(247 249 251 / 0.78) 0%, rgb(247 249 251 / 0.68) 38%, rgb(247 249 251 / 0.82) 75%, #F7F9FB 100%);
     }
 }
 

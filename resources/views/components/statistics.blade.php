@@ -58,7 +58,7 @@
         </div>
 
         <!-- 4 KPI Summary Cards Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-gutter" data-reveal-group>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-gutter" data-reveal-group>
             <!-- Kartu 1: Total Pemilih Terdaftar (DPT) -->
             <div class="bg-surface p-5 sm:p-6 rounded-xl shadow-sm flex flex-col justify-between border border-outline-variant/30 hover:border-primary-fixed transition-colors" data-reveal>
                 <div class="flex flex-col gap-space-xs">

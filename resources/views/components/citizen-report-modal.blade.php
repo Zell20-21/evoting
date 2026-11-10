@@ -169,6 +169,7 @@
                                 <x-dropdown-select id="reportVillageId"
                                                    name="village_id"
                                                    required
+                                                   disabled
                                                    placeholder="Pilih kecamatan dulu"
                                                    label="Desa atau kelurahan tujuan"
                                                    triggerClass="h-12 rounded-xl border-transparent! bg-surface-container-low! px-4 shadow-none! hover:border-outline-variant! focus-visible:ring-primary!">
@@ -320,6 +321,11 @@
             }
             syncNikCounter();
 
+            const districtSelect = document.getElementById('reportDistrictId');
+            if (districtSelect && districtSelect.value) {
+                window.onReportDistrictChange(districtSelect.value);
+            }
+
             if (modal) {
                 lastFocusedElement = document.activeElement;
 
@@ -413,14 +419,30 @@
             const villageSelect = document.getElementById('reportVillageId');
             if (!villageSelect) return;
 
-            villageSelect.innerHTML = '<option value="">Pilih desa atau kelurahan</option>';
+            function syncVillageState(enabled, placeholderText) {
+                if (enabled) {
+                    villageSelect.removeAttribute('disabled');
+                    villageSelect.disabled = false;
+                } else {
+                    villageSelect.setAttribute('disabled', 'disabled');
+                    villageSelect.disabled = true;
+                }
+                const firstOpt = villageSelect.options[0];
+                if (firstOpt && placeholderText) {
+                    firstOpt.textContent = placeholderText;
+                }
+                villageSelect.dispatchEvent(new Event('dropdown-sync'));
+            }
 
             if (!selectedDistrictId) {
-                villageSelect.disabled = true;
+                villageSelect.innerHTML = '<option value="">Pilih kecamatan dulu</option>';
+                syncVillageState(false, 'Pilih kecamatan dulu');
                 return;
             }
 
-            const district = districtsData.find(d => String(d.id) === String(selectedDistrictId) || d.nama.toLowerCase() === String(selectedDistrictId).toLowerCase());
+            villageSelect.innerHTML = '<option value="">Pilih desa atau kelurahan</option>';
+
+            const district = districtsData.find(d => String(d.id) === String(selectedDistrictId) || (d.nama && d.nama.toLowerCase() === String(selectedDistrictId).toLowerCase()));
 
             if (district && Array.isArray(district.villages) && district.villages.length > 0) {
                 district.villages.forEach(v => {
@@ -429,12 +451,14 @@
                     opt.textContent = v.name;
                     villageSelect.appendChild(opt);
                 });
-                villageSelect.disabled = false;
+                syncVillageState(true, 'Pilih desa atau kelurahan');
             } else {
                 // Fallback to fetch from endpoint if not embedded
+                syncVillageState(false, 'Memuat daftar desa...');
                 fetch('/api/districts/' + encodeURIComponent(selectedDistrictId) + '/villages')
                     .then(res => res.json())
                     .then(data => {
+                        villageSelect.innerHTML = '<option value="">Pilih desa atau kelurahan</option>';
                         const list = data.villages || [];
                         list.forEach(v => {
                             const opt = document.createElement('option');
@@ -442,10 +466,11 @@
                             opt.textContent = v.name;
                             villageSelect.appendChild(opt);
                         });
-                        villageSelect.disabled = list.length === 0;
+                        syncVillageState(list.length > 0, list.length > 0 ? 'Pilih desa atau kelurahan' : 'Tidak ada data desa');
                     })
                     .catch(() => {
-                        villageSelect.disabled = true;
+                        villageSelect.innerHTML = '<option value="">Gagal memuat desa</option>';
+                        syncVillageState(false, 'Gagal memuat desa');
                     });
             }
         };

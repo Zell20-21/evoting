@@ -12,11 +12,13 @@ use Illuminate\Database\Seeder;
 class VillageSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Master village names grouped by Kecamatan.
+     *
+     * @return array<string, array<int, string>>
      */
-    public function run(): void
+    public static function getVillagesByKecamatan(): array
     {
-        $villagesByKecamatan = [
+        return [
             'Cibinong' => [
                 'Kelurahan Cibinong', 'Kelurahan Cirimekar', 'Kelurahan Ciriung', 'Kelurahan Harapan Jaya',
                 'Kelurahan Karadenan', 'Kelurahan Nanggewer', 'Kelurahan Nanggewer Mekar', 'Kelurahan Pabuaran',
@@ -202,6 +204,14 @@ class VillageSeeder extends Seeder
                 'Desa Sadeng', 'Desa Sadengkolot', 'Desa Sibanteng', 'Desa Wangun Jaya',
             ],
         ];
+    }
+
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $villagesByKecamatan = self::getVillagesByKecamatan();
 
         $candidateArchetypes = [
             [
